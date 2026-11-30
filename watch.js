@@ -45,7 +45,7 @@
     drawer.inert = true;
     var inner = el(doc, "div", "watch-drawer-in");
     var bar = el(doc, "div", "watch-drawer-bar");
-    bar.appendChild(el(doc, "p", "watch-drawer-note", "Loads from YouTube (Google), which can set its own cookies once it loads. The voice reads the FAA updates around the clock."));
+    bar.appendChild(el(doc, "p", "watch-drawer-note", "Loads from YouTube (Google), which can set its own cookies once it loads."));
     var close = el(doc, "button", "watch-close", "Close");
     close.type = "button";
     close.setAttribute("aria-label", "Close live video");
@@ -74,7 +74,7 @@
     inner.appendChild(bar);
     inner.appendChild(frame);
     var lineup = el(doc, "p", "watch-lineup");           /* AN221: the show lineup page, right under the video */
-    var lineupLink = el(doc, "a", "watch-lineup-link", "Show lineup: who is on air and when");
+    var lineupLink = el(doc, "a", "watch-lineup-link", "What is on air");
     lineupLink.href = "/shows";
     lineup.appendChild(lineupLink);
     inner.appendChild(lineup);
