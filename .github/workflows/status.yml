@@ -35,7 +35,13 @@ jobs:
       # The story page and its trace must come from one data snapshot. Build the story from this checkout's data
       # before the tests, so the tests read the page built from the same files (the committed page can lag the data).
       - name: Build interactive data stories for the tests (same data snapshot)
-        run: python tools/build_stories.py --data data --readings data --out stories --sitemap sitemap.xml
+        # A failing story must never freeze the live data refresh (3 Dec 2026): on pushes it fails the run; on the
+        # 5-minute schedule and manual runs it only warns and the committed story page is published.
+        run: |
+          if ! python tools/build_stories.py --data data --readings data --out stories --sitemap sitemap.xml; then
+            echo "::warning::story build failed; keeping the committed story page. Fix tools/build_stories.py."
+            if [ "$GITHUB_EVENT_NAME" = "push" ]; then exit 1; fi
+          fi
 
       - name: Run unit tests (block only code pushes)
         # A failing test must never freeze the live data refresh: on pushes it fails the run; on the 5-minute
@@ -107,7 +113,12 @@ jobs:
         run: python tools/build_airline_pages.py
 
       - name: Build interactive data stories (fetches TSA daily table if needed; reads FAA hourly archive)
-        run: python tools/build_stories.py --data data --readings data --out stories --sitemap sitemap.xml
+        # Same rule as above: the story must never block the live data.
+        run: |
+          if ! python tools/build_stories.py --data data --readings data --out stories --sitemap sitemap.xml; then
+            echo "::warning::story build failed; keeping the story page from this checkout. Fix tools/build_stories.py."
+            if [ "$GITHUB_EVENT_NAME" = "push" ]; then exit 1; fi
+          fi
 
       - name: Build chart pages (own SVG from data/tsa-history.json, no network)
         run: python tools/build_charts.py --data data --out charts

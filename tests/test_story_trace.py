@@ -658,6 +658,10 @@ class TestStoryTraceAndBuilder(unittest.TestCase):
             # AN421: before seven TSA days are counted the page uses the early-reading wording (see the "mid" stage fixture check).
             self.assertIn(f"Latest TSA count: {tsa_latest:%a} {tsa_latest:%b} {tsa_latest.day}", h1)
             self.assertRegex(h1, r"versus the same (?:\w+ )?days? in 2025")
+        elif "Thanksgiving week screened" in h1:
+            # All holiday days counted: the page gives the holiday-week total and the latest TSA day.
+            self.assertIn(f"Latest TSA count: {tsa_latest:%a} {tsa_latest:%b} {tsa_latest.day}", h1)
+            self.assertRegex(h1, r"versus 2025's holiday week")
         else:
             self.assertIn(expect_end, h1)
             self.assertRegex(h1, r"same seven days in 2025 \([A-Z][a-z]{2} \d+ to (?:[A-Z][a-z]{2} )?\d+\)")
@@ -1124,6 +1128,8 @@ print(json.dumps(results))
         main_no_tables = re.sub(r"<details.*?</details>|<svg.*?</svg>|<script.*?</script>", " ", main_raw, flags=re.S)
         prose = html_lib.unescape(re.sub(r"<[^>]+>", " ", main_no_tables))
         prose = re.sub(r"\s+", " ", prose)
+        # Per-airport hourly counts can equal a capped number by chance (3 Dec: HNL closed all 72 hours); not headline stats
+        prose = re.sub(r"\d+ non-clear hourly checks|\d+ delay, \d+ stop/closure", " ", prose)
         # Calendar dates and date windows (e.g. "Nov 13 to 19") repeat by design; they are not headline stats
         _mon = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
         prose = re.sub(rf"{_mon} \d{{1,2}}(?:, \d{{4}})?(?: to (?:{_mon} )?\d{{1,2}}(?:, \d{{4}})?)?", " ", prose)
@@ -1206,6 +1212,41 @@ print(json.dumps(results))
                 with self.assertRaises(ValueError):
                     bs.verify_story_date_windows(tampered, tsa=tsa, faa_hist=faa_hist, target_year=target_year)
         self.assertGreaterEqual(checked, 3, "negative window checks must still run in every stage")
+
+    def test_story_stays_on_finished_season_after_the_window(self) -> None:
+        # 3 Dec 2026: a TSA day after T+4 moved the story to 2027, the number check failed and the live data froze.
+        for latest in ("2026-11-19", "2026-11-30", "2026-12-02", "2026-12-31"):
+            self.assertEqual(bs._target_thanksgiving_year({"latest_date": latest}, datetime(2027, 1, 5, tzinfo=timezone.utc)), 2026)
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            fx_dir, data_dir, readings_dir, out_dir = t / "fx", t / "data", t / "readings", t / "stories"
+            for d in (fx_dir, data_dir, readings_dir):
+                d.mkdir()
+            shutil.copy2(FIX / "tsa-story-2024.html", fx_dir / "tsa-2024.html")
+            shutil.copy2(FIX / "tsa-story-2025.html", fx_dir / "tsa-2025.html")
+            shutil.copy2(FIX / "story-stages" / "tsa-2026-full.html", fx_dir / "tsa-2026.html")
+            shutil.copy2(FIX / "history-summary-story.json", readings_dir / "history-summary.json")
+            shutil.copy2(ROOT / "data" / "state.json", readings_dir / "state.json")
+            kw = dict(data_dir=data_dir, readings_dir=readings_dir, out_dir=out_dir, sitemap_path=None)
+            bs.build_all(now=datetime(2026, 12, 1, 12, tzinfo=timezone.utc), fixture_dir=fx_dir, **kw)
+            path = data_dir / "tsa-history.json"
+            tsa = json.loads(path.read_text(encoding="utf-8"))
+            day = date.fromisoformat(tsa["latest_date"])
+            while day < date(2026, 12, 8):
+                day += timedelta(days=1)
+                tsa["days"][day.isoformat()] = 2100000 + day.day
+                tsa["days"].setdefault((day - timedelta(days=364)).isoformat(), 2200000 + day.day)  # the aligned 2025 day
+            tsa["latest_date"], tsa["latest_count"] = day.isoformat(), tsa["days"][day.isoformat()]
+            path.write_text(json.dumps(tsa), encoding="utf-8")
+            bs.build_all(now=datetime(2026, 12, 9, 12, tzinfo=timezone.utc), no_fetch=True, **kw)
+            page = (out_dir / "thanksgiving" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("Thanksgiving week screened", _h1_with_window(page))
+
+    def test_workflow_story_steps_never_block_scheduled_data(self) -> None:
+        yml = (ROOT / ".github" / "workflows" / "status.yml").read_text(encoding="utf-8")
+        calls = yml.count("tools/build_stories.py --data data")
+        self.assertEqual(calls, 2)
+        self.assertEqual(yml.count("if ! python tools/build_stories.py --data data"), calls)
 
 
 

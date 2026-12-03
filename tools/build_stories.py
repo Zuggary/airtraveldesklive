@@ -737,11 +737,13 @@ class TraceLedger:
 
 
 def _target_thanksgiving_year(tsa: dict[str, Any], now_dt: datetime) -> int:
+    """The story's Thanksgiving: the one in the year of the latest TSA reading.
+
+    After the holiday window (T+4) the story stays on the finished season. It must not move to next year:
+    next year has no TSA days, so the checks would read this year's counts as next year's (3 Dec 2026).
+    """
     latest_iso = str(tsa.get("latest_date") or "")
     ref_day = date.fromisoformat(latest_iso) if latest_iso else now_dt.astimezone(ET_ZONE).date()
-    tg = desk_tsa.thanksgiving(ref_day.year)
-    if (ref_day - tg).days > 4:
-        return ref_day.year + 1
     return ref_day.year
 
 

@@ -50,7 +50,7 @@ class ChartTsaTest(unittest.TestCase):
         cls.counts = cls.history["days"]
         cls.latest = date.fromisoformat(cls.history["latest_date"])
         cls.first = cls.latest - timedelta(days=59)
-        cls.last = date(cls.latest.year, 12, 1)
+        cls.last = max(cls.latest, date(cls.latest.year, 12, 1))  # same end as build_chart_tsa after 1 Dec
         cls.record = date.fromisoformat(cls.history["record_date"])
         cls.aligned = cls.record + timedelta(days=364)
         cls.thanksgiving = [date(cls.latest.year, 11, day) for day in range(22, 29)
