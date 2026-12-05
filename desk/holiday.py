@@ -21,6 +21,8 @@ def assemble(tsa: Optional[dict[str, Any]], today: date) -> Optional[dict[str, A
     if not week or not tg.get("date_this_year") or not tg.get("last_year_date"):
         return None
     tg_now, tg_ly = _d(tg["date_this_year"]), _d(tg["last_year_date"])
+    if (tg_now - today).days > 60:
+        return None  # the week is over and next year's is far off: see desk/season.py
     now_counts: dict[str, int] = {}
     for r in (tsa.get("last7") or []):
         if r.get("count") is not None:

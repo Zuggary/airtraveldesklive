@@ -18,7 +18,7 @@ import html
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -382,6 +382,52 @@ def render_tsa(tsa: dict[str, Any]) -> str:
     )
 
 
+def _long_day(iso: str) -> str:
+    d = datetime.strptime(iso, "%Y-%m-%d").date()
+    return f"{d:%a}, {d:%b} {d.day}, {d.year}"
+
+
+def _season_card(title: str, big: str, lines: list[str], page: str | None, link: str) -> str:
+    body = "".join(f'<p class="compare-line">{_esc(x)}</p>' for x in lines)
+    more = f'<p class="compare-line"><a class="tap" href="{page}">{_esc(link)}</a></p>' if page else ""
+    return (f'<article class="compare-card"><h3 class="compare-title">{_esc(title)}</h3>'
+            f'<p class="compare-big">{_esc(big)}</p>{body}{more}<p class="compare-source">Source: TSA checkpoint numbers</p></article>')
+
+
+def render_season(tsa: dict[str, Any], now: datetime) -> str:
+    """The holiday cards (desk/season.py): the holiday within 60 days, and the last finished one as a result."""
+    s = (tsa or {}).get("season") or {}
+    today = now.astimezone(pt.ZoneInfo("America/New_York")).date()
+    out = ""
+    a = s.get("ahead")
+    if a and today.isoformat() <= a["end"]:
+        lines = [f"{'Christmas Day' if a['kind'] == 'christmas' else 'Thanksgiving'} is {_long_day(a['date'])}."]
+        if today.isoformat() >= a["start"]:
+            latest = a.get("latest")
+            big = f"{latest['count'] / 1e6:.2f} million" if latest else "Now"
+            lines.append(f"People screened on {_long_day(latest['date'])}." if latest else "TSA has not posted counts for these days yet.")
+        else:
+            n = (datetime.strptime(a["date"], "%Y-%m-%d").date() - today).days
+            big = f"{n} day" if n == 1 else f"{n} days"
+        b = a.get("before_busiest")
+        if b:
+            lines.append(f"Busiest day of {a['before_label']}: {_long_day(b['date'])}, {b['count'] / 1e6:.2f} million.")
+        out += _season_card(a["name"], big, lines, a.get("page"), "Christmas and New Year flying")
+    r = s.get("result")
+    if r:
+        b = r["busiest"]
+        lines = [f"Busiest day: {_long_day(b['date'])}."]
+        if r.get("total"):
+            line = f"{r['total'] / 1e6:.2f} million people screened over its {r['days_total']} days"
+            if r.get("pct") is not None:
+                line += f", {abs(r['pct']):.1f}% {'below' if r['pct'] < 0 else 'above'} {r['before_label']}"
+            lines.append(line + ".")
+        else:
+            lines.append(f"TSA has posted {r['days_counted']} of {r['days_total']} days.")
+        out += _season_card(f"{r['label']}: how it went", f"{b['count'] / 1e6:.2f} million", lines, r.get("page"), "Read the story")
+    return out
+
+
 def _slot(page: str, name: str, content: str) -> str:
     pattern = re.compile(rf"<!--pr:{name}-->.*?<!--/pr:{name}-->", re.S)
     if not pattern.search(page):
@@ -439,7 +485,7 @@ def prerender(template: str, data_dir: Path, now: datetime | None = None) -> str
         page = re.sub(r"<!--/?pr:updated-->", "", page)
     events_html = render_events(state, by_code, state_utc, now, stale, at) if state else ""
     page = _slot(page, "events", events_html)
-    page = _slot(page, "tsa", render_tsa(tsa))
+    page = _slot(page, "tsa", render_tsa(tsa) + render_season(tsa or {}, now or datetime.now(timezone.utc)))
     notice = pt.stale_notice_html(state_utc, now) if state_utc else ""
     if notice:
         page = page.replace(

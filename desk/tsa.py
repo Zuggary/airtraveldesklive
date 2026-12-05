@@ -78,6 +78,9 @@ def build_summary(this_year: dict[date, int], last_year: dict[date, int], fetche
     }
 
 
+from desk import season  # noqa: E402
+
+
 def thanksgiving(year: int) -> date:
     """4th Thursday of November."""
     d = date(year, 11, 1)
@@ -136,6 +139,9 @@ def build_full(all_days: dict[date, int], today: date, fetched_utc: str) -> dict
         "last_year_week": week,
         "busiest_date": busiest,
     }
+    if out["thanksgiving"]["days_to"] > season.AHEAD_DAYS:
+        del out["thanksgiving"]["days_to"]  # old cached scripts must not count down to next year
+    out["season"] = season.tile(all_days, today)
     return out
 
 

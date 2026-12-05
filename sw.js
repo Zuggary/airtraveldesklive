@@ -3,7 +3,7 @@
   "use strict";
 
   var CACHE_PREFIX = "atd-offline-";
-  var CACHE_NAME = "atd-offline-v22";
+  var CACHE_NAME = "atd-offline-v23";
   var STATIC_FILES = [
     "./",
     "./airports/",

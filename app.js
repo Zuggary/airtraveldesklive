@@ -1040,6 +1040,54 @@
     return c;
   }
 
+  function longDay(iso) {
+    return new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z"));
+  }
+
+  // Holiday cards (desk/season.py): the holiday within 60 days, and the last finished one as a result.
+  function seasonCards(s) {
+    var out = [];
+    if (!s) { return out; }
+    var today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    var add = function (title, big, lines, page, link) {
+      var c = compareCard(title, big, lines, "Source: TSA checkpoint numbers");
+      if (page) {
+        var p = el("p", "compare-line");
+        var a = el("a", "tap", link);
+        a.href = page;
+        p.appendChild(a);
+        c.insertBefore(p, c.lastChild);
+      }
+      out.push(c);
+    };
+    var h = s.ahead;
+    if (h && today <= h.end) {
+      var lines = [(h.kind === "christmas" ? "Christmas Day" : "Thanksgiving") + " is " + longDay(h.date) + "."];
+      var big;
+      if (today >= h.start) {
+        big = h.latest ? million(h.latest.count) : "Now";
+        lines.push(h.latest ? "People screened on " + longDay(h.latest.date) + "." : "TSA has not posted counts for these days yet.");
+      } else {
+        var n = Math.round((Date.parse(h.date) - Date.parse(today)) / 864e5);
+        big = n + (n === 1 ? " day" : " days");
+      }
+      if (h.before_busiest) { lines.push("Busiest day of " + h.before_label + ": " + longDay(h.before_busiest.date) + ", " + million(h.before_busiest.count) + "."); }
+      add(h.name, big, lines, h.page, "Christmas and New Year flying");
+    }
+    var r = s.result;
+    if (r) {
+      var rl = ["Busiest day: " + longDay(r.busiest.date) + "."];
+      if (r.total) {
+        rl.push(million(r.total) + " people screened over its " + r.days_total + " days" +
+          (r.pct != null ? ", " + Math.abs(r.pct).toFixed(1) + "% " + (r.pct < 0 ? "below" : "above") + " " + r.before_label : "") + ".");
+      } else {
+        rl.push("TSA has posted " + r.days_counted + " of " + r.days_total + " days.");
+      }
+      add(r.label + ": how it went", million(r.busiest.count), rl, r.page, "Read the story");
+    }
+    return out;
+  }
+
   function signed(p) { return (p > 0 ? "+" : "") + p.toFixed(1) + "%"; }
 
   function renderCompare() {
@@ -1088,6 +1136,7 @@
       c.appendChild(el("p", "compare-source", src));
       box.appendChild(c);
     }
+    seasonCards(D.tsa && D.tsa.season).forEach(function (card) { box.appendChild(card); });
     var b = D.bts;
     if (b && b.nation && b.nation.ontime != null) {
       // AN34 round 3: one card for the BTS month, with the month on the big numbers.
