@@ -2541,7 +2541,7 @@ def build_thanksgiving_story(
         )
         find_airports_note = f"Airport counts come from hourly FAA checks ({faa_first_et} to {faa_last_et})."
         if _long_closed:
-            find_airports_note += f" {', '.join(r['short'] for r in _long_closed)} is left out because it has been under a stop or closure notice for more than a day."
+            find_airports_note += f" {', '.join(r['short'] for r in _long_closed)} {'are' if len(_long_closed) > 1 else 'is'} left out because {'each has' if len(_long_closed) > 1 else 'it has'} been under a stop or closure notice for more than a day."
     else:
         find_airports = f"No US airport showed a delay or ground stop in {faa_n_hours} hourly FAA checks."
     fresh_line = (
@@ -2595,6 +2595,7 @@ def build_thanksgiving_story(
         f'          <h1 class="story-title">{_esc(h1_plain)}</h1>',
         f'          <p class="story-dek">{_esc(dek_plain)}</p>',
         f'          <p class="story-window">{_esc(window_line)}. {_esc(fresh_line)}</p>',
+        '          <p class="story-window">This story is no longer edited. Its counts and delay figures still update with the latest data.</p>',
         '        </div>',
         '      </div>',
         '    </header>',

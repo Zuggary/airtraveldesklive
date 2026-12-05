@@ -59,7 +59,7 @@ class ChartTsaTest(unittest.TestCase):
             sum(cls.value(cls.latest - timedelta(days=i), 0) for i in range(7)),
             sum(cls.value(cls.latest - timedelta(days=i), 364) for i in range(7)),
         )
-        cls.title = (f"Air travel is running {cls.week_change:+.1f}% "
+        cls.title = (f"Air travel is running {abs(cls.week_change):.1f}% "
                      f"{'below' if cls.week_change < 0 else 'above'} the same week last year")
         directory = tempfile.TemporaryDirectory(dir=ROOT)
         cls.addClassCleanup(directory.cleanup)

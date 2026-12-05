@@ -86,7 +86,7 @@ def build_model(days, *, latest_date=None, record_date=None, record_count=None):
     elif change == 0:
         title = "Air travel is running +0.0% vs the same week last year"
     else:
-        title = f"Air travel is running {signed_percent(change)} {direction} the same week last year"
+        title = f"Air travel is running {abs(float(change)):.1f}% {direction} the same week last year"
     return {
         "labels": labels, "title": title, "first": first, "last": last, "latest": latest,
         "record": record_date, "aligned_record": aligned_record,
