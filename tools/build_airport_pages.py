@@ -2030,7 +2030,7 @@ def render_index_page(
 
 def render_sitemap_block(codes: list[str], build_date: str) -> str:
     """Render the managed <!-- airports:begin --> ... <!-- airports:end --> sitemap block."""
-    urls = [f"{SITE_URL}/help/"] + [f"{SITE_URL}/help/{slug}.html" for slug in ("ground-stop", "ground-delay", "weather-disruption", "cancellation")] + [f"{SITE_URL}/airports/"] + [f"{SITE_URL}/airports/{code}" for code in codes]
+    urls = [f"{SITE_URL}/help/"] + [f"{SITE_URL}/help/{slug}.html" for slug in ("ground-stop", "ground-delay", "weather-disruption", "cancellation", "christmas")] + [f"{SITE_URL}/airports/"] + [f"{SITE_URL}/airports/{code}" for code in codes]
     lines = [f"  {SITEMAP_BEGIN}"]
     for url in urls:
         lines.append(f"  <url><loc>{_esc(url)}</loc><lastmod>{_esc(build_date)}</lastmod></url>")
