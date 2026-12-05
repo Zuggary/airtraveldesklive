@@ -1040,78 +1040,6 @@
     return c;
   }
 
-  function holidayCard(hv) {
-    var c = el("article", "compare-card compare-card--wide holiday");
-    c.appendChild(el("h3", "compare-title", "Thanksgiving week, this year and last"));
-    var dl = hv.daysTo > 0 ? hv.daysTo + (hv.daysTo === 1 ? " day" : " days") + " left" : hv.daysTo === 0 ? "Thanksgiving is today" : "Thanksgiving was " + (-hv.daysTo) + " days ago";
-    c.appendChild(el("p", "compare-big", dl));
-    c.appendChild(el("p", "compare-line", "Thanksgiving is " + fmtDay(hv.thanksgiving) + "." + (hv.rows.some(function (r) { return r.count != null; }) ? " Bars show people screened by TSA, in millions." : " TSA has not posted this year's counts for that week yet.")));
-    var done = hv.rows.filter(function (r) { return r.count != null; }).length;
-    // AN35: with no counted day this year the chart has nothing to show; leave the whole block out (the countdown and last year's busiest day stay).
-    if (!done) {
-      if (hv.busiest && hv.busiestCount) {
-        var rec0 = hv.record && hv.record.date === hv.busiest;
-        c.appendChild(el("p", "compare-line", "Last year's busiest day that week: " + fmtDayYear(hv.busiest) + ", " + million(hv.busiestCount) + (rec0 ? ", the TSA record." : ".")));
-      }
-      c.appendChild(el("p", "compare-source", "Source: TSA checkpoint numbers, updated " + fmtLocalDay(hv.fetched) + ". Last year lined up by days to Thanksgiving."));
-      var sl0 = el("p", "compare-line");
-      var sa0 = el("a", "tap", "Thanksgiving rush tracker and delay breakdown");
-      sa0.href = "/stories/thanksgiving";
-      sl0.appendChild(sa0);
-      c.appendChild(sl0);
-      return c;
-    }
-    var grid = el("div", "hol-grid");
-    grid.setAttribute("role", "img");
-    grid.setAttribute("aria-label", "Bar chart of TSA people screened, " + fmtDay(hv.rows[0].date) + " to " + fmtDay(hv.rows[hv.rows.length - 1].date) + ", this year against last year. This year has " + done + " days counted so far. The table below has the numbers.");
-    hv.rows.forEach(function (r) {
-      var col = el("div", "hol-col" + (r.isThanksgiving ? " hol-col--day" : ""));
-      var bars = el("div", "hol-bars");
-      var ly = el("span", "hol-bar hol-bar--ly" + (r.isBusiest ? " hol-bar--busiest" : ""));
-      ly.style.height = r.lyPct + "%";
-      var now = el("span", "hol-bar hol-bar--now" + (r.nowPct == null ? " hol-bar--none" : ""));
-      now.style.height = (r.nowPct == null ? 100 : r.nowPct) + "%";
-      bars.appendChild(ly); bars.appendChild(now);
-      col.appendChild(el("span", "hol-mark", r.isBusiest ? "\u25B2" : "\u00A0"));
-      col.appendChild(bars);
-      col.appendChild(el("span", "hol-dow", r.dow.slice(0, 2)));
-      col.appendChild(el("span", "hol-num", String(r.day)));
-      grid.appendChild(col);
-    });
-    c.appendChild(grid);
-    // AN34 round 3: a 2-item key; days not counted yet have no bar; one takeaway line.
-    var key = el("p", "hol-key");
-    var k1 = el("span", "hol-k"); k1.appendChild(el("span", "hol-sw hol-sw--now")); k1.appendChild(document.createTextNode(" This year")); key.appendChild(k1);
-    var k2 = el("span", "hol-k"); k2.appendChild(el("span", "hol-sw hol-sw--ly")); k2.appendChild(document.createTextNode(" Last year")); key.appendChild(k2);
-    c.appendChild(key);
-    if (hv.busiest && hv.busiestCount) {
-      var rec = hv.record && hv.record.date === hv.busiest;
-      c.appendChild(el("p", "compare-line", "\u25B2 Last year's busiest day: " + fmtDayYear(hv.busiest) + ", " + million(hv.busiestCount) + (rec ? ", the TSA record." : ".")));
-    }
-    var table = el("table", "sr-only");
-    table.appendChild(el("caption", null, "TSA people screened, Thanksgiving week"));
-    var hr = el("tr");
-    ["Day", "This year", "Last year"].forEach(function (h) { var th2 = el("th", null, h); th2.setAttribute("scope", "col"); hr.appendChild(th2); });
-    var thead = el("thead"); thead.appendChild(hr); table.appendChild(thead);
-    var tb = el("tbody");
-    hv.rows.forEach(function (r) {
-      var tr = el("tr");
-      tr.appendChild(el("th", null, r.dow + " " + fmtDay(r.date))).setAttribute("scope", "row");
-      tr.appendChild(el("td", null, r.count == null ? "not counted yet" : million(r.count)));
-      tr.appendChild(el("td", null, r.lyCount == null ? "n/a" : million(r.lyCount)));
-      tb.appendChild(tr);
-    });
-    table.appendChild(tb);
-    c.appendChild(table);
-    c.appendChild(el("p", "compare-source", "Source: TSA checkpoint numbers, updated " + fmtLocalDay(hv.fetched) + ". Last year lined up by days to Thanksgiving."));
-    var sl1 = el("p", "compare-line");
-    var sa1 = el("a", "tap", "Thanksgiving rush tracker and delay breakdown");
-    sa1.href = "/stories/thanksgiving";
-    sl1.appendChild(sa1);
-    c.appendChild(sl1);
-    return c;
-  }
-
   function signed(p) { return (p > 0 ? "+" : "") + p.toFixed(1) + "%"; }
 
   function renderCompare() {
@@ -1159,16 +1087,6 @@
       c.appendChild(el("p", "compare-line small", extra.join(" ")));
       c.appendChild(el("p", "compare-source", src));
       box.appendChild(c);
-      var th = t.thanksgiving;
-      var hv = A.holidayView(D.state && D.state.holiday, Date.now());
-      if (hv) {
-        box.appendChild(holidayCard(hv));
-      } else if (th && th.days_to != null) {
-        var l1 = th.days_to > 0 ? "Thanksgiving is " + fmtDay(th.date_this_year) + "." : "Thanksgiving was " + fmtDay(th.date_this_year) + ".";
-        var l2 = th.busiest_date ? "Last year the busiest day of that week was " + fmtDay(th.busiest_date) + "." : "";
-        box.appendChild(compareCard("Thanksgiving countdown", th.days_to > 0 ? th.days_to + (th.days_to === 1 ? " day" : " days") : "Now",
-          [l1, l2].filter(Boolean), src));
-      }
     }
     var b = D.bts;
     if (b && b.nation && b.nation.ontime != null) {

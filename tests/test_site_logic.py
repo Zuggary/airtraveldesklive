@@ -214,14 +214,6 @@ class TestAn12Helpers(unittest.TestCase):
         out = js("ATD.latestItems(DATA.i, 6)", i=items)
         self.assertEqual([x["text"] for x in out], ["b", "a"])
 
-    def test_holiday_view_keeps_missing_days_empty(self):
-        h = {"days": [{"date": "2026-11-22", "dow": "Sun", "day": 22, "count": 100, "ly_count": 200}, {"date": "2026-11-23", "dow": "Mon", "day": 23, "count": None, "ly_count": 100, "is_record": True}], "days_to": 12}
-        v = js("ATD.holidayView(DATA.h)", h=h)
-        self.assertEqual(v["rows"][0]["nowPct"], 50.0)
-        self.assertIsNone(v["rows"][1]["nowPct"])
-        self.assertTrue(v["rows"][1]["isRecord"])
-
-
 @unittest.skipUnless(NODE, "node not installed")
 class TestRound4Words(unittest.TestCase):
     """AN34 round 4: the dateline and the plain reason read the same in the build and the browser."""

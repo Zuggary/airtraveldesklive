@@ -53,8 +53,6 @@ class ChartTsaTest(unittest.TestCase):
         cls.last = max(cls.latest, date(cls.latest.year, 12, 1))  # same end as build_chart_tsa after 1 Dec
         cls.record = date.fromisoformat(cls.history["record_date"])
         cls.aligned = cls.record + timedelta(days=364)
-        cls.thanksgiving = [date(cls.latest.year, 11, day) for day in range(22, 29)
-                            if date(cls.latest.year, 11, day).weekday() == 3][0]
         cls.latest_count = cls.counts[str(cls.latest)]
         cls.day_change = rounded_change(cls.latest_count, cls.value(cls.latest, 364))
         cls.week_change = rounded_change(
@@ -62,7 +60,7 @@ class ChartTsaTest(unittest.TestCase):
             sum(cls.value(cls.latest - timedelta(days=i), 364) for i in range(7)),
         )
         cls.title = (f"Air travel is running {cls.week_change:+.1f}% "
-                     f"{'below' if cls.week_change < 0 else 'above'} last year as the Thanksgiving rush starts")
+                     f"{'below' if cls.week_change < 0 else 'above'} the same week last year")
         directory = tempfile.TemporaryDirectory(dir=ROOT)
         cls.addClassCleanup(directory.cleanup)
         cls.output = Path(directory.name) / "out"
@@ -82,7 +80,7 @@ class ChartTsaTest(unittest.TestCase):
             "yoy_pct_latest_day": float(self.day_change), "yoy_pct_7_day": f"{self.week_change:+.1f}",
             "peak_day": str(peak), "peak_count": self.value(peak, 0),
             "record_date": str(self.record), "record_count": self.history["record_count"],
-            "aligned_record_date": str(self.aligned), "thanksgiving_date": str(self.thanksgiving),
+            "aligned_record_date": str(self.aligned),
         }
         self.assertEqual(set(p.name for p in self.output.iterdir()),
                          {"chart-tsa-wide.svg", "chart-tsa-narrow.svg", "chart-tsa-labels.json"})
@@ -111,7 +109,7 @@ class ChartTsaTest(unittest.TestCase):
                 record = (f"Record: {self.history['record_count'] / 1e6:.2f}M on "
                           f"{self.record:%a %b} {self.record.day}, {self.record.year}")
                 self.assertIn(record, text)
-                self.assertIn(f"Thanksgiving · {self.thanksgiving:%a %b} {self.thanksgiving.day}", text)
+                self.assertNotIn("Thanksgiving", text)
                 for label in (self.title, latest, change, average, record):
                     self.assertIn(label, desc.text)
                 self.assertNotRegex(raw, r"https?://|<script")
@@ -141,11 +139,6 @@ class ChartTsaTest(unittest.TestCase):
                         avg = sum(self.value(day - timedelta(days=i), offset) for i in range(window)) / window
                         self.assertAlmostEqual(float(column), x0 + index * x_scale, delta=.5)
                         self.assertAlmostEqual(float(row), y0 + (avg - v0) * y_scale, delta=.5)
-                box = svg.find(f".//{NS}rect")
-                self.assertAlmostEqual(float(box.attrib["x"]),
-                                       x0 + (self.thanksgiving - timedelta(days=4) - self.first).days * x_scale,
-                                       delta=.5)
-                self.assertAlmostEqual(float(box.attrib["width"]), 7 * x_scale, delta=.5)
                 for day, count in ((self.aligned, self.history["record_count"]),
                                    (self.latest, self.latest_count)):
                     self.assertTrue(any(
@@ -208,7 +201,7 @@ class ChartTsaTest(unittest.TestCase):
                                                   attrs.get("rel") != "canonical" else ())
                     for asset in assets:
                         self.assertNotRegex(attrs.get(asset, ""), r"(?i)(?:https?:)?//")
-        self.assertIn('href="tsa/"', (self.pages / "index.html").read_text())
+        self.assertIn('href="/charts/tsa"', (self.pages / "index.html").read_text())
         self.assertIn("@media (max-width: 640px)", (self.pages / "chart.css").read_text())
 
     def test_sitemap(self):

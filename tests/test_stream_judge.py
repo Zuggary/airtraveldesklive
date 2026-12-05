@@ -26,7 +26,7 @@ class StreamJudge(unittest.TestCase):
         self.assertIn('map.setAttribute("data-status", stale || unknown ? "stale" : lvl)', js)
 
     def test_stream_links_and_facade(self):
-        for name in ['index.html', 'about.html', 'privacy.html', 'stuck.html', 'sources.html', 'tv.html']:
+        for name in ['index.html', 'about.html', 'privacy.html', 'stuck.html', 'sources.html']:
             text = (ROOT / name).read_text()
             self.assertIn('https://www.youtube.com/@AirTravelDeskLive/live', text, name)
             self.assertNotIn('twitch', text.lower(), name)   # 22 Nov: Twitch is off the site

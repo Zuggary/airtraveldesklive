@@ -389,7 +389,7 @@ class TestHomeTemplateAndOrder(unittest.TestCase):
 
 class TestSpellingAndSource(unittest.TestCase):
     def test_no_bad_strings_in_site_source(self):
-        files = [ROOT / n for n in ("index.html", "stuck.html", "about.html", "sources.html", "privacy.html", "tv.html",
+        files = [ROOT / n for n in ("index.html", "stuck.html", "about.html", "sources.html", "privacy.html",
                                     "app.js", "lib.js", "stuck.js", "sources.js", "cine.js", "sun.js", "sw.js", "style.css")]
         files += sorted((ROOT / "tools").glob("*.py")) + sorted((ROOT / "desk").glob("*.py"))
         files += [ROOT / "data" / "airport-guide.json", ROOT / "data" / "dot-commitments.json"]

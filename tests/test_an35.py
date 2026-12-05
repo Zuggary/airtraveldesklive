@@ -300,13 +300,6 @@ class TestHomeScheduledClosure(unittest.TestCase):
 
 
 class TestChartsDoNotRenderEmpty(unittest.TestCase):
-    def test_thanksgiving_block_is_left_out_when_no_day_is_counted(self):
-        app = (ROOT / "app.js").read_text(encoding="utf-8")
-        body = app.split("function holidayCard(hv)")[1].split("function signed")[0]
-        self.assertIn("if (!done) {", body)
-        self.assertLess(body.index("if (!done) {"), body.index('el("div", "hol-grid")'))
-        self.assertIn("return c;", body.split("if (!done) {")[1].split('el("div", "hol-grid")')[0])
-
     def test_seven_day_chart_needs_three_counted_days_and_visible_bars(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn("days.length >= 3", app)

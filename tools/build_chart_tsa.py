@@ -42,8 +42,6 @@ def build_model(days, *, latest_date=None, record_date=None, record_count=None):
     latest = date.fromisoformat(latest_date) if latest_date else max(counts)
     first = latest - timedelta(days=59)
     last = max(latest, date(latest.year, 12, 1))
-    november = date(latest.year, 11, 1)
-    thanksgiving = november + timedelta(days=(3 - november.weekday()) % 7 + 21)
     if record_date is None:
         record_date = max((day for day in sorted(counts) if day.year < latest.year),
                           key=counts.__getitem__, default=None)
@@ -81,18 +79,17 @@ def build_model(days, *, latest_date=None, record_date=None, record_count=None):
         "record_date": record_date.isoformat() if record_date else None,
         "record_count": record_count,
         "aligned_record_date": aligned_record.isoformat() if aligned_record else None,
-        "thanksgiving_date": thanksgiving.isoformat(),
     }
     direction = "below" if change is not None and change < 0 else "above"
     if change is None:
-        title = "Air travel ahead of the Thanksgiving rush"
+        title = "US air travel: TSA checkpoint counts"
     elif change == 0:
-        title = "Air travel is running +0.0% vs last year as the Thanksgiving rush starts"
+        title = "Air travel is running +0.0% vs the same week last year"
     else:
-        title = f"Air travel is running {signed_percent(change)} {direction} last year as the Thanksgiving rush starts"
+        title = f"Air travel is running {signed_percent(change)} {direction} the same week last year"
     return {
         "labels": labels, "title": title, "first": first, "last": last, "latest": latest,
-        "thanksgiving": thanksgiving, "record": record_date, "aligned_record": aligned_record,
+        "record": record_date, "aligned_record": aligned_record,
         "current": current, "prior": prior,
         "current-average": average(current, timedelta()), "prior-average": average(prior, WEEKDAY_OFFSET),
     }
@@ -112,7 +109,6 @@ def render_svg(model, layout):
     narrow = layout == "narrow"
     labels = model["labels"]
     first, last, latest = (model[key] for key in ("first", "last", "latest"))
-    thanksgiving = model["thanksgiving"]
     record = model["aligned_record"]
     show_record = record is not None and first <= record <= last
     values = [value for key in ("current", "prior", "current-average", "prior-average")
@@ -153,12 +149,6 @@ def render_svg(model, layout):
     def text(column, row, content, attrs=""):
         lines.append(f'<text x="{column:.2f}" y="{row:.2f}" {attrs}>{escape(content)}</text>')
 
-    shade_start = max(first, thanksgiving - timedelta(days=4))
-    shade_end = min(last, thanksgiving + timedelta(days=3))
-    if shade_start < shade_end:
-        lines.append(f'<rect x="{x(shade_start):.2f}" y="{top}"'
-                     f' width="{x(shade_end) - x(shade_start):.2f}" height="{bottom - top}"'
-                     ' fill="var(--amber-soft, #ffd45c)" fill-opacity=".55"/>')
     for count in range(low, high + 1, step * tick_stride):
         row = y(count)
         lines.append(f'<path d="M {left} {row:.2f} H {right}" stroke="var(--line, #2c3746)"/>')
@@ -170,12 +160,6 @@ def render_svg(model, layout):
         day = first + timedelta(days=round((last - first).days * index / (tick_count - 1)))
         text(x(day), bottom + 25, short_date(day),
              'class="x-tick" text-anchor="middle" fill="var(--text-muted, #a3afbd)"')
-    if first <= thanksgiving <= last:
-        column = x(thanksgiving)
-        lines.append(f'<path d="M {column:.2f} {top} V {bottom}"'
-                     f' stroke="{PRIOR_COLOR}" stroke-opacity=".55" stroke-dasharray="2 4"/>')
-        text(min(column, right), 546, f"Thanksgiving · {short_date(thanksgiving, True)}",
-             f'text-anchor="end" fill="{PRIOR_COLOR}"')
     for key in ("prior", "current", "prior-average", "current-average"):
         is_prior = key.startswith("prior")
         bold = key.endswith("average")

@@ -64,33 +64,10 @@ assert.strictEqual(A.nationalSummary([a], '12:00 PM (3 hours ago)'),
 const css = fs.readFileSync(require('path').join(__dirname, '../../style.css'), 'utf8');
 assert(/\.pick \{[^}]*white-space: nowrap/.test(css));
 assert(/\.pick-tail \{[^}]*white-space: nowrap/.test(css));
-// TV status chips and map tiles inherit the dated, prominent stale banner.
-const tv = fs.readFileSync(require('path').join(__dirname, '../../tv.html'), 'utf8');
 const nodes = {};
 function node(id) {
   return nodes[id] || (nodes[id] = {textContent:'', className:'', classList:{add(){},remove(){}}});
 }
-const tvctx = {Date:ctx.Date, Intl, currentState:{...state,zones:{PT:{affected:0,hubs:1}}},
-  document:{getElementById:node,querySelectorAll:()=>[]},
-  fmtClock:()=>({format:()=> '12:00'}), isDay:()=>true,tickCountdowns(){}, updateBoardMode(){}, updateBoardNote(){}};
-vm.createContext(tvctx);
-for (const name of ['ageText','faaStale','faaAsOf','updateStaleBanner','updateClocks']) {
-  vm.runInContext(tv.match(new RegExp('  function ' + name + '\\([^]*?\\n  }'))[0], tvctx);
-}
-tvctx.updateClocks();
-assert.strictEqual(node('chip-PT').textContent, 'No FAA program listed');
-assert(/Nov 17, 2026/.test(node('stale-detail').textContent));
-assert(/3 h ago/.test(node('stale-detail').textContent));
-const boardNode = {dataset:{n:'1'},children:[{dataset:{code:'ZZZ'},className:'',firstChild:{style:{}},
-  querySelector: sel=>node(sel)}]};
-tvctx.document.getElementById = id=>id === 'board' ? boardNode : node(id);
-tvctx.escapeHtml = x=>x;
-tvctx.TREND_WORD = {}; tvctx.TREND_MARK = {};
-vm.runInContext(tv.match(/  function renderBoard\([^]*?\n  }/)[0], tvctx);
-tvctx.renderBoard([{code:'ZZZ',level:'green'}]);
-assert.strictEqual(node('.mins').textContent, 'No FAA program listed');
-assert(/\.zchip \{[^}]*white-space: nowrap/.test(tv));
-assert(/\.tile \{[^}]*white-space: nowrap/.test(tv));
 ctx.$ = node;
 ctx.STALE_MIN = A.STALE_MIN;
 ctx.setStale = (n, s)=>{n.textContent = s;};

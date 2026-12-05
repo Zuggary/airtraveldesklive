@@ -1,4 +1,4 @@
-"""23 Nov (Zach): one live thing per name. The stream is the Live stream, the wall page is the Live map, the home page is just Home."""
+"""23 Nov (Zach): one live thing per name. The stream is the Live stream, the home page is just Home. The wall page went in AN834 (4 Dec)."""
 import re
 import unittest
 from pathlib import Path
@@ -19,8 +19,8 @@ class LiveNamingTest(unittest.TestCase):
         m = re.search(r'<p class="home-two">(.*?)</p>', t, re.S)
         self.assertIsNotNone(m)
         self.assertIn(">Live stream</a>", m.group(1))
-        self.assertIn('<a href="/wall/">Live map</a>', m.group(1))
-        self.assertIn('class="chip wall-chip" href="/wall/">Live map</a>', t)
+        self.assertNotIn("/wall", t)
+        self.assertNotRegex(t, r"(?i)live map</a>")
 
     def test_header_has_no_home_chip(self):
         for p in [ROOT / "index.html", ROOT / "about.html", ROOT / "stuck.html"]:

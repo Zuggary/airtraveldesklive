@@ -119,9 +119,9 @@ def tsa_content(model):
     return f"""    <nav class="chart-crumb" aria-label="Breadcrumb">
       <a href="/">Home</a> / <a href="../">Charts</a> / <span aria-current="page">TSA throughput</span>
     </nav>
-    <p class="chart-kicker">Thanksgiving tracker</p>
+    <p class="chart-kicker">TSA tracker</p>
     <h1>{escape(model['title'])}</h1>
-    <p class="chart-dek">Daily TSA checkpoint counts show how this year’s Thanksgiving travel is shaping up. Last year’s line continues through the holiday and the return rush.</p>
+    <p class="chart-dek">Daily TSA checkpoint counts for the last 60 days. Last year’s line runs on into December, so you can see what came next a year ago.</p>
     <dl class="chart-stats">
       <div><dt>{short_date(latest, True)}</dt><dd><strong>{count_text(labels['latest_count'])}</strong>{day_change} vs last year</dd></div>
       <div><dt>7-day average change</dt><dd><strong>{avg_change}</strong>vs last year</dd></div>
@@ -167,15 +167,15 @@ def main():
     tsa = tsa_content(model)
     index = f"""    <nav class="chart-crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Charts</span></nav>
     <h1>Charts</h1>
-    <ul><li><a href="tsa/">TSA throughput</a><p>{escape(model['title'])}</p></li></ul>"""
+    <ul><li><a href="/charts/tsa">TSA throughput</a><p>{escape(model['title'])}</p></li></ul>"""
 
     (args.out / "tsa").mkdir(parents=True, exist_ok=True)
     (args.out / "chart.css").write_text(CHART_CSS, encoding="utf-8")
     (args.out / "index.html").write_text(
         make_page(reference, "Charts", "Charts from Air Travel Desk. " + description, INDEX_URL,
-                  index_crumbs, index, "../", "../", "chart.css"), encoding="utf-8")
+                  index_crumbs, index, "../", "../", "/charts/chart.css"), encoding="utf-8")
     (args.out / "tsa" / "index.html").write_text(
-        make_page(reference, model["title"], description, TSA_URL, tsa_crumbs, tsa, "../../", "../../", "../chart.css"),
+        make_page(reference, model["title"], description, TSA_URL, tsa_crumbs, tsa, "../../", "../../", "/charts/chart.css"),
         encoding="utf-8")
 
 

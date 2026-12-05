@@ -154,7 +154,7 @@ class TestAdsTxtAndSiteIntegration(unittest.TestCase):
         self.assertEqual(actual, ref)
 
     def test_every_page_footer_has_about_link(self) -> None:
-        for page in ("index.html", "stuck.html", "privacy.html", "about.html", "tv.html"):
+        for page in ("index.html", "stuck.html", "privacy.html", "about.html"):
             _, parser = parse_html(page)
             about_links = [a for a in parser.footer_anchors if a.get("href") == "/about"]
             self.assertTrue(about_links, f"{page} footer missing /about link")
@@ -166,10 +166,6 @@ class TestAdsTxtAndSiteIntegration(unittest.TestCase):
             self.assertIn("/privacy", hrefs, page)
             self.assertIn("mailto:hello@airtraveldesklive.com", hrefs, page)
             self.assertIn("Contact:", text, page)
-
-        tv_text, tv_parser = parse_html("tv.html")
-        robots_meta = [m.get("content", "") for m in tv_parser.metas if m.get("name") == "robots"]
-        self.assertTrue(any("noindex" in c for c in robots_meta), tv_text[:200])
 
     def test_sitemap_and_workflow_include_new_files(self) -> None:
         sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")

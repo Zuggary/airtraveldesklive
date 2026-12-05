@@ -403,9 +403,6 @@ class TestPartBWiringAndWording(unittest.TestCase):
         self.assertIn("Delayed? What you may be owed", index_html)
         self.assertIn("Check what you may be owed", index_html)
 
-        tv_html = (ROOT / "tv.html").read_text(encoding="utf-8")
-        self.assertIn("Delayed? Check what you're owed", tv_html)
-
         stuck_js = (ROOT / "stuck.js").read_text(encoding="utf-8")
         self.assertNotIn("may be possibly owed", stuck_js.lower())
         # Result screen builds "possibly owed" only in buildEmailDraft (once per screen)

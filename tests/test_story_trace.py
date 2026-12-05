@@ -623,7 +623,7 @@ class TestStoryTraceAndBuilder(unittest.TestCase):
         self.assertLess(yml.index("tools/build_stories.py"), yml.index("Prepare _site directory"))
 
         home = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn('href="/stories/thanksgiving"', home)
+        self.assertNotIn('href="/stories/thanksgiving"', home)
         sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
         self.assertIn("https://www.airtraveldesklive.com/stories/thanksgiving", sitemap)
 

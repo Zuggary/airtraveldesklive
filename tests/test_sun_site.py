@@ -49,45 +49,6 @@ class TestSunModule(unittest.TestCase):
         self.assertIn("ok - ", r.stdout)
 
 
-class TestTvSun(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.tv = read("tv.html")
-
-    def test_loads_local_sun_js_only(self) -> None:
-        self.assertIn('<script src="sun.js"></script>', self.tv)
-        self.assertLess(self.tv.index('src="cine.js"'), self.tv.index('src="sun.js"'))
-
-    def test_label_and_accent(self) -> None:
-        self.assertIn("Sun position: computed", self.tv)
-        # AN32: the site accent moved to #7cc4ff; the TV page keeps its own accent for the stream.
-        self.assertRegex(self.tv, r"--sun-accent:\s*" + re.escape("#4CC3FF"))
-
-    def test_layer_is_per_minute_and_phones_use_flat_bands(self) -> None:
-        self.assertIn("Math.floor(Date.now() / 60000)", self.tv)
-        self.assertIn("sunMinuteNow()", self.tv)   # part of the static layer key: rebuilt once a minute
-        self.assertIn("window.innerWidth < 700", self.tv)
-        self.assertIn("Sun.flatBands(", self.tv)
-        self.assertIn("{ dayTint: false }", self.tv)
-        self.assertIn("Sun.shade(", self.tv)
-        self.assertIn("Sun.darkness(", self.tv)    # city lights at hubs in the dark
-
-    def test_no_new_network_request_from_the_sun_code(self) -> None:
-        start = self.tv.index("// ---------- sun: day and night")
-        end = self.tv.index("function buildStatic(")
-        block = self.tv[start:end]
-        for bad in ("fetch(", "XMLHttpRequest", "http://", "https://", "new Image"):
-            self.assertNotIn(bad, block, bad)
-
-    def test_flat_fallback_still_present(self) -> None:
-        self.assertIn("window.innerWidth < 900", self.tv)
-        self.assertIn("if (isFlat()) ctx.drawImage(src", self.tv)
-
-    def test_no_ad_code(self) -> None:
-        for bad in ("adsbygoogle", "googlesyndication", "doubleclick"):
-            self.assertNotIn(bad, self.tv)
-
-
 class TestAirportSunNow(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -182,7 +143,7 @@ class TestSiteWiring(unittest.TestCase):
     def test_service_worker_caches_sun_js_and_cache_name_bumped(self) -> None:
         sw = read("sw.js")
         self.assertIn('"./sun.js"', sw)
-        self.assertIn('CACHE_NAME = "atd-offline-v21"', sw)
+        self.assertIn('CACHE_NAME = "atd-offline-v22"', sw)
 
     def test_workflow_publishes_sun_js(self) -> None:
         yml = read(".github/workflows/status.yml")
