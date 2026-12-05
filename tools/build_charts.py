@@ -167,7 +167,13 @@ def main():
     tsa = tsa_content(model)
     index = f"""    <nav class="chart-crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Charts</span></nav>
     <h1>Charts</h1>
-    <ul><li><a href="/charts/tsa">TSA throughput</a><p>{escape(model['title'])}</p></li></ul>"""
+    <p class="chart-dek">Charts built from public counts, each with its source and the date of its latest number.</p>
+    <ul><li><a href="/charts/tsa">TSA throughput</a><p>{escape(model['title'])}</p></li></ul>
+    <h2>Latest reading</h2>
+    <p class="chart-reading">On {short_date(model['latest'], True)}, TSA checkpoints screened {count_text(model['labels']['latest_count'])} people, {signed_percent(model['labels']['yoy_pct_latest_day'])} against the same weekday last year. Over seven days the average change is {signed_percent(model['labels']['yoy_pct_7_day'])}.</p>
+    <h2>How to read these charts</h2>
+    <p class="chart-reading">Travel rises and falls with the day of the week, so a date is compared with the same weekday 364 days earlier, not with the same calendar date. A checkpoint count is the number of people screened, which is not the number of flights or of tickets sold. A day TSA has not posted yet is left empty. The TSA chart also draws thicker seven-day averages, which smooth out the weekly pattern, and lists the last fourteen days in a table.</p>
+    <p class="chart-source">Source: TSA checkpoint travel numbers (public daily table), tsa.gov/travel/passenger-volumes. Latest day: {model['latest']}.</p>"""
 
     (args.out / "tsa").mkdir(parents=True, exist_ok=True)
     (args.out / "chart.css").write_text(CHART_CSS, encoding="utf-8")

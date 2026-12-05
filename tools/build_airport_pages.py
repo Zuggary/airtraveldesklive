@@ -949,7 +949,7 @@ def _render_footer(
             '<li><a class="tap" href="/sources">Data and sources</a></li>'
             '<li><a class="tap" href="/privacy">Privacy</a></li></ul>'
         ),
-        f'          <p class="foot-contact">Contact: <a class="tap" href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></p>',
+        f'          <p class="foot-contact">Contact: <a class="tap" href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/contact">What to include</a></p>',
         "        </div>",
         "      </div>",
         "    </footer>",

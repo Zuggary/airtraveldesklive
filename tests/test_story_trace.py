@@ -1133,6 +1133,8 @@ print(json.dumps(results))
         # Calendar dates and date windows (e.g. "Nov 13 to 19") repeat by design; they are not headline stats
         _mon = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
         prose = re.sub(rf"{_mon} \d{{1,2}}(?:, \d{{4}})?(?: to (?:{_mon} )?\d{{1,2}}(?:, \d{{4}})?)?", " ", prose)
+        # 5 Dec 2026: a clock time in a source line (e.g. "10:03 PM") is not a headline stat either
+        prose = re.sub(r"\b\d{1,2}:\d{2}(?::\d{2})?(?: ?[AP]M)?\b", " ", prose)
         # 25 Nov 2026: the FAA tally changes every hour, so a fixed "13"/"86"/"35" collided with unrelated
         # counts (LGA "13 delay, 13 stop") and failed the hourly deploy. Cap the numbers the headline sentence
         # prints now ("N of 100 ... stayed clear and M had ..."); 100 and 72 are fixed by design.

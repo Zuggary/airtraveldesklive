@@ -130,7 +130,7 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site
-          for file in index.html 404.html stuck.html shows.html sunny.html music.html about.html sources.html sources.js us-states.geojson qr-owed.svg privacy.html ads.txt app.js lib.js stuck.js sw.js count.js cine.js sun.js apmap.js airport.js alert.js watch.js theme.js tokens.css style.css og.png favicon.svg favicon.png CNAME robots.txt sitemap.xml; do
+          for file in index.html 404.html stuck.html shows.html sunny.html music.html about.html contact.html sources.html sources.js us-states.geojson qr-owed.svg privacy.html ads.txt app.js lib.js stuck.js sw.js count.js cine.js sun.js apmap.js airport.js alert.js watch.js theme.js tokens.css style.css og.png favicon.svg favicon.png CNAME robots.txt sitemap.xml; do
             if [ -f "$file" ]; then
               cp "$file" _site/
             fi
@@ -180,6 +180,9 @@ jobs:
 
       - name: Pre-render live status into the home page (reads data/*.json, no network; writes _site/index.html)
         run: python tools/prerender_home.py --template index.html --data data --out _site/index.html
+
+      - name: Finish the pages (mail links stay readable; changed scripts and styles get a new URL)
+        run: python tools/finish_site.py --site _site
 
       - name: Check that every public root file, airport page and airline page is published
         # The copy list above is an allowlist. Fail loudly if a public file at the root or airports/ was left off it.

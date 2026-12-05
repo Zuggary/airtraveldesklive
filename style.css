@@ -1266,8 +1266,12 @@ details.airline-links[open] > summary { margin-bottom: 12px; }
 .theme-toggle[data-mode="system"] .ti-system, .theme-toggle[data-mode="light"] .ti-light, .theme-toggle[data-mode="dark"] .ti-dark { display: block; }
 @media (max-width: 760px) {      /* on phones the nav wraps under the brand: the switch stays on the brand row, top right */
   .header-in { position: relative; }
-  .theme-toggle { position: absolute; top: 0.35rem; right: 0; margin: 0; }
+  .theme-toggle { position: absolute; top: 0.35rem; right: var(--gutter); margin: 0; }
 }
+
+/* footer separators share the class name of the status dot: draw them as text (AN834) */
+.site-footer p .dot { display: inline; width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; }
+@media (max-width: 699px) { .site-footer p .dot { display: none; } }
 
 /* AN43: DOT refund matrix on the stuck guide (after the .an43-table rules, so its left alignment wins) */
 .refund-matrix { margin: var(--space-5) 0; }
@@ -1320,7 +1324,7 @@ details.airline-links[open] > summary { margin-bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .watch-drawer { transition: none; } }
 @media (max-width: 760px) {      /* phones: the button sits on the brand row, left of the theme switch */
-  .watch-btn { position: absolute; top: 0.35rem; right: 52px; margin: 0; padding: 0 12px; font-size: 0.875rem; }
+  .watch-btn { position: absolute; top: 0.35rem; right: calc(var(--gutter) + 52px); margin: 0; padding: 0 12px; font-size: 0.875rem; }
 }
 .sec-head p { max-width: 70ch; min-width: 0; overflow-wrap: anywhere; }
 .board-band .sec-head { min-width: 0; }
