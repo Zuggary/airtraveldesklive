@@ -362,7 +362,7 @@ def validate_story_trace(
     valid_clocks = set()
     for iso in traced_iso_ts:
         dt = datetime.fromisoformat(iso.replace("Z", "+00:00"))
-        for z in (ET_ZONE, ZoneInfo("America/Chicago"), ZoneInfo("America/Denver"), ZoneInfo("America/Phoenix"), ZoneInfo("America/Los_Angeles"), timezone.utc):
+        for z in (ET_ZONE, ZoneInfo("America/Chicago"), ZoneInfo("America/Denver"), ZoneInfo("America/Phoenix"), ZoneInfo("America/Los_Angeles"), ZoneInfo("America/Anchorage"), ZoneInfo("Pacific/Honolulu"), timezone.utc):
             loc = dt.astimezone(z)
             hr = loc.hour % 12 or 12
             ampm = "AM" if loc.hour < 12 else "PM"
