@@ -1,4 +1,12 @@
 # Production Pages project for airtraveldesklive.com (CI deploys with: wrangler pages deploy _site --project-name airtraveldesklive).
+# This file is the whole project's config (pages_build_output_dir). TALLY = the AN850 viewer-presents tally (D1 atd-tally,
+# created by Zach 6 Dec 2026 2:17 pm), read/written only by functions/api/tally.js. There is no R2 binding: the wall
+# function left with AN834 push 1 (cca73b9), and /api/wall-snapshot is 404 live.
 name = "airtraveldesklive"
 pages_build_output_dir = "_site"
 compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "TALLY"
+database_name = "atd-tally"
+database_id = "f110f9bf-c243-465e-ae35-5b43fc96fde8"

@@ -1,0 +1,47 @@
+"""AN850 tally Worker (Pages Function /api/tally): the files are the reviewed copy and the D1 binding is in the config."""
+import hashlib
+import os
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def tree8(root):
+    # same walk as scripts/farm/mapquirk-tree.py: sorted os.walk, relpath + NUL + sha256(file)
+    h = hashlib.sha256()
+    for dp, dn, fn in os.walk(root):
+        dn.sort()
+        for f in sorted(fn):
+            p = os.path.join(dp, f)
+            rel = os.path.relpath(p, root).replace(os.sep, '/')
+            with open(p, 'rb') as fh:
+                h.update(rel.encode() + b'\0' + hashlib.sha256(fh.read()).digest())
+    return h.hexdigest()[:8]
+
+
+class TallyWorker(unittest.TestCase):
+    def test_function_files_are_the_reviewed_copy(self):
+        # demo/an850v2 in the factory repo, laneR2 R-AN850TALLY-6 (tally.js 6dced98b) + TALLY-9 preview check
+        self.assertEqual(tree8(os.path.join(ROOT, 'functions')), "5cee5f67")
+        self.assertEqual(tree8(os.path.join(ROOT, 'shared')), "a6f1ab28")
+
+    def test_d1_binding_in_the_project_config(self):
+        with open(os.path.join(ROOT, 'wrangler.toml'), encoding='utf-8') as fh:
+            toml = fh.read()
+        self.assertIn('pages_build_output_dir = "_site"', toml)
+        self.assertIn('[[d1_databases]]', toml)
+        self.assertIn('binding = "TALLY"', toml)
+        self.assertIn('database_id = "f110f9bf-c243-465e-ae35-5b43fc96fde8"', toml)
+
+    def test_function_reads_no_visitor_data(self):
+        with open(os.path.join(ROOT, 'functions', 'api', 'tally.js'), encoding='utf-8') as fh:
+            js = fh.read()
+        # the only request headers read are origin and content-type (no IP, cookie or user agent)
+        import re
+        read = set(h.lower() for h in re.findall(r"headers\.get\(\s*['\"]([^'\"]+)['\"]", js))
+        self.assertEqual(read, {'origin', 'content-type'})
+        self.assertNotIn('request.cf', js)
+
+
+if __name__ == '__main__':
+    unittest.main()
