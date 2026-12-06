@@ -37,6 +37,20 @@ export function targetFlight(ms, config, state) {
   return next ? flightOf(next, config, state) : null;
 }
 
+export function nextFlightAfter(f, config, state) {
+  if (!f?.startMs) return null;
+  let next = nextDeparture(f.startMs + 1, config);
+  if (!next) return null;
+  const firstNext = flightOf(next, config, state);
+  let nf = firstNext;
+  for (let tries = 0; tries < 24 && nf.id === f.id && state?.places?.length > 1; tries++) {
+    next = nextDeparture(next.startMs + 1, config);
+    if (!next) return firstNext;
+    nf = flightOf(next, config, state);
+  }
+  return nf;
+}
+
 export function endFlight(f, nowMs, config, state) {
   if (!f?.doorMs || nowMs <= f.doorMs) return {flight: f, moved: false};
   return {flight: targetFlight(nowMs, config, state), moved: true};

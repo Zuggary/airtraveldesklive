@@ -119,9 +119,17 @@ export function createScene(canvas, {atlas, atlasMeta, paint, mobile, reduced = 
   roll.rotation.x = Math.PI / 2; roll.position.set(0, 2.85, 0); scene.add(roll);
 
   const pgeo = new T.BoxGeometry(...layout.parcel);
-  const raw = new T.InstancedMesh(pgeo, new T.MeshLambertMaterial({color: '#b98b57'}), POOL);
+  const raw = new T.InstancedMesh(pgeo, new T.MeshLambertMaterial({color: '#ffffff'}), POOL);
   const wrapped = new T.InstancedMesh(pgeo, new T.MeshLambertMaterial({map: paperTex}), POOL);
-  for (const m of [raw, wrapped]) { m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; scene.add(m); }
+  const [pw, ph, pd] = layout.parcel;
+  const ribbonGeo = merge([
+    {geo: box, m: M(0, 0, 0, pw + .04, ph + .04, .18), color: '#ffe27a'},
+    {geo: box, m: M(0, 0, 0, .18, ph + .04, pd + .04), color: '#ffe27a'}
+  ]);
+  const ribbons = new T.InstancedMesh(ribbonGeo, new T.MeshBasicMaterial({vertexColors: true, fog: false}), POOL);
+  const colKraft = new T.Color('#b98b57'), colRushRaw = new T.Color('#f0c24b');
+  const colWhite = new T.Color('#ffffff'), colRushWrap = new T.Color('#ffe484');
+  for (const m of [raw, wrapped, ribbons]) { m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; scene.add(m); }
 
   atlas.colorSpace = T.SRGBColorSpace; atlas.minFilter = T.LinearFilter; atlas.generateMipmaps = false;
   const [cw, ch] = atlasMeta.cell, [aw, ah] = atlasMeta.size;
@@ -200,7 +208,8 @@ export function createScene(canvas, {atlas, atlasMeta, paint, mobile, reduced = 
   function placeParcel(p, g, now) {
     const [, ph] = layout.parcel;
     let x = p.x, y = layout.beltY + .1 + ph / 2, z = layout.beltZ, s = 1, sx = 1, sy = 1, sz = 1;
-    const since = g.t - p.since;
+    const nowT = g.animT ?? g.t;
+    const since = nowT - p.since;
     if (p.state === 'loaded') {
       const u = Math.min(1, since / .45), m = layout.sleighMouth;
       x = p.x + (m.x - p.x) * u; z = (m.z) * u; y = y + (m.y - y) * u + Math.sin(u * Math.PI) * 2.2; s = 1 - .5 * u * u;
@@ -215,22 +224,32 @@ export function createScene(canvas, {atlas, atlasMeta, paint, mobile, reduced = 
       if (u >= 1) return null;
     }
     if (p.wrap && p.wrappedAt !== undefined) {
-      const a = squashAmount(g.t - p.wrappedAt - .12) * 12;
+      const a = squashAmount(nowT - p.wrappedAt - .12) * 12;
       [sx, sy, sz] = squashScale(a);
     }
     return {x, y, z, s, sx, sy, sz};
   }
 
   function update(g, dt, now) {
-    if (!reduced) beltTex.offset.x = (beltTex.offset.x - dt * (g.over ? 0 : g.speed ?? 2)) % 1;
-    let nr = 0, nw = 0, nt = 0;
+    const beltStopped = g.over || g.paused || g.tutorial?.waiting;
+    if (!reduced) beltTex.offset.x = (beltTex.offset.x - dt * (beltStopped ? 0 : g.speed ?? 2)) % 1;
+    let nr = 0, nw = 0, nt = 0, ng = 0;
     for (const p of g.parcels) {
       if (nr + nw >= POOL) break;
       const q = placeParcel(p, g, now);
       if (!q) continue;
       tmp.position.set(q.x, q.y, q.z); tmp.rotation.set(0, 0, 0);
       tmp.scale.set(q.s * q.sx, q.s * q.sy, q.s * q.sz); tmp.updateMatrix();
-      (p.wrap ? wrapped : raw).setMatrixAt(p.wrap ? nw++ : nr++, tmp.matrix);
+      if (p.wrap) {
+        wrapped.setMatrixAt(nw, tmp.matrix);
+        wrapped.setColorAt(nw, p.rush ? colRushWrap : colWhite);
+        nw++;
+      } else {
+        raw.setMatrixAt(nr, tmp.matrix);
+        raw.setColorAt(nr, p.rush ? colRushRaw : colKraft);
+        nr++;
+      }
+      if (p.rush && ng < POOL) ribbons.setMatrixAt(ng++, tmp.matrix);
       if (p.state === 'belt' && nt < POOL) {
         tmp.position.set(q.x, q.y + .95, q.z + .1); tmp.scale.setScalar(q.s); tmp.updateMatrix();
         tags.setMatrixAt(nt, tmp.matrix); frames.setMatrixAt(nt, tmp.matrix);
@@ -239,13 +258,15 @@ export function createScene(canvas, {atlas, atlasMeta, paint, mobile, reduced = 
         nt++;
       }
     }
-    raw.count = nr; wrapped.count = nw; tags.count = frames.count = nt;
-    for (const m of [raw, wrapped, tags, frames]) m.instanceMatrix.needsUpdate = true;
+    raw.count = nr; wrapped.count = nw; ribbons.count = ng; tags.count = frames.count = nt;
+    for (const m of [raw, wrapped, ribbons, tags, frames]) m.instanceMatrix.needsUpdate = true;
+    if (raw.instanceColor) raw.instanceColor.needsUpdate = true;
+    if (wrapped.instanceColor) wrapped.instanceColor.needsUpdate = true;
     cell.needsUpdate = true;
     snowTime += dt;
     snowMat.uniforms.time.value = snowTime;
     snowGeo.setDrawRange(0, reduced ? 0 : Math.floor(SNOW * snowShare));
-    if (!reduced) roll.rotation.y += dt * (g.over ? 0 : 1.5);
+    if (!reduced) roll.rotation.y += dt * (beltStopped ? 0 : 1.5);
     renderer.render(scene, camera);
   }
 

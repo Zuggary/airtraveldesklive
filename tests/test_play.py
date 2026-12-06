@@ -21,8 +21,8 @@ def tree8(root):
 
 class PlayPageTest(unittest.TestCase):
     def test_game_files_are_the_reviewed_copy(self):
-        # AN850 game-v1e/play, laneR R-AN850GAME-4 SHIP; change the game = new block + new pin
-        self.assertEqual(tree8(PLAY), "72993547")
+        # AN850 game-v1f/play (v1.1), laneR R-AN850PLAY-1; change the game = new block + new pin
+        self.assertEqual(tree8(PLAY), "f1504920")
 
     def test_published_by_the_workflow(self):
         flow = (ROOT / ".github/workflows/status.yml").read_text(encoding="utf-8")
@@ -34,6 +34,11 @@ class PlayPageTest(unittest.TestCase):
         self.assertIn("counter: {enabled: false", cfg)
         page = (PLAY / "index.html").read_text(encoding="utf-8")
         self.assertNotRegex(page, r"adsbygoogle|googlesyndication|googletagmanager")
+
+    def test_linked_from_flights_and_in_the_sitemap(self):
+        # push 5b, after Zach's phone check
+        self.assertIn('href="/play/"', (ROOT / "flights/index.html").read_text(encoding="utf-8"))
+        self.assertIn("https://www.airtraveldesklive.com/play/</loc>", (ROOT / "sitemap.xml").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

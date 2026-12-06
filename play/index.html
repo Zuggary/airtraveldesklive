@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var
   padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
   overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:linear-gradient(#101a2ccc,#101a2cf2);text-align:center;z-index:5}
 .panel>*{flex:none}
-.panel[hidden],#hud[hidden],a[hidden],button[hidden],#shareOut[hidden]{display:none}
+.panel[hidden],#hud[hidden],a[hidden],button[hidden],#shareOut[hidden],#tut[hidden],#tutCue[hidden],#tutSub[hidden],#tutGo[hidden],#eventBanner[hidden],#actionHint[hidden],#reachFlag[hidden],#binGlow[hidden]{display:none}
 .panel.settling{pointer-events:none}
 button:disabled{opacity:.6;cursor:default}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -28,6 +28,8 @@ button:disabled{opacity:.6;cursor:default}
 button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 h1{margin:0;font-size:clamp(28px,7vw,46px);line-height:1.05;letter-spacing:.01em}
 h1 small{display:block;font-size:.42em;letter-spacing:.18em;color:var(--gold);font-weight:700;margin-bottom:6px}
+h2{margin:0;font-size:clamp(24px,6vw,34px)}
+.goal{margin:0;max-width:420px;font-size:clamp(16px,4vw,19px);font-weight:700;color:var(--gold);line-height:1.3}
 .flagbox{width:72px;height:48px;border:3px solid #f6f2e8;border-radius:3px;background:#333 no-repeat}
 .how{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;max-width:340px;font-size:15px}
 .how b{color:var(--gold)}
@@ -47,6 +49,7 @@ button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:2px solid
 #scorebox{text-align:right}
 #score{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
 #time{font-weight:700;font-variant-numeric:tabular-nums}
+#hud.tut #time{font-size:13px;white-space:nowrap;opacity:.85}
 #combo{color:var(--green);font-weight:800;margin-left:6px}
 #hold{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));height:22px;border-radius:11px;background:#0b1220cc;
   border:2px solid #ffffff44;overflow:hidden}
@@ -74,6 +77,48 @@ a{color:var(--gold)}
    fill-mode forwards held its last keyframe, opacity 0, so every float was invisible.) */
 @keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.float{animation:fade .9s linear forwards}#hud.klaxon #hold{animation:none}#holdFill{transition:none}}
+@media (pointer:coarse){#tutKey{display:none}}
+@media (prefers-reduced-motion:reduce){#tutIcon,#eventBanner.takeoff #eventPlane,#binGlow{animation:none}#tutGo{animation:fade .9s linear forwards}}
+body.paused .float,body.paused #tutGo{animation-play-state:paused}
+#tut{position:fixed;inset:0;pointer-events:none;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-bottom:max(72px,calc(env(safe-area-inset-bottom) + 56px));gap:14px}
+#tut.reject{justify-content:space-between;padding-top:calc(max(10px,env(safe-area-inset-top)) + 114px)}
+#tut.reject #skipTut{margin-top:auto}
+#tutCue{background:#0b1220dd;border:2px solid var(--gold);border-radius:14px;padding:12px 18px;text-align:center;max-width:min(340px,88vw);
+  box-shadow:0 6px 24px #000a}
+#tutText{font-size:18px;font-weight:800;color:#fff;line-height:1.35}
+#tutSub{margin-top:4px;font-size:14px;font-weight:700;color:var(--gold)}
+.tut-flag{display:inline-block;width:30px;height:20px;vertical-align:-4px;border:1.5px solid #f6f2e8;border-radius:2px;background:#333 no-repeat;margin:0 4px}
+#tutGo{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;text-align:center;width:min(92vw,420px);
+  font-size:clamp(28px,7.5vw,44px);font-weight:900;line-height:1.15;color:var(--gold);white-space:pre-line;
+  text-shadow:0 0 3px #000,0 0 10px #000,0 3px 8px #000d;animation:goFlash .9s ease-out forwards}
+@keyframes goFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.02)}}
+#reachFlag{position:fixed;transform:translate(-50%,-100%);z-index:3;pointer-events:none;width:52px;height:36px;border:2.5px solid #f6f2e8;
+  border-radius:4px;background:#333 no-repeat;box-shadow:0 3px 12px #000c,0 0 0 2px #0b1220cc}
+#binGlow{position:fixed;transform:translate(-50%,-50%);z-index:3;pointer-events:none;width:78px;height:56px;border-radius:14px;
+  border:3px solid #ff6b5e;box-shadow:0 0 18px #ff6b5e,inset 0 0 12px #ff6b5e88;animation:binPulse .75s ease-in-out infinite alternate}
+@keyframes binPulse{from{opacity:.55;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+#tutKey{margin-top:4px;font-size:13px;color:var(--gold)}
+#tutIcon{width:46px;height:46px;margin:0 auto 8px;position:relative;display:grid;place-items:center}
+#tutIcon.cue-wrap::before{content:"";width:32px;height:32px;border-radius:50%;border:3px solid var(--gold);animation:tapRing 1s ease-out infinite}
+#tutIcon.cue-wrap::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+#tutIcon.cue-load::before{content:"";width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:20px solid var(--green);
+  animation:arrowUp .85s ease-in-out infinite}
+#tutIcon.cue-reject::before{content:"";width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:20px solid #ff6b5e;
+  animation:arrowDown .85s ease-in-out infinite}
+#tutIcon.cue-go{display:none}
+@keyframes tapRing{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.35);opacity:0}}
+@keyframes arrowUp{0%,100%{transform:translateY(6px);opacity:.75}50%{transform:translateY(-6px);opacity:1}}
+@keyframes arrowDown{0%,100%{transform:translateY(-6px);opacity:.75}50%{transform:translateY(6px);opacity:1}}
+#skipTut{pointer-events:auto;min-height:44px;padding:0 18px;font-size:14px;background:#0b1220cc}
+#actionHint{position:fixed;transform:translate(-50%,-100%);z-index:3;pointer-events:none;background:#0b1220d8;color:var(--gold);
+  border:2px solid var(--gold);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:900;letter-spacing:.06em;transition:opacity .25s}
+#eventBanner{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 114px);transform:translateX(-50%);
+  background:#0b1220ee;border:2px solid var(--gold);border-radius:12px;padding:8px 16px;font-weight:800;font-size:16px;color:var(--gold);
+  white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px #000a}
+#eventPlane{display:none;font-size:18px}
+#eventBanner.takeoff #eventPlane{display:inline-block;animation:planeUp 1.6s ease-in forwards}
+@keyframes planeUp{0%{transform:translate(0,4px) rotate(-12deg);opacity:1}100%{transform:translate(28px,-18px) rotate(-25deg);opacity:0}}
 #shareOut{max-width:420px;word-break:break-word;-webkit-user-select:text;user-select:text}
 /* Short screens (phone in landscape): compact panels so Play and the links stay reachable (the panel also scrolls). */
 @media (max-height:480px){.panel{gap:8px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
@@ -87,17 +132,18 @@ a{color:var(--gold)}
 <div id="loading">Loading the dock...</div>
 
 <section id="start" class="panel">
+  <p id="startGoal" class="goal"></p>
   <img src="./assets/brand/atd-mark-96.png" alt="" width="64" height="64">
   <h1><small>AIR TRAVEL DESK</small>North Pole Loading Dock</h1>
   <div class="flagbox" id="startFlag"></div>
   <div><b id="startFlight">-</b><div class="muted" id="startDoor"></div></div>
   <div class="how">
     <b>Tap</b><span>wrap the present when it is under the wrapper</span>
-    <b>Swipe up</b><span>load it on the flight</span>
-    <b>Swipe down</b><span>reject a wrong flag tag</span>
+    <b>Swipe up</b><span>load on flight</span>
+    <b>Swipe down</b><span>reject wrong flag</span>
   </div>
   <div class="muted" id="keys">Keys: Space, Up, Down. Mouse: click and drag.</div>
-  <div class="row"><button id="play" disabled>Loading...</button><button class="ghost calmToggle" aria-pressed="false">Calm mode: off</button></div>
+  <div class="row"><button id="play" disabled>Loading...</button><button class="ghost" id="howBtn">How to play</button><button class="ghost calmToggle" aria-pressed="false">Calm mode: off</button></div>
   <div class="muted" id="best"></div>
   <div class="muted"><a href="./credits.html">Credits</a></div>
 </section>
@@ -108,10 +154,34 @@ a{color:var(--gold)}
     <div id="banner"><div id="flightNo">SF00</div><div id="flightCity">-</div></div>
     <div id="scorebox"><div id="score">0</div><div><span id="time">2:30</span><span id="combo"></span></div></div>
   </div>
-  <div id="corner"><button id="mute">Sound on</button><button id="done">End</button></div>
-  <div id="hold"><div id="holdFill"></div><div id="holdText">0/40</div></div>
+  <div id="corner"><button id="pauseBtn" aria-label="Pause">Pause</button><button id="mute">Sound on</button><button id="done">End</button></div>
+  <div id="eventBanner" hidden><span id="eventPlane" aria-hidden="true">&#9992;</span><span id="eventText"></span></div>
+  <div id="hold"><div id="holdFill"></div><div id="holdText">Plane hold 0/40</div></div>
 </div>
+<div id="reachFlag" hidden aria-hidden="true"></div>
+<div id="binGlow" hidden aria-hidden="true"></div>
+<div id="actionHint" hidden></div>
+<div id="tut" hidden>
+  <div id="tutCue">
+    <div id="tutIcon" aria-hidden="true"></div>
+    <div id="tutText"></div>
+    <div id="tutSub" hidden></div>
+    <div id="tutKey" class="muted"></div>
+  </div>
+  <button id="skipTut" class="ghost">Skip</button>
+</div>
+<div id="tutGo" hidden></div>
 <div id="floats"></div>
+
+<section id="pausePanel" class="panel" role="dialog" aria-label="Paused" hidden>
+  <h2>Paused</h2>
+  <p id="pauseGoal" class="goal"></p>
+  <div class="row">
+    <button id="resumeBtn">Resume</button>
+    <button class="ghost" id="restartBtn">Restart</button>
+    <button class="ghost" id="pauseHowBtn">How to play</button>
+  </div>
+</section>
 
 <section id="end" class="panel" role="dialog" aria-label="Round over" hidden>
   <div id="endScore" tabindex="-1">0</div>
