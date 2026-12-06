@@ -171,6 +171,12 @@ jobs:
           cp fonts/*.woff2 _site/fonts/
           mkdir -p _site/brand
           cp brand/*.jpg brand/*.png brand/*.svg _site/brand/
+          mkdir -p _site/flights/src/mods/lib _site/flights/src/fx _site/flights/data
+          cp flights/index.html flights/flights.js _site/flights/
+          cp flights/src/mods/lib/*.js _site/flights/src/mods/lib/
+          cp flights/src/config.js flights/src/SOURCE.txt _site/flights/src/
+          cp flights/src/fx/options.js _site/flights/src/fx/
+          cp flights/data/departures.json flights/data/destinations.json _site/flights/data/
           mkdir -p _site/spotters-log/rare/type
           cp spotters-log/index.html _site/spotters-log/
           cp spotters-log/rare/index.html spotters-log/rare/rare.js spotters-log/rare/rare.css spotters-log/rare/rare-log.json _site/spotters-log/rare/

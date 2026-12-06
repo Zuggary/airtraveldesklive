@@ -1,0 +1,16 @@
+{
+  "everySeconds": 600,
+  "offsetSeconds": 300,
+  "variants": [
+    "plane"
+  ],
+  "lineLeadSeconds": 6,
+  "plane": {
+    "file": "assets/models/skiplane.glb",
+    "fitHeight": 2.6,
+    "paint": {
+      "body": "#efe6d2",
+      "accent": "#1f6b4a"
+    }
+  }
+}
