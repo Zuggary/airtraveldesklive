@@ -178,7 +178,7 @@ jobs:
           cp flights/src/fx/options.js _site/flights/src/fx/
           cp flights/data/departures.json flights/data/destinations.json _site/flights/data/
           mkdir -p _site/flights/flags
-          cp flights/flags.html _site/flights/
+          cp flights/flags/index.html _site/flights/flags/
           cp flights/flags/*.png _site/flights/flags/
           mkdir -p _site/spotters-log/rare/type
           cp spotters-log/index.html _site/spotters-log/

@@ -17,10 +17,20 @@ class FlightBoardTest(unittest.TestCase):
 
     def test_every_place_has_a_flag_and_a_credit(self):
         places = json.loads((ROOT / "flights/data/destinations.json").read_text(encoding="utf-8"))["places"]
-        credits = (ROOT / "flights/flags.html").read_text(encoding="utf-8")
+        credits = (ROOT / "flights/flags/index.html").read_text(encoding="utf-8")
         for p in places:
             self.assertTrue((ROOT / "flights/flags" / (p["id"] + ".png")).is_file(), p["id"])
             self.assertIn("/flights/flags/" + p["id"] + ".png", credits)
+
+    def test_flag_credits_page_has_no_folder_clash(self):
+        # A page flights/flags.html beside the folder flights/flags/ makes /flights/flags ambiguous on Pages (6 Dec).
+        self.assertFalse((ROOT / "flights/flags.html").exists())
+        flow = (ROOT / ".github/workflows/status.yml").read_text(encoding="utf-8")
+        self.assertIn("cp flights/flags/index.html _site/flights/flags/", flow)
+        for src in (PAGE, (ROOT / "tools/build_flights.py").read_text(encoding="utf-8")):
+            self.assertIn('href="/flights/flags/"', src)
+            self.assertNotIn('href="/flights/flags"', src)
+        self.assertIn("/flights/flags/</loc>", (ROOT / "sitemap.xml").read_text(encoding="utf-8"))
 
     def test_page_has_search_log_stream_link_and_no_ads(self):
         for needle in ('id="fl-q"', 'id="fl-list"', 'id="fl-log"', "youtube.com/@AirTravelDeskLive/live", "/flights/flights.js"):
