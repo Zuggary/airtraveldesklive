@@ -49,6 +49,24 @@
     <main id="main-content">
       <article class="prose-card help-prose"><h1>Christmas and New Year flying, 2026-27</h1><p>What last winter's checkpoint counts show, and what to sort out before you leave for the airport. Checked 4 December 2026.</p>
 <p class="help-flight-check"><a class="tap" href="/airlines/">Check your flight with your airline</a></p>
+<h2>Day by day this winter</h2><p>Each pair of bars is one day from 19 December to 4 January. The filled bar on the left is the same weekday last year. The bar on the right is this year. Until TSA posts that day it is a short empty outline: no count yet, not a prediction. Source: TSA checkpoint numbers.</p>
+<style>.wd{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:4px;align-items:end;height:150px;margin:16px 0 8px}.wd-d{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;min-width:0}.wd-p{display:flex;gap:2px;align-items:flex-end;flex:1}.wd-p i{display:block;flex:1;border-radius:3px 3px 1px 1px;min-height:2px}.wd-ly{background:color-mix(in srgb,var(--accent) 34%,var(--surface-3))}.wd-ty{background:var(--accent)}.wd-ty.wd-none{background:transparent;border:1px solid var(--text-muted)}.wd-d small{font-size:.68rem;color:var(--text-faint)}.wd-mk{border-bottom:3px solid var(--accent);font-weight:700}.wd-d small.wd-mk{color:var(--text)}@media (max-width:560px){.wd{height:110px;gap:2px}.wd-d small{font-size:.6rem}}</style>
+<div id="winter-days"><p>Day-by-day counts are not available right now. Last winter's busiest days are listed below.</p></div>
+<script>(function(){var box=document.getElementById("winter-days");if(!box||!window.fetch){return}
+function e(t,c,x){var n=document.createElement(t);if(c){n.className=c}if(x!=null){n.textContent=x}return n}
+fetch("/data/state.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(s){
+var h=s&&s.holiday;if(!h||h.kind!=="christmas"||!Array.isArray(h.days)||!h.days.length){return}
+var max=0;h.days.forEach(function(d){max=Math.max(max,d.count||0,d.ly_count||0)});if(!max){return}
+var g=e("div","wd");g.setAttribute("role","img");var n=0,marks=[];
+h.days.forEach(function(d){n+=d.count!=null?1:0;var c=e("div","wd-d"),p=e("div","wd-p");
+var a=e("i","wd-ly");a.style.height=(d.ly_count!=null?d.ly_count/max*100:0).toFixed(1)+"%";p.appendChild(a);
+var b=e("i","wd-ty"+(d.count==null?" wd-none":""));b.style.height=d.count!=null?(d.count/max*100).toFixed(1)+"%":"8px";p.appendChild(b);
+c.appendChild(p);c.appendChild(e("small",d.mark?"wd-mk":"",String(d.day)));
+if(d.mark){marks.push(d.mark+" is "+d.dow+" "+d.day)}if(d.ly_mark){marks.push("last year's "+d.ly_mark+" is under "+d.dow+" "+d.day)}g.appendChild(c)});
+g.setAttribute("aria-label","TSA checkpoint counts, "+h.days.length+" days, this year against the same weekday last year. "+n+" days counted this year.");
+box.textContent="";box.appendChild(g);
+box.appendChild(e("p","compare-line",n+" of "+h.days.length+" days counted this year. "+(marks.length?"Marked: "+marks.join(", ")+".":"")));
+}).catch(function(){})})()</script>
 <h2>The busiest days last winter</h2><p>From 19 December 2025 to 4 January 2026, these were the five busiest days at TSA checkpoints nationwide. The counts are people screened.</p>
 <ul>
 <li>Sunday 28 December 2025: 2,924,593</li>

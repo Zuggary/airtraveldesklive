@@ -88,6 +88,34 @@ def thanksgiving(year: int) -> date:
     return first_thu + timedelta(days=21)
 
 
+def _window_block(all_days: dict[date, int], today: date, kind: str) -> dict[str, Any]:
+    """AN120x: the day-by-day block for a holiday window from desk/season.py (one window for the whole site).
+
+    The window is the one whose end is today or later (on 1 to 4 January that is last year's Christmas).
+    Last year's day is this year's day minus 364 days (the same weekday).
+    """
+    h = season._holiday(kind, today.year - 1)
+    if h["end"] < today:
+        h = season._holiday(kind, today.year)
+    span = [h["start"] + timedelta(days=k) for k in range((h["end"] - h["start"]).days + 1)]
+    ref = h["day"] - timedelta(days=364)
+    this_week = [{"date": d.isoformat(), "count": all_days[d]} for d in span if d in all_days]
+    week = [{"date": (d - timedelta(days=364)).isoformat(), "count": all_days[d - timedelta(days=364)]}
+            for d in span if (d - timedelta(days=364)) in all_days]
+    busiest = max(week, key=lambda r: (r["count"], r["date"]))["date"] if week else None
+    block: dict[str, Any] = {
+        "this_year_week": this_week,
+        "date_this_year": h["day"].isoformat(),
+        "days_to": (h["day"] - today).days,
+        "last_year_date": ref.isoformat(),
+        "last_year_week": week,
+        "busiest_date": busiest,
+    }
+    if block["days_to"] > season.AHEAD_DAYS:
+        del block["days_to"]
+    return block
+
+
 def build_full(all_days: dict[date, int], today: date, fetched_utc: str) -> dict[str, Any]:
     """Full tsa.json payload from every parsed day (all years merged).
 
@@ -141,6 +169,7 @@ def build_full(all_days: dict[date, int], today: date, fetched_utc: str) -> dict
     }
     if out["thanksgiving"]["days_to"] > season.AHEAD_DAYS:
         del out["thanksgiving"]["days_to"]  # old cached scripts must not count down to next year
+    out["christmas"] = _window_block(all_days, today, "christmas")
     out["season"] = season.tile(all_days, today)
     return out
 

@@ -145,7 +145,7 @@ def build_extras(out_dir: Path, prev: dict, prev_national: dict, prev_history: d
     items = tick.update(now_ts, changes, events, wx_ticker, hold, first_poll=prev.get("events") is None)
     tsa_json = _read_json(out_dir / "tsa.json")
     try:
-        hol = holiday.assemble(tsa_json, tsa._today_et(now_ts)) if tsa_json else None
+        hol = holiday.pick(tsa_json, tsa._today_et(now_ts)) if tsa_json else None
     except Exception as exc:
         hol = None
         print(f"holiday: skipped ({type(exc).__name__}: {exc})", file=sys.stderr)
