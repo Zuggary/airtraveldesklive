@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>North Pole Loading Dock - Air Travel Desk</title>
+<meta name="description" content="Wrap and load presents onto the next real flight from the Air Travel Desk North Pole stream.">
+<link rel="icon" href="./assets/brand/atd-mark-96.png">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<style>
+:root{--ink:#f4efe4;--night:#101a2c;--gold:#ffd27a;--red:#d8473f;--green:#5cd7b7;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);
+  font:16px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;letter-spacing:.04em}
+/* Boot failure (src/boot-error.js): the box goes above the start panel (z 5) and covers it. */
+#loading.err{z-index:6;background:var(--night)}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:14px;
+  padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
+  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:linear-gradient(#101a2ccc,#101a2cf2);text-align:center;z-index:5}
+.panel>*{flex:none}
+.panel[hidden],#hud[hidden],a[hidden],button[hidden],#shareOut[hidden]{display:none}
+.panel.settling{pointer-events:none}
+button:disabled{opacity:.6;cursor:default}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Keyboard focus ring (item 14). */
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1{margin:0;font-size:clamp(28px,7vw,46px);line-height:1.05;letter-spacing:.01em}
+h1 small{display:block;font-size:.42em;letter-spacing:.18em;color:var(--gold);font-weight:700;margin-bottom:6px}
+.flagbox{width:72px;height:48px;border:3px solid #f6f2e8;border-radius:3px;background:#333 no-repeat}
+.how{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;max-width:340px;font-size:15px}
+.how b{color:var(--gold)}
+button,.btn{font:inherit;font-weight:700;color:#1b1206;background:var(--gold);border:0;border-radius:10px;min-height:52px;min-width:64px;
+  padding:0 22px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:2px solid #ffffff55}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.muted{opacity:.75;font-size:14px}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3}
+#top{position:absolute;top:0;left:0;right:0;
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px;
+  background:linear-gradient(#0b1220ee,#0b122000)}
+#flightFlag{width:48px;height:32px;border:2px solid #f6f2e8;border-radius:2px;flex:none}
+#banner{flex:1;min-width:0}
+#flightNo{font-weight:800;color:var(--gold);letter-spacing:.06em}
+#flightCity{font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scorebox{text-align:right}
+#score{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+#time{font-weight:700;font-variant-numeric:tabular-nums}
+#combo{color:var(--green);font-weight:800;margin-left:6px}
+#hold{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));height:22px;border-radius:11px;background:#0b1220cc;
+  border:2px solid #ffffff44;overflow:hidden}
+#holdFill{height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#d8473f,#ffd27a);transition:transform .2s}
+#holdText{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;text-shadow:0 1px 2px #000}
+/* Sound and End sit under the top bar, away from the belt where taps and swipes land; 44 px touch targets. */
+#corner{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 62px);display:flex;gap:10px;pointer-events:auto}
+#corner button{min-height:44px;min-width:64px;padding:0 12px;font-size:14px;background:#0b1220aa;color:var(--ink);border:1px solid #ffffff44}
+#corner button.armed{background:var(--red);border-color:var(--red)}
+#hud.klaxon #hold{animation:pulse .5s infinite alternate}
+#hud.klaxon #time{color:#ff6b5e}
+@keyframes pulse{to{border-color:#ff6b5e;box-shadow:0 0 18px #ff6b5e}}
+#floats{position:fixed;inset:0;pointer-events:none;z-index:4}
+.float{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:24px;text-shadow:0 0 2px #000,0 0 5px #000,0 2px 4px #000c;animation:rise .9s ease-out forwards;white-space:nowrap}
+.float.perfect{color:var(--gold);font-size:30px}.float.good{color:var(--green)}.float.sloppy{color:#ffd9a0}
+.float.bad{color:#ff6b5e}.float.load{color:#fff}.float.hint{color:#fff;font-size:18px}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
+.stats{display:flex;gap:18px;justify-content:center}
+.stats div{min-width:72px}.stats b{display:block;font-size:24px}
+#endScore{font-size:44px;font-weight:900;color:var(--gold);outline:none}
+#endLine{font-size:19px;font-weight:700;max-width:420px}
+a{color:var(--gold)}
+@media (pointer:coarse){#keys{display:none}}
+/* Reduced motion (fix pass 4, C5): floats stay readable for 0.9 s and fade out with no movement. (A 0.01 s rise animation with
+   fill-mode forwards held its last keyframe, opacity 0, so every float was invisible.) */
+@keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.float{animation:fade .9s linear forwards}#hud.klaxon #hold{animation:none}#holdFill{transition:none}}
+#shareOut{max-width:420px;word-break:break-word;-webkit-user-select:text;user-select:text}
+/* Short screens (phone in landscape): compact panels so Play and the links stay reachable (the panel also scrolls). */
+@media (max-height:480px){.panel{gap:8px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .panel img,.panel .how+.muted{display:none}h1{font-size:24px}.how{font-size:14px;gap:2px 10px}
+  button,.btn{min-height:44px}#endScore{font-size:32px}#endLine{font-size:16px}}
+</style>
+</head>
+<body>
+<canvas id="view" role="img" aria-label="Loading dock: presents ride a belt under a wrapper"></canvas>
+<div id="sr" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="loading">Loading the dock...</div>
+
+<section id="start" class="panel">
+  <img src="./assets/brand/atd-mark-96.png" alt="" width="64" height="64">
+  <h1><small>AIR TRAVEL DESK</small>North Pole Loading Dock</h1>
+  <div class="flagbox" id="startFlag"></div>
+  <div><b id="startFlight">-</b><div class="muted" id="startDoor"></div></div>
+  <div class="how">
+    <b>Tap</b><span>wrap the present when it is under the wrapper</span>
+    <b>Swipe up</b><span>load it on the flight</span>
+    <b>Swipe down</b><span>reject a wrong flag tag</span>
+  </div>
+  <div class="muted" id="keys">Keys: Space, Up, Down. Mouse: click and drag.</div>
+  <div class="row"><button id="play" disabled>Loading...</button><button class="ghost calmToggle" aria-pressed="false">Calm mode: off</button></div>
+  <div class="muted" id="best"></div>
+  <div class="muted"><a href="./credits.html">Credits</a></div>
+</section>
+
+<div id="hud" hidden>
+  <div id="top">
+    <div id="flightFlag" class="flagbox"></div>
+    <div id="banner"><div id="flightNo">SF00</div><div id="flightCity">-</div></div>
+    <div id="scorebox"><div id="score">0</div><div><span id="time">2:30</span><span id="combo"></span></div></div>
+  </div>
+  <div id="corner"><button id="mute">Sound on</button><button id="done">End</button></div>
+  <div id="hold"><div id="holdFill"></div><div id="holdText">0/40</div></div>
+</div>
+<div id="floats"></div>
+
+<section id="end" class="panel" role="dialog" aria-label="Round over" hidden>
+  <div id="endScore" tabindex="-1">0</div>
+  <div class="muted" id="endBest"></div>
+  <div id="endLine"></div>
+  <div class="stats"><div><b id="stLoaded">0</b>loaded</div><div><b id="stCombo">x1</b>best combo</div><div><b id="stAcc">0%</b>accuracy</div></div>
+  <div class="muted" id="stMissed"></div>
+  <div class="muted" id="shareOut" hidden></div>
+  <div class="row">
+    <a class="btn" id="watch" href="#" target="_blank" rel="noopener">Watch the stream</a>
+    <a class="btn ghost" id="seeFlight" href="#" hidden>See the flight</a>
+  </div>
+  <div class="row"><button id="again">Play again</button><button class="ghost" id="share">Share</button><button class="ghost calmToggle">Calm mode: off</button></div>
+  <div class="muted"><a href="./credits.html">Credits</a></div>
+</section>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

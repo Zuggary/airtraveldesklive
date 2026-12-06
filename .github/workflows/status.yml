@@ -180,6 +180,8 @@ jobs:
           mkdir -p _site/flights/flags
           cp flights/flags/index.html _site/flights/flags/
           cp flights/flags/*.png _site/flights/flags/
+          mkdir -p _site/play
+          cp -R play/. _site/play/
           mkdir -p _site/spotters-log/rare/type
           cp spotters-log/index.html _site/spotters-log/
           cp spotters-log/rare/index.html spotters-log/rare/rare.js spotters-log/rare/rare.css spotters-log/rare/rare-log.json _site/spotters-log/rare/
