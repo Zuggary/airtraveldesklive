@@ -1,3 +1,4 @@
+import {placeShortName} from './tagatlas.js';
 const plural = n => `${n} present${n === 1 ? '' : 's'}`;
 const where = (f, place) => place ? (place.where ?? f.city) : f.city;
 
@@ -51,7 +52,7 @@ export function holdLabel(g, holdCap) {
   return `Plane hold ${count}/${holdCap}`;
 }
 
-export function tutorialCue(step, f, wrongFlag = null) {
+export function tutorialCue(step, f, wrongFlag = null, wrongName = null) {
   const flightNo = f?.flight ?? 'SF--';
   const city = f?.city ?? 'next stop';
   const rightFlag = f?.id ?? null;
@@ -59,7 +60,7 @@ export function tutorialCue(step, f, wrongFlag = null) {
     const text = `Presents for ${city} go on ${flightNo}. TAP to wrap.`;
     return {
       icon: 'cue-wrap',
-      parts: [{flag: rightFlag}, {text}],
+      parts: [{flag: rightFlag, name: city}, {text}],
       sub: '',
       srText: text,
       key: 'Key: Space',
@@ -71,7 +72,7 @@ export function tutorialCue(step, f, wrongFlag = null) {
     const sub = "Fill the plane's hold: 40 presents.";
     return {
       icon: 'cue-load',
-      parts: [{flag: rightFlag}, {text}],
+      parts: [{flag: rightFlag, name: city}, {text}],
       sub,
       srText: `${text}. ${sub}`,
       key: 'Key: Up arrow',
@@ -79,11 +80,13 @@ export function tutorialCue(step, f, wrongFlag = null) {
     };
   }
   if (step === 'reject') {
+    const wName = wrongName ?? placeShortName(wrongFlag);
+    const srLead = wName ? `${wName} is not ${city}` : 'Wrong flag';
     return {
       icon: 'cue-reject',
-      parts: [{flag: wrongFlag}, {text: 'is not'}, {flag: rightFlag}, {text: '. No need to wrap: SWIPE DOWN to the bin.'}],
+      parts: [{flag: wrongFlag, name: wName}, {text: 'is not'}, {flag: rightFlag, name: city}, {text: '. No need to wrap: SWIPE DOWN to the bin.'}],
       sub: '',
-      srText: 'Wrong flag. No need to wrap: SWIPE DOWN to the bin.',
+      srText: `${srLead}. No need to wrap: SWIPE DOWN to the bin.`,
       key: 'Key: Down arrow',
       highlightBin: true
     };

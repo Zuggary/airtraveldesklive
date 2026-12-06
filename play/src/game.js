@@ -11,6 +11,7 @@ import {createSettleGate} from './endpanel.js';
 import {decoyIds} from './lookalike.js';
 import {makeGetJSON} from './net.js';
 import {flagStyle as flagCss} from './flagstyle.js';
+import {placeShortName} from './tagatlas.js';
 import {shotParams, fixedFlight, playShot} from './shot.js';
 
 const $ = id => document.getElementById(id);
@@ -33,12 +34,13 @@ const config = scheduleConfig(depJson);
 const state = destinationState(destJson, modeJson, ['world', 'usa', 'all'].includes(params.get('mode')) ? params.get('mode') : GAME.fallbackMode);
 if (!state?.places?.length || !atlasMeta) throw new Error('dock config missing (destinations.json or atlas.json)');
 const placeById = new Map(state.places.map(p => [p.id, p]));
+const placeName = id => placeShortName(id, placeById);
 const atlas = await withTimeout(new T.TextureLoader().loadAsync('./assets/flags/atlas.png'), 15000, 'atlas');
 
 const mobile = matchMedia('(pointer: coarse)').matches;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('view');
-const dock = createScene(canvas, {atlas, atlasMeta, paint: config.departures.plane?.paint ?? {body: '#efe6d2', accent: '#1f6b4a'}, mobile, reduced});
+const dock = createScene(canvas, {atlas, atlasMeta, places: state.places, paint: config.departures.plane?.paint ?? {body: '#efe6d2', accent: '#1f6b4a'}, mobile, reduced});
 const gov = createGovernor(devicePixelRatio || 1);
 const counter = createCounter(GAME.counter);
 let calm = store.get('calm', false), muted = store.get('muted', false), best = store.get('best', 0), tutDone = store.get('tutDone', false);
@@ -131,11 +133,21 @@ function renderCueParts(el, parts) {
   el.textContent = '';
   for (const part of parts) {
     if (part.flag) {
+      if (el.childNodes.length) el.appendChild(document.createTextNode(' '));
+      const chip = document.createElement('span');
+      chip.className = 'tut-chip';
       const sw = document.createElement('span');
       sw.className = 'tut-flag';
       sw.setAttribute('aria-hidden', 'true');
       flagStyle(sw, part.flag);
-      el.appendChild(sw);
+      chip.appendChild(sw);
+      if (part.name) {
+        const nm = document.createElement('span');
+        nm.className = 'tut-name';
+        nm.textContent = part.name;
+        chip.appendChild(nm);
+      }
+      el.appendChild(chip);
     } else if (part.text) {
       const lead = el.childNodes.length && !/^[.,!?]/.test(part.text) ? ' ' : '';
       el.appendChild(document.createTextNode(lead + part.text));
@@ -182,7 +194,7 @@ function syncTutorial() {
   wrap.hidden = false;
   wrap.classList.toggle('reject', st === 'reject');
   if (!showCue) { cue.hidden = true; $('binGlow').hidden = true; return; }
-  const c = tutorialCue(st, flight, wrongParcel?.flag);
+  const c = tutorialCue(st, flight, wrongParcel?.flag, wrongParcel ? placeName(wrongParcel.flag) : null);
   if (!c) { cue.hidden = true; $('binGlow').hidden = true; return; }
   cue.hidden = false;
   icon.className = c.icon;
@@ -208,7 +220,11 @@ function syncOverlays() {
   const [wx, wy] = dock.project(0, 3.25, 0, innerWidth, innerHeight);
   const baseTop = Math.max(114, wy);
   if (p) {
-    if (p.flag !== lastReachFlag) { flagStyle(flagEl, p.flag); lastReachFlag = p.flag; }
+    if (p.flag !== lastReachFlag) {
+      flagStyle($('reachIcon'), p.flag);
+      $('reachName').textContent = placeName(p.flag);
+      lastReachFlag = p.flag;
+    }
     flagEl.style.left = wx + 'px';
     flagEl.style.top = baseTop + 'px';
     flagEl.hidden = false;

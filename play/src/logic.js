@@ -116,6 +116,7 @@ function emit(g, kind, points = 0, extra = {}) {
   return e;
 }
 const onBelt = g => g.parcels.filter(p => p.state === 'belt');
+const fallbackDecoy = target => (target === 'paris' ? 'tokyo' : 'paris');
 function miss(g, reason) {
   if (!g.calm) g.clean = 0;
   return reason;
@@ -163,7 +164,7 @@ export function step(g, dt) {
     g.decoys = g.nextDecoys;
     for (const p of onBelt(g)) {
       if (!p.wrong) p.flag = g.target;
-      else if (p.flag === g.target && g.decoys.length) p.flag = g.decoys[0];
+      else if (p.flag === g.target) p.flag = g.decoys[0] ?? fallbackDecoy(g.target);
     }
     emit(g, 'wheelsup', bonus, {loaded: g.flight1Loaded, bonus, fromFlight: g.flight1, toFlight: g.flight2});
   }
@@ -228,7 +229,7 @@ export function load(g) {
     const p = g.parcels.find(q => q.tutorial && q.state === 'belt');
     if (!p) return null;
     p.state = 'loaded'; p.since = g.animT;
-    const wrongFlag = g.decoys[0] ?? (g.target === 'oslo' ? 'paris' : 'oslo');
+    const wrongFlag = g.decoys[0] ?? fallbackDecoy(g.target);
     g.parcels.push({id: g.nextId++, x: -2.2, flag: wrongFlag, wrong: true, rush: false, tutorial: true, state: 'belt', wrap: null, since: g.animT, tint: .7});
     g.tutorial.step = 'reject'; g.tutorial.waiting = false;
     return emit(g, 'tut_load', 0, {id: p.id});

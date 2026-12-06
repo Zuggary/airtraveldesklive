@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {squashAmount, squashScale} from './mods/lib/departure.js';
 import {drawPaper} from './wrap.js';
+import {buildTagAtlasCanvas} from './tagatlas.js';
 
 const POOL = 40;
 export const layout = {
@@ -92,7 +93,7 @@ function glowWorld() {
   return merge(P);
 }
 
-export function createScene(canvas, {atlas, atlasMeta, paint, mobile, reduced = false}) {
+export function createScene(canvas, {atlas, atlasMeta, places = [], paint, mobile, reduced = false}) {
   const renderer = new T.WebGLRenderer({canvas, antialias: !mobile, powerPreference: 'high-performance'});
   renderer.outputColorSpace = T.SRGBColorSpace;
   const scene = new T.Scene();
@@ -133,11 +134,15 @@ export function createScene(canvas, {atlas, atlasMeta, paint, mobile, reduced = 
 
   atlas.colorSpace = T.SRGBColorSpace; atlas.minFilter = T.LinearFilter; atlas.generateMipmaps = false;
   const [cw, ch] = atlasMeta.cell, [aw, ah] = atlasMeta.size;
-  const tagGeo = new T.PlaneGeometry(1.05, .7);
+  const tagAtlas = buildTagAtlasCanvas(atlas.image, atlasMeta, places);
+  const tagTex = new T.CanvasTexture(tagAtlas.canvas);
+  tagTex.colorSpace = T.SRGBColorSpace; tagTex.minFilter = T.LinearFilter; tagTex.generateMipmaps = false;
+  const [tcw, tch] = tagAtlas.meta.cell, [taw, tah] = tagAtlas.meta.size;
+  const tagGeo = new T.PlaneGeometry(1.52, 1.0);
   const cell = new T.InstancedBufferAttribute(new Float32Array(POOL * 2), 2); cell.setUsage(T.DynamicDrawUsage);
   tagGeo.setAttribute('cell', cell);
   const tagMat = new T.ShaderMaterial({
-    uniforms: {map: {value: atlas}, cellSize: {value: new T.Vector2(cw / aw, ch / ah)}, inset: {value: new T.Vector2(.5 / cw, .5 / ch)}},
+    uniforms: {map: {value: tagTex}, cellSize: {value: new T.Vector2(tcw / taw, tch / tah)}, inset: {value: new T.Vector2(.5 / tcw, .5 / tch)}},
     vertexShader: `attribute vec2 cell; uniform vec2 cellSize; uniform vec2 inset; varying vec2 vUv;
       void main(){ vec2 u = inset + uv * (1.0 - 2.0 * inset);
         vUv = vec2((cell.x + u.x) * cellSize.x, 1.0 - (cell.y + 1.0 - u.y) * cellSize.y);
@@ -150,12 +155,6 @@ export function createScene(canvas, {atlas, atlasMeta, paint, mobile, reduced = 
   });
   const tags = new T.InstancedMesh(tagGeo, tagMat, POOL);
   tags.instanceMatrix.setUsage(T.DynamicDrawUsage); tags.count = 0; tags.frustumCulled = false; scene.add(tags);
-  const frames = new T.InstancedMesh(new T.PlaneGeometry(1.17, .82), new T.ShaderMaterial({
-    vertexShader: `void main(){ vec4 c = modelViewMatrix * instanceMatrix * vec4(0.,0.,0.,1.); float s = length(instanceMatrix[0].xyz);
-      c.xy += position.xy * s; c.z -= .01; gl_Position = projectionMatrix * c; }`,
-    fragmentShader: `void main(){ gl_FragColor = vec4(.96,.95,.9,1.); }`
-  }), POOL);
-  frames.instanceMatrix.setUsage(T.DynamicDrawUsage); frames.count = 0; frames.frustumCulled = false; scene.add(frames);
 
   const decalGeo = new T.PlaneGeometry(1.5, 1.0), decalUv0 = decalGeo.attributes.uv.array.slice();
   const decal = new T.Mesh(decalGeo, new T.MeshBasicMaterial({map: atlas}));
@@ -251,15 +250,15 @@ export function createScene(canvas, {atlas, atlasMeta, paint, mobile, reduced = 
       }
       if (p.rush && ng < POOL) ribbons.setMatrixAt(ng++, tmp.matrix);
       if (p.state === 'belt' && nt < POOL) {
-        tmp.position.set(q.x, q.y + .95, q.z + .1); tmp.scale.setScalar(q.s); tmp.updateMatrix();
-        tags.setMatrixAt(nt, tmp.matrix); frames.setMatrixAt(nt, tmp.matrix);
-        const n = atlasMeta.index[p.flag] ?? 0;
-        cell.setXY(nt, n % atlasMeta.cols, Math.floor(n / atlasMeta.cols));
+        tmp.position.set(q.x, q.y + 1.02, q.z + .1); tmp.scale.setScalar(q.s); tmp.updateMatrix();
+        tags.setMatrixAt(nt, tmp.matrix);
+        const n = tagAtlas.meta.index[p.flag] ?? 0;
+        cell.setXY(nt, n % tagAtlas.meta.cols, Math.floor(n / tagAtlas.meta.cols));
         nt++;
       }
     }
-    raw.count = nr; wrapped.count = nw; ribbons.count = ng; tags.count = frames.count = nt;
-    for (const m of [raw, wrapped, ribbons, tags, frames]) m.instanceMatrix.needsUpdate = true;
+    raw.count = nr; wrapped.count = nw; ribbons.count = ng; tags.count = nt;
+    for (const m of [raw, wrapped, ribbons, tags]) m.instanceMatrix.needsUpdate = true;
     if (raw.instanceColor) raw.instanceColor.needsUpdate = true;
     if (wrapped.instanceColor) wrapped.instanceColor.needsUpdate = true;
     cell.needsUpdate = true;

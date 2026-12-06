@@ -14,7 +14,9 @@ for (const [a, b] of LOOKALIKE_PAIRS) {
 export const looksLike = (a, b) => alike.get(a)?.has(b) === true;
 
 export function decoyIds(state, targetId) {
+  const target = state.places.find(p => p.id === targetId);
+  const set = target?.set ?? (state.mode === 'all' ? null : state.mode);
   return state.places
-    .filter(p => (state.mode === 'all' || p.set === state.mode) && p.id !== targetId && !looksLike(targetId, p.id))
+    .filter(p => (set == null || p.set === set) && p.id !== targetId && !looksLike(targetId, p.id))
     .map(p => p.id);
 }

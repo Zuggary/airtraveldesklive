@@ -88,13 +88,18 @@ body.paused .float,body.paused #tutGo{animation-play-state:paused}
   box-shadow:0 6px 24px #000a}
 #tutText{font-size:18px;font-weight:800;color:#fff;line-height:1.35}
 #tutSub{margin-top:4px;font-size:14px;font-weight:700;color:var(--gold)}
-.tut-flag{display:inline-block;width:30px;height:20px;vertical-align:-4px;border:1.5px solid #f6f2e8;border-radius:2px;background:#333 no-repeat;margin:0 4px}
+.tut-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 7px 2px 4px;border-radius:6px;background:#f6f2e8;color:#101a2c;vertical-align:-3px;line-height:1.1;white-space:nowrap}
+.tut-flag{display:inline-block;width:24px;height:16px;border:1px solid #c9c1b0;border-radius:2px;background:#333 no-repeat;flex:none}
+.tut-name{font-size:15px;font-weight:800}
 #tutGo{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;text-align:center;width:min(92vw,420px);
   font-size:clamp(28px,7.5vw,44px);font-weight:900;line-height:1.15;color:var(--gold);white-space:pre-line;
   text-shadow:0 0 3px #000,0 0 10px #000,0 3px 8px #000d;animation:goFlash .9s ease-out forwards}
 @keyframes goFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.02)}}
-#reachFlag{position:fixed;transform:translate(-50%,-100%);z-index:3;pointer-events:none;width:52px;height:36px;border:2.5px solid #f6f2e8;
-  border-radius:4px;background:#333 no-repeat;box-shadow:0 3px 12px #000c,0 0 0 2px #0b1220cc}
+#reachFlag{position:fixed;transform:translate(-50%,-100%);z-index:3;pointer-events:none;display:inline-flex;align-items:center;gap:6px;
+  padding:4px 9px 4px 5px;background:#f6f2e8;color:#101a2c;border:2px solid #f6f2e8;border-radius:7px;
+  box-shadow:0 3px 12px #000c,0 0 0 2px #0b1220cc;white-space:nowrap}
+#reachIcon{width:28px;height:19px;border-radius:2px;background:#333 no-repeat;flex:none;box-shadow:0 0 0 1px #0003}
+#reachName{font-size:14px;font-weight:800;line-height:1.1;letter-spacing:.01em}
 #binGlow{position:fixed;transform:translate(-50%,-50%);z-index:3;pointer-events:none;width:78px;height:56px;border-radius:14px;
   border:3px solid #ff6b5e;box-shadow:0 0 18px #ff6b5e,inset 0 0 12px #ff6b5e88;animation:binPulse .75s ease-in-out infinite alternate}
 @keyframes binPulse{from{opacity:.55;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
@@ -158,7 +163,7 @@ body.paused .float,body.paused #tutGo{animation-play-state:paused}
   <div id="eventBanner" hidden><span id="eventPlane" aria-hidden="true">&#9992;</span><span id="eventText"></span></div>
   <div id="hold"><div id="holdFill"></div><div id="holdText">Plane hold 0/40</div></div>
 </div>
-<div id="reachFlag" hidden aria-hidden="true"></div>
+<div id="reachFlag" hidden aria-hidden="true"><span id="reachIcon"></span><span id="reachName"></span></div>
 <div id="binGlow" hidden aria-hidden="true"></div>
 <div id="actionHint" hidden></div>
 <div id="tut" hidden>
