@@ -1,12 +1,16 @@
 import * as T from 'three';
 import {GAME} from './game-config.js';
 import {scheduleConfig, destinationState, targetFlight, nextFlightAfter, endFlight, localClock} from './schedule.js';
-import {rules, createRound, step, finish, act, pause, resume, skipTutorial, reachParcel, actionHint, timeLeft, klaxon, summary, beltSpeed, comboMultiplier, flightLoaded} from './logic.js';
+import {
+  rules, createRound, createRun, completeRound, pickUpgrade, stepCountdown, startNextRound,
+  pauseRun, resumeRun, step, finish, act, skipTutorial, reachParcel, actionHint,
+  timeLeft, klaxon, summary, beltSpeed, comboMultiplier
+} from './logic.js';
 import {attachInput} from './input.js';
 import {createGovernor, governFrame, setDeviceDpr} from './perf.js';
 import {createCounter} from './counter.js';
 import {createScene, layout} from './scene3d.js';
-import {goalLine, endLine, shareLine, missedLine, bestLine, clockLabel, holdLabel, tutorialCue, tutorialFloat, tutorialGoText} from './endtext.js';
+import {goalLine, runEndLine, runEndReason, runFlightLine, nextPlaneInfo, bestRunLine, endLine, shareLine, missedLine, clockLabel, holdLabel, teachCue, tutorialFloat} from './endtext.js';
 import {createSettleGate} from './endpanel.js';
 import {decoyIds} from './lookalike.js';
 import {makeGetJSON} from './net.js';
@@ -43,7 +47,9 @@ const canvas = $('view');
 const dock = createScene(canvas, {atlas, atlasMeta, places: state.places, paint: config.departures.plane?.paint ?? {body: '#efe6d2', accent: '#1f6b4a'}, mobile, reduced});
 const gov = createGovernor(devicePixelRatio || 1);
 const counter = createCounter(GAME.counter);
-let calm = store.get('calm', false), muted = store.get('muted', false), best = store.get('best', 0), tutDone = store.get('tutDone', false);
+const calmParam = params.has('calm');
+let calm = calmParam ? true : store.get('calm', false), muted = store.get('muted', false), tutDone = store.get('tutDone', false);
+let bestRun = store.get('bestRun', {round: 0, presents: 0});
 
 function resize() { dock.resize(canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight, gov.dpr); }
 let resizeQueued = 0;
@@ -64,43 +70,46 @@ function beep(freq, dur = .08, type = 'square', vol = .05) {
   if (muted) return;
   try {
     ac ??= new AudioContext();
-    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-    o.type = type; o.frequency.setValueAtTime(freq, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+    const o = ac.createOscillator(), gNode = ac.createGain(), t = ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, t); gNode.gain.setValueAtTime(vol, t); gNode.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(gNode).connect(ac.destination); o.start(t); o.stop(t + dur);
   } catch {}
 }
 
-let g = null, flight = null, nextFlight = null, running = false, tabHidden = false, lastKlaxon = -1;
+let run = null, g = null, flight = null, nextFlight = null, running = false, tabHidden = false, lastKlaxon = -1, lastCountdownNum = 0;
+const RING_CIRC = 2 * Math.PI * 30;
 const flagStyle = (el, id) => Object.assign(el.style, flagCss(atlasMeta, id));
-function showFlight(f) {
+function showFlight(f, roundNo = 1) {
+  const short = placeName(f.id) || placeShortName(f);
   $('flightNo').textContent = f.flight;
-  $('flightCity').textContent = f.city;
+  $('flightCity').textContent = short;
+  $('roundBadge').textContent = 'R' + roundNo;
   flagStyle($('flightFlag'), f.id);
   flagStyle($('startFlag'), f.id);
-  $('startFlight').textContent = `${f.flight} to ${f.city}`;
+  $('startFlight').textContent = `${f.flight} to ${short}`;
   $('startDoor').textContent = f.liftoffMs ? `Lifts off ${localClock(f.liftoffMs)} your time` : 'Next flight soon';
-  const goal = goalLine(f);
+  const goal = goalLine({...f, city: short}, {quota: rules.quota(roundNo), seconds: g?.roundSec ?? rules.roundSec});
   $('startGoal').textContent = goal;
   $('pauseGoal').textContent = goal;
 }
 
 function fallbackFlight(offset = 0) {
   const p = state.places[offset % state.places.length];
-  return {index: offset, flight: offset ? 'SF-2' : 'SF--', id: p.id, city: (p.where ?? p.id).split(',')[0], startMs: Date.now(), liftoffMs: 0};
+  return {index: offset, flight: offset ? `SF-${offset + 1}` : 'SF--', id: p.id, city: (p.where ?? p.id).split(',')[0], startMs: Date.now(), liftoffMs: 0};
 }
+
 function newRound({tutorial = false} = {}) {
   flight = targetFlight(Date.now(), config, state) ?? fallbackFlight(0);
   nextFlight = nextFlightAfter(flight, config, state) ?? fallbackFlight(1);
   const place = placeById.get(flight.id) ?? state.places[0];
-  const nextPlace = placeById.get(nextFlight.id) ?? state.places[1 % state.places.length];
   dock.setPlace(place);
   const decoys = decoyIds(state, place.id);
-  const nextDecoys = decoyIds(state, nextPlace.id);
-  g = createRound({
-    target: place.id, decoys, flight, nextFlight, nextTarget: nextPlace.id, nextDecoys,
-    seed: (flight.index * 7919 + (Date.now() & 0xffff)) >>> 0, calm, tutorial
+  run = createRun({
+    seed: (flight.index * 7919 + (Date.now() & 0xffff)) >>> 0,
+    calm, tutorial, flight, target: place.id, decoys
   });
-  showFlight(flight);
+  g = run.g;
+  showFlight(flight, run.round);
   lastKlaxon = -1;
 }
 
@@ -117,7 +126,7 @@ function float(text, cls, x = .5, y = .42) {
 
 let bannerTimer = 0;
 function clearBanner() { clearTimeout(bannerTimer); bannerTimer = 0; $('eventBanner').hidden = true; $('eventBanner').classList.remove('takeoff'); }
-function showBanner(text, {takeoff = false, ms = 3200} = {}) {
+function showBanner(text, {takeoff = false, ms = 2600} = {}) {
   clearTimeout(bannerTimer);
   const el = $('eventBanner');
   $('eventText').textContent = text;
@@ -128,36 +137,10 @@ function showBanner(text, {takeoff = false, ms = 3200} = {}) {
   bannerTimer = setTimeout(clearBanner, ms);
 }
 
-let lastTutKey = '', lastReachFlag = '', tutRejectAt = 0;
-function renderCueParts(el, parts) {
-  el.textContent = '';
-  for (const part of parts) {
-    if (part.flag) {
-      if (el.childNodes.length) el.appendChild(document.createTextNode(' '));
-      const chip = document.createElement('span');
-      chip.className = 'tut-chip';
-      const sw = document.createElement('span');
-      sw.className = 'tut-flag';
-      sw.setAttribute('aria-hidden', 'true');
-      flagStyle(sw, part.flag);
-      chip.appendChild(sw);
-      if (part.name) {
-        const nm = document.createElement('span');
-        nm.className = 'tut-name';
-        nm.textContent = part.name;
-        chip.appendChild(nm);
-      }
-      el.appendChild(chip);
-    } else if (part.text) {
-      const lead = el.childNodes.length && !/^[.,!?]/.test(part.text) ? ' ' : '';
-      el.appendChild(document.createTextNode(lead + part.text));
-    }
-  }
-}
-
+let lastTutStep = '', lastReachFlag = '';
 function syncBinGlow() {
   const el = $('binGlow');
-  const show = running && g?.tutorial?.step === 'reject' && g.animT >= tutRejectAt && !g.paused && !g.over;
+  const show = running && run?.phase === 'playing' && g?.tutorial?.step === 'reject' && g.tutorial.waiting && !run.paused && !g.over;
   if (!show) { el.hidden = true; return; }
   const [bx, by] = dock.project(layout.bin.x, layout.bin.y + .3, layout.bin.z, innerWidth, innerHeight);
   el.style.left = bx + 'px';
@@ -165,54 +148,44 @@ function syncBinGlow() {
   el.hidden = false;
 }
 
-const TUT_GO_DELAY = .9, TUT_REJECT_DELAY = .9;
 function syncTutorial() {
-  const wrap = $('tut'), goEl = $('tutGo');
-  if (!running || !g?.tutorial || g.paused) {
-    wrap.hidden = true; wrap.classList.remove('reject'); goEl.hidden = true; $('binGlow').hidden = true; lastTutKey = ''; return;
+  const wrap = $('tut'), ghost = $('ghostHand');
+  const activeTut = running && run?.phase === 'playing' && g?.tutorial && !run.paused;
+  if (!activeTut) {
+    wrap.hidden = true; ghost.hidden = true; $('binGlow').hidden = true; lastTutStep = ''; return;
   }
-  const {step: st, waiting, goTimer} = g.tutorial;
-  const wrongParcel = st === 'reject' ? g.parcels.find(q => q.tutorial && q.wrong && q.state === 'belt') : null;
-  const showCue = st === 'reject' ? (!!wrongParcel && g.animT >= tutRejectAt) : waiting;
-  const goReady = st === 'go' && goTimer <= rules.tutGoSeconds - TUT_GO_DELAY;
-  const key = [st, showCue ? '1' : '0', goReady ? '1' : '0', flight?.flight ?? '', flight?.city ?? '', wrongParcel?.flag ?? ''].join(':');
-  if (key === lastTutKey) { syncBinGlow(); return; }
-  lastTutKey = key;
-  const cue = $('tutCue'), icon = $('tutIcon'), txt = $('tutText'), subEl = $('tutSub'), kEl = $('tutKey');
-  if (st === 'go') {
-    wrap.hidden = true; wrap.classList.remove('reject'); $('binGlow').hidden = true;
-    if (!goReady) { goEl.hidden = true; return; }
-    const goText = tutorialGoText(g);
-    goEl.textContent = goText;
-    goEl.hidden = false;
-    goEl.style.animation = 'none'; void goEl.offsetWidth; goEl.style.animation = '';
-    beep(1040, .12, 'triangle');
-    announce(goText);
-    return;
-  }
-  goEl.hidden = true;
   wrap.hidden = false;
-  wrap.classList.toggle('reject', st === 'reject');
-  if (!showCue) { cue.hidden = true; $('binGlow').hidden = true; return; }
-  const c = tutorialCue(st, flight, wrongParcel?.flag, wrongParcel ? placeName(wrongParcel.flag) : null);
-  if (!c) { cue.hidden = true; $('binGlow').hidden = true; return; }
-  cue.hidden = false;
-  icon.className = c.icon;
-  renderCueParts(txt, c.parts);
-  subEl.textContent = c.sub ?? '';
-  subEl.hidden = !c.sub;
-  kEl.textContent = c.key;
+  const {step: st, waiting} = g.tutorial;
+  const p = g.parcels.find(q => q.tutorial && q.state === 'belt');
+  if (!waiting || !p) {
+    ghost.hidden = true; $('binGlow').hidden = true; return;
+  }
+  const cue = teachCue(st);
+  if (!cue) { ghost.hidden = true; return; }
+  const [px, py] = dock.project(p.x, 1.45, 0, innerWidth, innerHeight);
+  ghost.style.left = px + 'px';
+  ghost.style.top = py + 'px';
+  ghost.className = 'anim-' + cue.anim;
+  if (st !== lastTutStep) {
+    lastTutStep = st;
+    $('ghostWord').textContent = cue.word;
+    const subEl = $('ghostSub');
+    subEl.textContent = cue.sub ?? '';
+    subEl.hidden = !cue.sub;
+    $('ghostKey').textContent = cue.key;
+    announce(cue.srText);
+  }
+  ghost.hidden = false;
   syncBinGlow();
-  announce(c.srText);
 }
 
 function syncOverlays() {
   const flagEl = $('reachFlag'), hintEl = $('actionHint');
-  const activeRun = (running || frozen) && g && !g.paused && !g.over;
+  const activeRun = (running || frozen) && g && !g.paused && !g.over && (!run || run.phase === 'playing');
   const p = activeRun ? reachParcel(g) : null;
-  const h = running && g && !g.paused ? actionHint(g) : null;
+  const h = running && g && !g.paused && (!run || run.phase === 'playing') ? actionHint(g) : null;
   if (!p && !h) {
-    flagEl.hidden = true; lastReachFlag = '';
+    flagEl.hidden = true; $('reachWrong').hidden = true; flagEl.classList.remove('wrong'); lastReachFlag = '';
     hintEl.hidden = true;
     syncBinGlow();
     return;
@@ -225,11 +198,14 @@ function syncOverlays() {
       $('reachName').textContent = placeName(p.flag);
       lastReachFlag = p.flag;
     }
+    const showWrong = !!(g.tutorial && g.tutorial.step === 'reject' && p.wrong);
+    $('reachWrong').hidden = !showWrong;
+    flagEl.classList.toggle('wrong', showWrong);
     flagEl.style.left = wx + 'px';
     flagEl.style.top = baseTop + 'px';
     flagEl.hidden = false;
   } else {
-    flagEl.hidden = true; lastReachFlag = '';
+    flagEl.hidden = true; $('reachWrong').hidden = true; flagEl.classList.remove('wrong'); lastReachFlag = '';
   }
   if (h) {
     hintEl.textContent = h.label;
@@ -243,12 +219,13 @@ function syncOverlays() {
 }
 
 function onAction(a, ageMs = 0) {
-  if (!running || !g || g.paused) return;
+  if (!running || !g || g.paused || (run && run.phase !== 'playing')) return;
   ac?.resume?.();
   const events = act(g, a, ageMs);
   if (!events.length) { if (a === 'wrap' && !g.tutorial) beep(160, .05, 'sine', .03); return; }
   for (const e of events) handle(e);
 }
+
 function handle(e) {
   const pos = id => {
     const p = g.parcels.find(q => q.id === id);
@@ -259,35 +236,95 @@ function handle(e) {
   switch (e.kind) {
     case 'wrap': { const [x, y] = pos(e.id); float(e.quality === 'perfect' ? 'Perfect!' : e.quality === 'good' ? 'Good' : 'Sloppy', e.quality, x, y);
       beep(e.quality === 'perfect' ? 880 : e.quality === 'good' ? 660 : 440, .09, 'triangle'); break; }
-    case 'load': float(`${e.rush ? 'RUSH ' : ''}+${e.points}${e.combo > 1 ? '  x' + e.combo : ''}`, e.rush ? 'perfect' : 'load', .62, .3); beep(e.rush ? 1180 : 990, .08, 'sine'); break;
-    case 'wrongload': float(calm ? 'Wrong flag!' : 'Wrong flag! -15', 'bad', .62, .3); beep(140, .25, 'sawtooth', .05); break;
-    case 'reject': if (e.right) { float('+5 good catch', 'good', .7, .7); beep(520, .07); } else { float('That one was right!', 'bad', .7, .7); beep(180, .15, 'sawtooth', .04); } break;
-    case 'needwrap': float('Tap to wrap first', 'hint', .5, .6); beep(220, .05, 'sine', .03); break;
-    case 'fullhold': float('Hold full! +100', 'perfect', .5, .25); beep(1320, .3, 'triangle', .06); break;
-    case 'fell': if (!e.wrong && !e.rush && !calm) float('Missed', 'bad', .85, .55); break;
-    case 'rush_intro': showBanner('RUSH present! 3x points'); beep(1180, .14, 'triangle', .05); break;
-    case 'wheelsup': {
-      const dep = e.fromFlight ?? flight;
-      showBanner(`${dep.flight} wheels up! +${e.bonus} bonus`, {takeoff: true, ms: 3500});
-      if (e.toFlight) {
-        flight = e.toFlight;
-        showFlight(flight);
-        const np = placeById.get(flight.id);
-        if (np) dock.setPlace(np);
-      }
-      beep(520, .1, 'triangle', .05);
-      setTimeout(() => beep(780, .18, 'triangle', .05), 110);
+    case 'load': {
+      const tag = e.golden ? 'GOLDEN +5! ' : e.rush ? 'RUSH +3! ' : e.doubled ? 'DOUBLE! ' : '';
+      float(`${tag}+${e.points}${e.combo > 1 ? '  x' + e.combo : ''}`, (e.golden || e.rush || e.doubled) ? 'perfect' : 'load', .62, .3);
+      if (e.bonus) float(`+${e.count ?? 1} bonus`, 'bonus', .5, .86);
+      beep(e.golden ? 1320 : e.rush ? 1180 : 990, .08, 'sine');
       break;
     }
+    case 'wrongload': float(calm ? 'Wrong flag!' : 'Wrong flag! -15', 'bad', .62, .3); beep(140, .25, 'sawtooth', .05); break;
+    case 'reject': if (e.right) { float('+5 good catch', 'good', .7, .7); beep(520, .07); } else { float('That one was right!', 'bad', .7, .7); beep(180, .15, 'sawtooth', .04); } break;
+    case 'elf_reject': float('Elf +5', 'good', .7, .72); beep(620, .05, 'triangle', .03); break;
+    case 'combo_saved': float('Combo saved!', 'good', .5, .36); beep(740, .08, 'triangle'); break;
+    case 'needwrap': float('Tap to wrap first', 'hint', .5, .6); beep(220, .05, 'sine', .03); break;
+    case 'quota_met': float('Quota met! +100', 'perfect', .5, .25); beep(1320, .25, 'triangle', .06); break;
+    case 'fell': if (!e.wrong && !e.rush && !e.golden && !calm) float('Missed', 'bad', .85, .55); break;
+    case 'rush_intro': showBanner('RUSH present! Worth 3'); beep(1180, .14, 'triangle', .05); break;
+    case 'golden_intro': showBanner('GOLDEN = 5 presents', {ms: 1200}); break;
+    case 'golden_spawn': beep(1320, .14, 'triangle', .05); break;
     case 'tut_wrap': float(tutorialFloat('wrap', flight), 'perfect', .5, .42); beep(880, .09, 'triangle'); syncTutorial(); break;
-    case 'tut_load': tutRejectAt = g.animT + TUT_REJECT_DELAY; float(tutorialFloat('load', flight), 'load', .62, .3); beep(990, .06, 'sine'); syncTutorial(); break;
-    case 'tut_reject': float(tutorialFloat('reject', flight), 'good', .7, .7); beep(520, .07); syncTutorial(); break;
-    case 'tut_go': syncTutorial(); break;
+    case 'tut_load': float(tutorialFloat('load', flight), 'load', .62, .3); beep(990, .06, 'sine'); syncTutorial(); break;
+    case 'tut_reject': float(tutorialFloat('reject', flight), 'good', .7, .7); beep(520, .07); break;
     case 'tut_done':
     case 'tut_skip':
       tutDone = true; store.set('tutDone', true); syncTutorial(); break;
-    case 'door': end(); break;
+    case 'door': onRoundFinished(); break;
   }
+}
+
+function onRoundFinished() {
+  clearBanner();
+  $('tut').hidden = true; $('ghostHand').hidden = true; $('actionHint').hidden = true; $('reachFlag').hidden = true; $('binGlow').hidden = true;
+  const phase = completeRound(run, counter);
+  if (phase === 'upgrade') {
+    openUpgradeScreen();
+  } else {
+    end();
+  }
+}
+
+function openUpgradeScreen() {
+  nextFlight = nextFlightAfter(flight, config, state) ?? fallbackFlight(run.round);
+  const info = nextPlaneInfo(nextFlight, placeById.get(nextFlight.id), rules.quota(run.round + 1));
+  $('upTitle').textContent = `Round ${run.round} cleared! (${g.loaded} / ${g.quota})`;
+  flagStyle($('upNextFlag'), nextFlight.id);
+  $('upNextFlight').textContent = info.chip;
+  $('upNext').textContent = info.needs;
+  const box = $('upCards');
+  box.textContent = '';
+  run.offers.forEach((card, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'up-card';
+    btn.dataset.idx = String(idx);
+    btn.innerHTML = `<span class="up-key">${idx + 1}</span><span class="up-icon">${card.icon}</span><span class="up-name"></span><span class="up-effect"></span>`;
+    btn.querySelector('.up-name').textContent = card.name;
+    btn.querySelector('.up-effect').textContent = card.effect;
+    btn.addEventListener('click', () => chooseUpgrade(idx));
+    box.appendChild(btn);
+  });
+  $('upgradePanel').hidden = false;
+  announce(`Round ${run.round} cleared. Pick one of 3 upgrades.`);
+  beep(880, .1, 'triangle');
+  setTimeout(() => beep(1180, .15, 'triangle'), 100);
+}
+
+function chooseUpgrade(idx) {
+  if (!run || run.phase !== 'upgrade' || run.paused) return;
+  const card = pickUpgrade(run, idx);
+  if (!card) return;
+  $('upgradePanel').hidden = true;
+  flight = nextFlight ?? nextFlightAfter(flight, config, state) ?? fallbackFlight(run.round);
+  const place = placeById.get(flight.id) ?? state.places[0];
+  dock.setPlace(place);
+  showFlight(flight, run.round + 1);
+  lastCountdownNum = 0;
+  $('countdownNum').textContent = '3';
+  $('countdownOverlay').hidden = false;
+  document.activeElement?.blur?.();
+  beep(740, .08, 'triangle');
+  announce(`${card.name} picked. Starting round ${run.round + 1}.`);
+}
+
+function launchNextRound() {
+  $('countdownOverlay').hidden = true;
+  const place = placeById.get(flight.id) ?? state.places[0];
+  const decoys = decoyIds(state, place.id);
+  g = startNextRound(run, {flight, target: place.id, decoys});
+  lastKlaxon = -1;
+  hud(); syncOverlays();
+  beep(1040, .12, 'triangle');
 }
 
 const hudEls = {}, hudLast = {};
@@ -298,12 +335,19 @@ function put(id, value, write) {
 }
 const setText = (el, v) => { el.textContent = v; };
 function hud() {
-  put('time', clockLabel(g, timeLeft(g)), setText);
-  put('score', String(g.score), setText);
+  const left = timeLeft(g);
+  const totalSec = g.roundSec ?? rules.roundSec;
+  put('time', clockLabel(g, left), setText);
+  const frac = g.calm || g.tutorial ? 1 : Math.max(0, Math.min(1, left / totalSec));
+  const dashOffset = +(RING_CIRC * (1 - frac)).toFixed(2);
+  put('timerRing', dashOffset, (el, v) => { el.style.strokeDashoffset = String(v); });
+  put('score', String((run ? run.totalScore : 0) + g.score), setText);
   const mult = calm ? 1 : comboMultiplier(g.clean);
   put('combo', mult > 1 ? 'x' + mult : '', setText);
-  put('holdFill', g.tutorial ? 0 : Math.min(1, flightLoaded(g) / rules.holdCap), (el, v) => { el.style.transform = `scaleX(${v})`; });
-  put('holdText', holdLabel(g, rules.holdCap), setText);
+  const q = g.quota ?? rules.quota(g.round ?? 1);
+  put('holdFill', g.tutorial ? 0 : Math.min(1, g.loaded / q), (el, v) => { el.style.transform = `scaleX(${v})`; });
+  put('holdText', holdLabel(g, q), setText);
+  put('hold', !g.tutorial && g.loaded >= q, (el, v) => el.classList.toggle('met', v));
   put('hud', klaxon(g), (el, v) => el.classList.toggle('klaxon', v));
   const isTut = !!g.tutorial;
   if (hudLast.tut !== isTut) { hudLast.tut = isTut; (hudEls.hud ??= $('hud')).classList.toggle('tut', isTut); }
@@ -312,12 +356,12 @@ function hud() {
 function start(opts) {
   const useTut = opts && typeof opts === 'object' && 'tutorial' in opts ? !!opts.tutorial : !tutDone;
   newRound({tutorial: useTut});
-  tutRejectAt = 0;
   settle.cancel();
   clearBanner();
   document.body.classList.remove('paused');
   $('floats').textContent = '';
-  $('start').hidden = true; $('end').hidden = true; $('pausePanel').hidden = true; $('hud').hidden = false;
+  $('start').hidden = true; $('end').hidden = true; $('pausePanel').hidden = true;
+  $('upgradePanel').hidden = true; $('countdownOverlay').hidden = true; $('hud').hidden = false;
   document.activeElement?.blur?.();
   disarmEnd();
   running = true;
@@ -327,10 +371,11 @@ function start(opts) {
 }
 
 function pauseGame() {
-  if (!running || !g || g.over || g.paused) return;
-  pause(g);
+  if (!running || !run || run.phase === 'over' || run.paused) return;
+  pauseRun(run);
   document.body.classList.add('paused');
-  $('pauseGoal').textContent = goalLine(flight);
+  const short = placeName(flight.id) || placeShortName(flight);
+  $('pauseGoal').textContent = goalLine({...flight, city: short}, {quota: g?.quota, seconds: g?.roundSec});
   $('pausePanel').hidden = false;
   syncTutorial(); syncOverlays();
   $('resumeBtn').focus();
@@ -338,8 +383,8 @@ function pauseGame() {
 }
 
 function resumeGame() {
-  if (!running || !g || !g.paused) return;
-  resume(g);
+  if (!running || !run || !run.paused) return;
+  resumeRun(run);
   document.body.classList.remove('paused');
   $('pausePanel').hidden = true;
   document.activeElement?.blur?.();
@@ -353,28 +398,48 @@ async function end() {
   running = false;
   clearBanner();
   document.body.classList.remove('paused');
-  $('pausePanel').hidden = true; $('tut').hidden = true; $('tutGo').hidden = true; $('actionHint').hidden = true; $('reachFlag').hidden = true; $('binGlow').hidden = true;
+  $('pausePanel').hidden = true; $('upgradePanel').hidden = true; $('countdownOverlay').hidden = true;
+  $('tut').hidden = true; $('ghostHand').hidden = true; $('actionHint').hidden = true; $('reachFlag').hidden = true; $('binGlow').hidden = true;
   const s = summary(g);
+  const totalLoaded = run ? run.totalLoaded : s.loaded;
+  const totalScore = run ? run.totalScore : s.score;
+  const roundReached = run ? run.round : (s.round ?? 1);
+  const flightsCount = run ? run.flightsLoaded : (s.loaded > 0 ? 1 : 0);
+  const bestCombo = run ? run.bestCombo : s.bestCombo;
+  const acc = run && run.totalActions ? Math.round(100 * run.totalGoodActions / run.totalActions) : s.accuracy;
+
   const eff = endFlight(flight, Date.now(), config, state);
   const f = eff.flight ?? flight;
   const place = placeById.get(eff.flight?.id);
-  const isNew = !calm && !frozen && s.score > best;
-  if (isNew) { best = s.score; store.set('best', best); }
-  const line = endLine(s, eff.flight, place, eff.flight?.liftoffMs ? localClock(eff.flight.liftoffMs) : '', eff.moved);
+  const isNew = !calm && !frozen && (roundReached > bestRun.round || (roundReached === bestRun.round && totalLoaded > bestRun.presents));
+  if (isNew) {
+    bestRun = {round: roundReached, presents: totalLoaded};
+    store.set('bestRun', bestRun);
+  }
+  const headline = runEndLine(roundReached, totalLoaded, flightsCount);
+  const reason = runEndReason({round: roundReached, quota: g.quota, loaded: g.loaded, manual: !!g.manualEnd, calm});
+  const clock = eff.flight?.liftoffMs ? localClock(eff.flight.liftoffMs) : '';
+  const line = run
+    ? runFlightLine(totalLoaded, flightsCount, eff.flight, place, clock, eff.moved)
+    : endLine({loaded: s.loaded, score: totalScore}, eff.flight, place, clock, eff.moved);
+  $('runEndLine').textContent = headline;
+  const reasonEl = $('runEndReason');
+  reasonEl.textContent = reason;
+  reasonEl.hidden = !reason;
   $('endLine').textContent = line;
-  $('endScore').textContent = s.score;
-  $('endBest').textContent = bestLine({calm, frozen, best, isNew});
-  $('stLoaded').textContent = s.loaded; $('stCombo').textContent = 'x' + s.bestCombo; $('stAcc').textContent = s.accuracy + '%';
+  $('endScore').textContent = totalScore;
+  $('endBest').textContent = bestRunLine({calm, frozen, bestRun, isNew});
+  $('stLoaded').textContent = totalLoaded; $('stCombo').textContent = 'x' + bestCombo; $('stAcc').textContent = acc + '%';
   $('stMissed').textContent = missedLine(s.missedFlight);
   $('watch').href = GAME.streamUrl;
   $('seeFlight').hidden = GAME.flightsLive !== true;
   $('seeFlight').href = GAME.flightsUrl + encodeURIComponent(f.id);
   $('shareOut').hidden = true;
   $('hud').hidden = true; $('end').hidden = false;
+  syncToggles();
   settle.begin();
-  announce(`Round over. Score ${s.score}. ${line}`);
-  shareText = shareLine(s, eff.flight, GAME.shareUrl);
-  counter.report({flight: f.flight, runUtc: new Date(f.startMs).toISOString(), count: s.loaded});
+  announce(`${headline}${reason ? '. ' + reason : ''}. ${line}`);
+  shareText = shareLine({round: roundReached, loaded: totalLoaded, flightsLoaded: flightsCount, score: totalScore}, eff.flight, GAME.shareUrl);
 }
 let shareText = '';
 $('share').addEventListener('click', async () => {
@@ -404,9 +469,14 @@ $('skipTut').addEventListener('click', e => {
 window.addEventListener('keydown', e => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target?.closest?.('input, textarea')) return;
-  if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && running && g && !g.over) {
+  if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && running && run && run.phase !== 'over') {
     e.preventDefault();
-    if (g.paused) resumeGame(); else pauseGame();
+    if (run.paused) resumeGame(); else pauseGame();
+    return;
+  }
+  if (running && run && run.phase === 'upgrade' && !run.paused && (e.key === '1' || e.key === '2' || e.key === '3')) {
+    e.preventDefault();
+    chooseUpgrade(Number(e.key) - 1);
   }
 });
 function syncToggles() {
@@ -416,7 +486,7 @@ function syncToggles() {
   }
   $('mute').setAttribute('aria-label', 'Sound'); $('mute').setAttribute('aria-pressed', String(!muted));
   $('mute').textContent = muted ? 'Sound off' : 'Sound on';
-  $('best').textContent = best ? `Best ${best}` : '';
+  $('best').textContent = bestRun.round > 0 ? `Best run: round ${bestRun.round}, ${bestRun.presents} presents` : '';
 }
 for (const el of document.querySelectorAll('.calmToggle')) el.addEventListener('click', () => { calm = !calm; store.set('calm', calm); syncToggles(); });
 $('mute').addEventListener('click', e => { e.stopPropagation(); e.currentTarget.blur(); muted = !muted; store.set('muted', muted); syncToggles(); });
@@ -424,15 +494,17 @@ let endArmed = 0;
 function disarmEnd() { clearTimeout(endArmed); endArmed = 0; $('done').textContent = 'End'; $('done').classList.remove('armed'); }
 $('done').addEventListener('click', e => {
   e.stopPropagation(); e.currentTarget.blur();
-  if (!running) return;
+  if (!running || !g) return;
   if (!endArmed) { $('done').textContent = 'End?'; $('done').classList.add('armed'); endArmed = setTimeout(disarmEnd, 2000); return; }
-  disarmEnd(); finish(g); handle(g.events[g.events.length - 1]);
+  disarmEnd();
+  if (run.phase === 'playing') { finish(g, true); onRoundFinished(); }
+  else { run.phase = 'over'; end(); }
 });
 syncToggles();
-attachInput(canvas, onAction, () => running && !!g && !g.paused);
+attachInput(canvas, onAction, () => running && !!g && !g.paused && (!run || run.phase === 'playing'));
 document.addEventListener('visibilitychange', () => {
   tabHidden = document.hidden;
-  if (document.hidden && running && g && !g.paused) pauseGame();
+  if (document.hidden && running && run && run.phase !== 'over' && !run.paused) pauseGame();
   last = performance.now();
 });
 
@@ -442,23 +514,33 @@ let last = performance.now(), lastSec = -1, idleFrames = 0, drawn = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   if (frozen) { drawFrozen(); return; }
-  if (tabHidden || g?.paused) return;
+  if (tabHidden || run?.paused || g?.paused) return;
   if (!running && drawn >= 30 && (++idleFrames % 3)) return;
   const ms = now - last, dt = Math.min(.05, ms / 1000);
   last = now;
   if (running && governFrame(gov, ms, now)) { resize(); dock.setSnow(gov.snow); }
-  if (running) {
-    for (const e of step(g, dt)) handle(e);
-    g.speed = g.tutorial?.waiting ? 0 : beltSpeed(g.t, g.calm);
-    if (running) { hud(); syncTutorial(); syncOverlays(); }
-    if (klaxon(g) && Math.ceil(timeLeft(g)) !== lastKlaxon) {
-      lastKlaxon = Math.ceil(timeLeft(g));
-      if (lastKlaxon === rules.klaxonSeconds) { beep(520, .25, 'sawtooth', .05); setTimeout(() => beep(390, .3, 'sawtooth', .05), 260); }
-      else beep(1200, .03, 'square', .015);
+  if (running && run) {
+    if (run.phase === 'playing') {
+      for (const e of step(g, dt)) handle(e);
+      g.speed = g.tutorial?.waiting ? 0 : beltSpeed(g.t, g.calm, g.round, g.eff.speedMult);
+      if (running && run.phase === 'playing') { hud(); syncTutorial(); syncOverlays(); }
+      if (klaxon(g) && Math.ceil(timeLeft(g)) !== lastKlaxon) {
+        lastKlaxon = Math.ceil(timeLeft(g));
+        beep(lastKlaxon === rules.klaxonSeconds ? 520 : 1200, lastKlaxon === rules.klaxonSeconds ? .2 : .04, 'square', .03);
+      }
+    } else if (run.phase === 'countdown') {
+      const done = stepCountdown(run, dt);
+      const n = Math.max(1, Math.ceil(run.countdown));
+      if (n !== lastCountdownNum) {
+        lastCountdownNum = n;
+        $('countdownNum').textContent = String(n);
+        beep(660 + (3 - n) * 140, .06, 'triangle', .03);
+      }
+      if (done) launchNextRound();
     }
   } else if (!g.over) {
     g.speed = beltSpeed(0, true);
-    step(g, dt); if (g.t > 60) newRound();
+    step(g, dt); if (g.t > 28) newRound();
     for (const p of g.parcels) if (p.state === 'belt' && !p.wrap && Math.abs(p.x) < .1) { p.wrap = 'good'; p.wrappedAt = g.animT; }
   }
   dock.update(g, dt, now);
@@ -476,14 +558,15 @@ function startShot({shot: kind, at}) {
   dock.setPlace(place);
   const decoys = decoyIds(state, place.id);
   g = playShot({target: place.id, decoys, at});
-  showFlight(flight);
+  run = null;
+  showFlight(flight, 1);
   frozen = true; running = false;
   $('start').hidden = true;
   if (kind === 'end') end(); else { $('end').hidden = true; $('hud').hidden = false; hud(); syncOverlays(); }
 }
 if (shot) startShot(shot);
 
-if (debug) window.__dock = {calls: 0, triangles: 0, get game() { return g; }, get events() { return g?.events ?? []; }, get flight() { return flight; }, dpr: () => gov.dpr};
+if (debug) window.__dock = {calls: 0, triangles: 0, get game() { return g; }, get run() { return run; }, get events() { return g?.events ?? []; }, get flight() { return flight; }, dpr: () => gov.dpr};
 requestAnimationFrame(frame);
 $('loading').remove();
 $('play').disabled = false; $('play').textContent = 'Play';

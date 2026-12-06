@@ -51,6 +51,12 @@ export function nextFlightAfter(f, config, state) {
   return nf;
 }
 
+export function roundFlight(baseFlight, round, config, state) {
+  let f = baseFlight;
+  for (let k = 1; k < round && f; k++) f = nextFlightAfter(f, config, state);
+  return f ?? null;
+}
+
 export function endFlight(f, nowMs, config, state) {
   if (!f?.doorMs || nowMs <= f.doorMs) return {flight: f, moved: false};
   return {flight: targetFlight(nowMs, config, state), moved: true};

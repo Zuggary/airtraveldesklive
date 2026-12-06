@@ -128,8 +128,8 @@ export function createScene(canvas, {atlas, atlasMeta, places = [], paint, mobil
     {geo: box, m: M(0, 0, 0, .18, ph + .04, pd + .04), color: '#ffe27a'}
   ]);
   const ribbons = new T.InstancedMesh(ribbonGeo, new T.MeshBasicMaterial({vertexColors: true, fog: false}), POOL);
-  const colKraft = new T.Color('#b98b57'), colRushRaw = new T.Color('#f0c24b');
-  const colWhite = new T.Color('#ffffff'), colRushWrap = new T.Color('#ffe484');
+  const colKraft = new T.Color('#b98b57'), colRushRaw = new T.Color('#f0c24b'), colGoldenRaw = new T.Color('#ffe066');
+  const colWhite = new T.Color('#ffffff'), colRushWrap = new T.Color('#ffe484'), colGoldenWrap = new T.Color('#fff2a8');
   for (const m of [raw, wrapped, ribbons]) { m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; scene.add(m); }
 
   atlas.colorSpace = T.SRGBColorSpace; atlas.minFilter = T.LinearFilter; atlas.generateMipmaps = false;
@@ -241,14 +241,14 @@ export function createScene(canvas, {atlas, atlasMeta, places = [], paint, mobil
       tmp.scale.set(q.s * q.sx, q.s * q.sy, q.s * q.sz); tmp.updateMatrix();
       if (p.wrap) {
         wrapped.setMatrixAt(nw, tmp.matrix);
-        wrapped.setColorAt(nw, p.rush ? colRushWrap : colWhite);
+        wrapped.setColorAt(nw, p.golden ? colGoldenWrap : p.rush ? colRushWrap : colWhite);
         nw++;
       } else {
         raw.setMatrixAt(nr, tmp.matrix);
-        raw.setColorAt(nr, p.rush ? colRushRaw : colKraft);
+        raw.setColorAt(nr, p.golden ? colGoldenRaw : p.rush ? colRushRaw : colKraft);
         nr++;
       }
-      if (p.rush && ng < POOL) ribbons.setMatrixAt(ng++, tmp.matrix);
+      if ((p.rush || p.golden) && ng < POOL) ribbons.setMatrixAt(ng++, tmp.matrix);
       if (p.state === 'belt' && nt < POOL) {
         tmp.position.set(q.x, q.y + 1.02, q.z + .1); tmp.scale.setScalar(q.s); tmp.updateMatrix();
         tags.setMatrixAt(nt, tmp.matrix);

@@ -2,7 +2,7 @@ import {rules, createRound, step, active, tap, load, reject} from './logic.js';
 
 export const SHOT_SEED = 849;
 export const SHOT_DT = 1 / 30;
-export const SHOT_DEFAULT_AT = 40;
+export const SHOT_DEFAULT_AT = 15;
 
 export function shotParams(search) {
   const q = new URLSearchParams(search);
