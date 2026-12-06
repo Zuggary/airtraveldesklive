@@ -1135,6 +1135,11 @@ print(json.dumps(results))
         prose = re.sub(rf"{_mon} \d{{1,2}}(?:, \d{{4}})?(?: to (?:{_mon} )?\d{{1,2}}(?:, \d{{4}})?)?", " ", prose)
         # 5 Dec 2026: a clock time in a source line (e.g. "10:03 PM") is not a headline stat either
         prose = re.sub(r"\b\d{1,2}:\d{2}(?::\d{2})?(?: ?[AP]M)?\b", " ", prose)
+        # 6 Dec 2026: an ISO fetch stamp ("2026-12-06T18:28:21Z") is not a stat either. The clock rule above misses it
+        # (no word break between "T" and the hour), so its seconds counted as a number and failed push runs whenever
+        # they equalled the hourly FAA tally (run 47685457870: "21" x3).
+        prose = re.sub(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?", " ", prose)
+        self.assertNotRegex(prose, r"\d{4}-\d{2}-\d{2}T\d", "an ISO timestamp is left in the prose the cap counts")
         # 25 Nov 2026: the FAA tally changes every hour, so a fixed "13"/"86"/"35" collided with unrelated
         # counts (LGA "13 delay, 13 stop") and failed the hourly deploy. Cap the numbers the headline sentence
         # prints now ("N of 100 ... stayed clear and M had ..."); 100 and 72 are fixed by design.
