@@ -177,6 +177,9 @@ jobs:
           cp flights/src/config.js flights/src/SOURCE.txt _site/flights/src/
           cp flights/src/fx/options.js _site/flights/src/fx/
           cp flights/data/departures.json flights/data/destinations.json _site/flights/data/
+          mkdir -p _site/flights/flags
+          cp flights/flags.html _site/flights/
+          cp flights/flags/*.png _site/flights/flags/
           mkdir -p _site/spotters-log/rare/type
           cp spotters-log/index.html _site/spotters-log/
           cp spotters-log/rare/index.html spotters-log/rare/rare.js spotters-log/rare/rare.css spotters-log/rare/rare-log.json _site/spotters-log/rare/

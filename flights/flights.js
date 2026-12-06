@@ -58,7 +58,7 @@ function init(ctx) {
     if (n) when = `<strong>${dayFmt.format(n.liftoffMs)} ${hm(n.liftoffMs)}</strong> <span class="fl-flight">${n.flight}</span>`;
     else when = '<span class="fl-none">Not on the route yet: no flight in the next ' + HORIZON_HOURS + ' hours</span>';
     const last = l ? `<span class="fl-sub">Last: ${dayFmt.format(l.liftoffMs)} ${hm(l.liftoffMs)}</span>` : '';
-    return `<li class="fl-place" data-q="${(where(p) + ' ' + p.id).toLowerCase()}"><div class="fl-city">${where(p)}</div><div class="fl-when">${when}${last}</div>` +
+    return `<li class="fl-place" data-q="${(where(p) + ' ' + p.id).toLowerCase()}"><div class="fl-city"><img class="fl-flag" src="/flights/flags/${p.id}.png?v=${TREE}" width="36" height="24" alt=""> ${where(p)}</div><div class="fl-when">${when}${last}</div>` +
       `<div class="fl-mid">Local midnight there: ${dayFmt.format(mid)} ${hm(mid)}</div></li>`;
   }
   function render() {

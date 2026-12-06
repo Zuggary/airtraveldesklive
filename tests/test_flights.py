@@ -15,6 +15,13 @@ class FlightBoardTest(unittest.TestCase):
         self.assertEqual(len(places), 80)
         self.assertTrue(all(p.get("where") for p in places))
 
+    def test_every_place_has_a_flag_and_a_credit(self):
+        places = json.loads((ROOT / "flights/data/destinations.json").read_text(encoding="utf-8"))["places"]
+        credits = (ROOT / "flights/flags.html").read_text(encoding="utf-8")
+        for p in places:
+            self.assertTrue((ROOT / "flights/flags" / (p["id"] + ".png")).is_file(), p["id"])
+            self.assertIn("/flights/flags/" + p["id"] + ".png", credits)
+
     def test_page_has_search_log_stream_link_and_no_ads(self):
         for needle in ('id="fl-q"', 'id="fl-list"', 'id="fl-log"', "youtube.com/@AirTravelDeskLive/live", "/flights/flights.js"):
             self.assertIn(needle, PAGE)

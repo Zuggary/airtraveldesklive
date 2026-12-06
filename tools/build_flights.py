@@ -24,7 +24,7 @@ CSS = """<style>.fl{max-width:62rem}.fl h1{font-size:clamp(2rem,5vw,3rem)}.fl-no
 .fl-city{font-weight:700;font-size:1.15rem}.fl-sub,.fl-mid,.fl-none{color:var(--text-muted);font-size:.9rem}.fl-sub{display:block}.fl-mid{grid-column:1/-1}
 .fl-log li{padding:8px 4px;border-bottom:1px solid var(--line);font-size:1.05rem}.fl-t{font-weight:700}.fl-state{float:right;color:var(--text-muted)}
 .fl-done{color:var(--text-muted)}.fl-nextrow{background:var(--surface);border-left:6px solid var(--accent);padding-left:10px;font-weight:700}.fl-nextrow .fl-state{color:var(--accent)}
-.fl-live{display:inline-block;margin:6px 0 0;font-weight:700}@media (max-width:560px){.fl-place{grid-template-columns:1fr}}@media (min-width:1800px){.fl{max-width:84rem;font-size:1.35rem}}</style>"""
+.fl-flag{vertical-align:middle;border-radius:2px;margin-right:6px}.fl-live{display:inline-block;margin:6px 0 0;font-weight:700}@media (max-width:560px){.fl-place{grid-template-columns:1fr}}@media (min-width:1800px){.fl{max-width:84rem;font-size:1.35rem}}</style>"""
 head = head.replace("</head>", CSS + "</head>")
 body = """<main id="main-content"><article class="prose-card prose-card--wide fl">
 <nav class="crumb"><a href="/">Air Travel Desk</a> / Santa's Airmail flight board</nav>
@@ -40,7 +40,7 @@ body = """<main id="main-content"><article class="prose-card prose-card--wide fl
 <h2>Today's flights</h2>
 <p>Every take-off from midnight to midnight in your time. Flights already gone say delivered.</p>
 <ul class="fl-log" id="fl-log"></ul>
-<p class="credit">Schedule: the same run times and places as the on-air flight board of our Christmas stream, worked out in your browser. A city is chosen for a run when its local midnight is near. A run an operator skips on air still shows here as scheduled. No viewer data is collected for this page and it has no ads. Flags and artwork follow when they are cleared.</p>
+<p class="credit">Schedule: the same run times and places as the on-air flight board of our Christmas stream, worked out in your browser. A city is chosen for a run when its local midnight is near. A run an operator skips on air still shows here as scheduled. No viewer data is collected for this page and it has no ads. Flags: <a href="/flights/flags">Wikimedia Commons, with licences</a>.</p>
 </article></main>
 <script type="module" src="/flights/flights.js"></script>"""
 (ROOT / "flights").mkdir(exist_ok=True)
