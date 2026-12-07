@@ -4,7 +4,7 @@ import {todayPresents, tallyLine} from './play-card.js';
 // (see /flights/src/SOURCE.txt for the tree and sha8 values). The page only reads them.
 // TREE names the airing tree these copies come from. Change it with every re-copy: it is the cache key for the files
 // below, because browsers and the CDN keep a script for hours.
-export const TREE = '3a2c';
+export const TREE = 'b9t17';
 const [{departureDefaults}, {readDestinations, midnightWait}, {runIndexAt, runAt, runDestination, flightNo, marks, placeText}] = await Promise.all([
   import('./src/mods/lib/departure.js?v=' + TREE),
   import('./src/mods/lib/destinations.js?v=' + TREE),

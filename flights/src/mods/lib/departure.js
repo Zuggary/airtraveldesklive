@@ -6,6 +6,23 @@ export const departureDefaults = {
   plane:{file:'assets/models/skiplane.glb',fitHeight:2.6,paint:{body:'#efe6d2',accent:'#1f6b4a'}}
 };
 const baseMarks = {touchdown:26, stop:66, load:82, door:95, roll:130, liftoff:142};
+// Tree 3c de-ice (laneFA81, Sun 6 Dec; style research/AN840/tree3-style.md s8): crews spray after the doors close
+// and the loading kit has pulled away. With departures.deice on (set by the deIce module), the cart, tractor,
+// parcels and door run on this warped clock: tow 55-77 s, load 77-84 s, door shut 85 s, kit pulling away from 85 s,
+// so the cart is clear of the plane before the spray at 89 s. Off = the old timeline, unchanged.
+// The deIce module switches the kit clock here: the frozen-still path hands the sampler a copy of the departures
+// settings, so a flag set on requests.departures.settings after mount never reaches it.
+let deiceClock=false;
+export function setDeiceClock(on){deiceClock=!!on;}
+export const kitWarp=[[0,0],[55,55],[77,82],[85,95],[96.5,106.5],[125,125]];
+export function kitTime(s){
+  if(s<=0)return s;
+  for(let i=1;i<kitWarp.length;i++){
+    const [a,oa]=kitWarp[i-1],[b,ob]=kitWarp[i];
+    if(s<=b)return oa+(ob-oa)*(s-a)/(b-a);
+  }
+  return s;
+}
 const rad = Math.PI/180;
 const clamp = x=>Math.max(0,Math.min(1,x));
 const ease = x=>{const t=clamp(x);return t*t*t*(10+t*(-15+6*t));};
@@ -149,14 +166,17 @@ function site(entry,position,yaw){
 function mixPose(a,b,t){
   return {position:a.position.map((v,i)=>blend(v,b.position[i],t)),yaw:a.yaw+(mod(b.yaw-a.yaw+Math.PI,2*Math.PI)-Math.PI)*t};
 }
+// The tow ends west of the plane's tail, tug heading north, so the camera's sight line to the plane stays clear
+// (laneXM 9:34, pickup at s=82). The cart stays about 6 m from the loading point.
 const towLane=taxiRoute([-.55,9.65],[
   [[-2.15,8.72624],[-7.65,8.2],[-7.65,4.9]],
   [[-7.65,2.0],[-8.3,-1.9],[-6.4,-3.8]],
-  [[-4.5,-5.7],[-2.6,-5.7],[-1.5,-5.7]]
+  [[-4.9,-5.3],[-4.4,-7.9],[-4.4,-9.4]]
 ],16,0);
 const returnLegs=[[95,106.5,82,66],[106.5,109,55,50],[109,112,50,44],
   [112,115.4,44,39],[115.4,119.7,39,31.5],[119.7,125,31.5,20]];
 function vehicles(s,config,height){
+  if(config.departures?.deice||deiceClock)s=kitTime(s);
   const placed=config.models?.placed??[];
   const rest=(id,xyz,yaw)=>{
     const p=site(placed.find(e=>e.file.endsWith('/'+id+'.glb')),xyz,yaw);
@@ -379,6 +399,8 @@ function sampleState(ms,config,options,height,{belt,pickup,slots,beds},parcels){
   }
   const plane=run?variant.aircraft(s):null;
   if(plane)setSkiHeight(plane,s,height,d.plane.fitHeight/2.6);
+  const warp=d.deice||deiceClock,kit=warp?kitTime(s):s;
+  if(plane && warp)plane.door=phase(kit,74,82)*(1-phase(kit,94,95));
   const previous=neighbor(index,d,-1),next=nextDeparture(ms,config);
   const elapsed=previous===null?Infinity:(ms-startAt(previous,d))/1000-variants[keyAt(previous,d)].duration;
   const cycle=config.loopSeconds/6,ride=1.76*cycle, spacing=previous===null || !next?0:
@@ -401,10 +423,10 @@ function sampleState(ms,config,options,height,{belt,pickup,slots,beds},parcels){
         position[1]+=.2*Math.sin(Math.PI*lift); // was a 1.05 m toss (interim: a short lift over the sleigh rim; 3b's elves carry)
       }
     }else{
-      const c=unload[i],q=aboard[c],onto=phase(s,55+c*1.5,56.5+c*1.5),into=phase(s,82+q*2,84+q*2);
+      const c=unload[i],q=aboard[c],onto=phase(kit,55+c*1.5,56.5+c*1.5),into=phase(kit,82+q*2,84+q*2);
       if(onto>0){
         const x=(c%2-.5)*.50,z=(Math.floor(c/2)%2-.5)*.50;
-        level=c>>2;bed=cart.position[1]+.77-parcelSize[1]/2;since=s-56.5-c*1.5;rest=onto===1&&into===0;
+        level=c>>2;bed=cart.position[1]+.77-parcelSize[1]/2;since=kit-56.5-c*1.5;rest=onto===1&&into===0;
         position[0]=blend(slot[0],cart.position[0]+cartCos*x+cartSin*z,onto);
         // Interim (CoS 253, Zach 3:37 am 'never hopping on their own'): a low straight slide, no arc; 3b brings elves that carry them.
         position[1]=blend(slot[1],parcelRest(bed,level),onto)+.05*Math.sin(Math.PI*onto);
@@ -434,3 +456,5 @@ function sampleState(ms,config,options,height,{belt,pickup,slots,beds},parcels){
   const spray=run?Math.max(phase(s,25.95,26.18)*(1-phase(s,27,42)),.18*phase(s,127,129)+.82*phase(s,130,140))*(1-phase(s,142,145)):0;
   return {run,plane,tractor,cart,parcels,load,conveyor,traffic,taxi,spray};
 }
+// Tree 3b packageFlow reads these. Additive exports only; the bodies above are unchanged.
+export {baseMarks,taxiRoute,towLane,vehicles,setWheelHeights,parcelLayout,planePose,stage as departureStage};

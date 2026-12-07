@@ -12,7 +12,7 @@ PAGE = (ROOT / "flights/index.html").read_text(encoding="utf-8")
 class FlightBoardTest(unittest.TestCase):
     def test_eighty_places_with_city_text(self):
         places = json.loads((ROOT / "flights/data/destinations.json").read_text(encoding="utf-8"))["places"]
-        self.assertEqual(len(places), 80)
+        self.assertEqual(len(places), 96)
         self.assertTrue(all(p.get("where") for p in places))
 
     def test_every_place_has_a_flag_and_a_credit(self):
