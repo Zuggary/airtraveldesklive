@@ -112,8 +112,9 @@ export function candidates(state, ms) {
   return ranked.filter(p => p.wait <= ranked[0].wait+3600000);
 }
 export const routeStartMs = 10.5 * 3600000;
+export const heavyWorldSlots = 14;
 const DAY = 86400000, routes = new WeakMap();
-function matchSlots(places, slots, nearOf, nearN, offsets) {
+function matchSlots(places, slots, nearOf, nearN, offsets, even = false) {
   const taken = slots.map(() => null), primary = new Map();
   const fit = D => {
     const out = [];
@@ -141,7 +142,9 @@ function matchSlots(places, slots, nearOf, nearN, offsets) {
   const used = new Map();
   for (const p of taken) if (p) used.set(p, (used.get(p) ?? 0) + 1);
   for (let k = 0; k < slots.length; k++) if (!taken[k] && places.length) {
-    const near = [...places].sort((a,b) => Math.abs(a.at-slots[k]) - Math.abs(b.at-slots[k])).slice(0, nearN);
+    const low = even ? Math.min(...places.map(p => used.get(p) ?? 0)) : 0;
+    const near = [...places].filter(p => !even || (used.get(p) ?? 0) === low)
+      .sort((a,b) => Math.abs(a.at-slots[k]) - Math.abs(b.at-slots[k])).slice(0, even ? places.length : nearN);
     const free = near.filter(p => !offsets.some(d => taken[k+d] === p));
     const pick = (free.length ? free : near).reduce((a,b) => (used.get(b) ?? 0) < (used.get(a) ?? 0) ? b : a);
     taken[k] = pick; used.set(pick, (used.get(pick) ?? 0) + 1);
@@ -167,9 +170,10 @@ export function routeDay(state, ms, everySeconds = 600) {
   let taken, primary;
   if (state.mode === 'usa-heavy') {
     taken = slots.map(() => null); primary = new Map();
+    const n = slots.length, isWorld = k => Math.floor((k + 1) * heavyWorldSlots / n) !== Math.floor(k * heavyWorldSlots / n);
     for (const [world, nearN, offsets] of [[false, 12, [-2,-1,1,2]], [true, 8, [-1,1]]]) {
-      const index = slots.map((_, k) => k).filter(k => (k % 3 === 2) === world), sub = index.map(k => slots[k]);
-      const r = matchSlots(places.filter(p => (p.place.set !== 'usa') === world), sub, at => nearestSlot(sub, at), nearN, offsets);
+      const index = slots.map((_, k) => k).filter(k => isWorld(k) === world), sub = index.map(k => slots[k]);
+      const r = matchSlots(places.filter(p => (p.place.set !== 'usa') === world), sub, at => nearestSlot(sub, at), nearN, offsets, true);
       index.forEach((k, i) => { taken[k] = r.taken[i]; });
       for (const [id, t] of r.primary) primary.set(id, t);
     }
