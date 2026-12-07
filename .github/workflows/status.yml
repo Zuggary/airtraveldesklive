@@ -173,11 +173,11 @@ jobs:
           cp brand/*.jpg brand/*.png brand/*.svg _site/brand/
           mkdir -p _site/flights/src/mods/lib _site/flights/src/fx _site/flights/data
           cp flights/index.html flights/flights.js flights/play-card.js flights/partners.js flights/partners.json _site/flights/
-          mkdir -p _site/flights/art && cp flights/art/*.avif flights/art/*.jpg _site/flights/art/
+          mkdir -p _site/flights/art && cp flights/art/*.avif flights/art/*.jpg flights/art/world.svg _site/flights/art/
           cp flights/src/mods/lib/*.js _site/flights/src/mods/lib/
           cp flights/src/config.js flights/src/SOURCE.txt _site/flights/src/
           cp flights/src/fx/options.js _site/flights/src/fx/
-          cp flights/data/departures.json flights/data/destinations.json _site/flights/data/
+          cp flights/data/departures.json flights/data/destinations.json flights/data/coords.json _site/flights/data/
           mkdir -p _site/flights/flags
           cp flights/flags/index.html _site/flights/flags/
           cp flights/flags/*.png _site/flights/flags/

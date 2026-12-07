@@ -33,7 +33,7 @@ class FlightBoardTest(unittest.TestCase):
         self.assertIn("/flights/flags/</loc>", (ROOT / "sitemap.xml").read_text(encoding="utf-8"))
 
     def test_page_has_search_log_stream_link_and_no_ads(self):
-        for needle in ('id="fl-q"', 'id="fl-list"', 'id="fl-log"', "youtube.com/@AirTravelDeskLive/live", "/flights/flights.js"):
+        for needle in ('id="fl-q"', 'id="fl-list"', 'id="fl-board"', "youtube.com/@AirTravelDeskLive/live", "/flights/flights.js"):
             self.assertIn(needle, PAGE)
         self.assertNotRegex(PAGE, r"adsbygoogle|googlesyndication")
 
