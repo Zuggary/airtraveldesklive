@@ -172,7 +172,8 @@ jobs:
           mkdir -p _site/brand
           cp brand/*.jpg brand/*.png brand/*.svg _site/brand/
           mkdir -p _site/flights/src/mods/lib _site/flights/src/fx _site/flights/data
-          cp flights/index.html flights/flights.js flights/partners.js flights/partners.json _site/flights/
+          cp flights/index.html flights/flights.js flights/play-card.js flights/partners.js flights/partners.json _site/flights/
+          mkdir -p _site/flights/art && cp flights/art/*.avif flights/art/*.jpg _site/flights/art/
           cp flights/src/mods/lib/*.js _site/flights/src/mods/lib/
           cp flights/src/config.js flights/src/SOURCE.txt _site/flights/src/
           cp flights/src/fx/options.js _site/flights/src/fx/

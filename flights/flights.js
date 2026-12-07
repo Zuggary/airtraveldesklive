@@ -1,3 +1,4 @@
+import {todayPresents, tallyLine} from './play-card.js';
 // Santa's Airmail flight board: the on-air schedule, computed in the browser. No server, no tracking.
 // The files under /flights/src and /flights/data are copies of the airing scene's own modules and configuration
 // (see /flights/src/SOURCE.txt for the tree and sha8 values). The page only reads them.
@@ -38,7 +39,31 @@ export function runsBetween(ctx, fromMs, toMs) {
 }
 const hm = ms => hmFmt.format(ms);
 
+// "43:12" under an hour, "2:03:12" over.
+export function countdown(ms) {
+  const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+const wdFmt = new Intl.DateTimeFormat('en-US', {weekday: 'long'});
+const zFmt = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit', timeZoneName: 'short'});
+// "Monday afternoon, 1:02 PM PST" in the visitor's zone (DESIGN.md dateline).
+export function dateline(ms) {
+  const d = new Date(ms), hr = d.getHours();
+  const part = hr < 5 ? 'night' : hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : hr < 21 ? 'evening' : 'night';
+  return `${wdFmt.format(d)} ${part}, ${zFmt.format(d)}`;
+}
+async function readTally() {
+  const el = $('fl-tally');
+  try {
+    const r = await fetch('/api/tally', {credentials: 'omit'});
+    if (!r.ok) throw new Error('tally');
+    const text = tallyLine(todayPresents(await r.json()));
+    el.textContent = text; el.hidden = !text;
+  } catch { el.hidden = true; }
+}
+
 function init(ctx) {
+  let shownRun = null;
   const places = ctx.state.places;
   let query = '';
   const now0 = Date.now();
@@ -72,18 +97,28 @@ function init(ctx) {
     $('fl-count').textContent = (q ? `(${shown.length} found, ` : `(`) + `${flying} of ${places.length} scheduled, next flight first)`;
     const nxt = ahead.find(r => r.liftoffMs > now);
     if (nxt) {
-      const s = Math.max(0, Math.round((nxt.liftoffMs - now) / 1000));
-      $('fl-next').innerHTML = `<span class="fl-big">${nxt.city}</span> <span class="fl-flight">${nxt.flight}</span> takes off at <strong>${hm(nxt.liftoffMs)}</strong> your time, in <strong>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</strong>.`;
+      if (nxt.i !== shownRun) {
+        shownRun = nxt.i;
+        const h = $('fl-next');
+        h.textContent = '';
+        h.append(`Santa's next stop: ${nxt.city}. Takes off at `);
+        const t = document.createElement('span'); t.className = 'nw'; t.textContent = hm(nxt.liftoffMs);
+        h.append(t, ' your time.');
+        document.title = `Santa's next stop: ${nxt.city} | Santa's Airmail flight board`;
+      }
+      $('fl-cd').textContent = countdown(nxt.liftoffMs - now);
     }
     $('fl-log').innerHTML = today.map(r => {
       const done = r.liftoffMs <= now, isNext = nxt && r.i === nxt.i;
       return `<li class="${done ? 'fl-done' : isNext ? 'fl-nextrow' : ''}"><span class="fl-t">${hm(r.liftoffMs)}</span> <span class="fl-flight">${r.flight}</span> ${r.city} <span class="fl-state">${done ? 'delivered' : isNext ? 'next' : 'scheduled'}</span></li>`;
     }).join('');
-    $('fl-clock').textContent = clockFmt.format(now) + ' · ' + zone;
+    $('fl-clock').textContent = dateline(now);
   }
   $('fl-q').addEventListener('input', e => { query = e.target.value; render(); });
   render();
   setInterval(() => { render(); }, 1000);
+  readTally();
+  setInterval(() => { if (!document.hidden) readTally(); }, 30000);
 }
 
 export async function start() {
