@@ -11,8 +11,29 @@ export const MAX_BODY = 512, WINDOW_FLIGHTS = 16, MAX_AGE_MS = 15 * 60000, SKEW_
 export const DEFAULT_FLIGHT_DAY_CAP = 3000, DEFAULT_MINUTE_CAP = 600, CLEAN_LIMIT = 50;
 
 const config = scheduleConfig(departuresJson);
-const state = destinationState(destinationsJson, null, 'usa-heavy'); // = the stream's airing mode after the AN850 v1.2 flip (one cut)
-const ccById = new Map(state.places.map(p => [p.id, ccOfPlace(p)]));
+// The airing mode comes from the site file /play/mode.json (= the stream's live/destinations.json {mode, t_utc}), the same file the game reads,
+// so game, Worker and stream follow one value. It changes only in the push paired with a stream flip. Missing or invalid: DEFAULT_MODE.
+export const DEFAULT_MODE = 'usa-heavy', MODE_PATH = '/play/mode.json', MODE_TTL_MS = 60000;
+const builtinState = destinationState(destinationsJson, null, DEFAULT_MODE);
+const ccById = new Map(builtinState.places.map(p => [p.id, ccOfPlace(p)])); // places do not depend on the mode
+let modeCache = {at: -Infinity, state: builtinState};
+export const resetModeCache = () => { modeCache = {at: -Infinity, state: builtinState}; };
+
+// Only the exact {mode, t_utc} shape is read (no places list): anything else keeps DEFAULT_MODE. One asset read per isolate per minute at most.
+export async function modeState(env, nowMs = Date.now()) {
+  if (nowMs - modeCache.at < MODE_TTL_MS) return modeCache.state;
+  let state = builtinState;
+  try {
+    const r = await env?.ASSETS?.fetch(new Request('https://airtraveldesklive.com' + MODE_PATH));
+    if (r?.ok) {
+      const d = await r.json();
+      if (d && typeof d === 'object' && !Array.isArray(d) && Object.keys(d).sort().join() === 'mode,t_utc')
+        state = destinationState(destinationsJson, d, DEFAULT_MODE) ?? builtinState;
+    }
+  } catch { /* keep DEFAULT_MODE */ }
+  modeCache = {at: nowMs, state};
+  return state;
+}
 
 export const SQL = {
   read: 'SELECT (SELECT 1 FROM seen WHERE k = ?1) AS dup, (SELECT players FROM flight WHERE day = ?2 AND flight = ?3) AS fp, (SELECT n FROM minute WHERE m = ?4) AS mn',
@@ -33,8 +54,8 @@ const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json', 'cache-control': 'no-store', ...extra}});
 const refuse = (status, error) => json({error}, status);
 
-// The flights a player may report: the departure in progress (the game can target it) and the next 6.
-export function allowedFlights(nowMs) {
+// The flights a player may report: the departure in progress (the game can target it) and the next WINDOW_FLIGHTS.
+export function allowedFlights(nowMs, state = builtinState) {
   const out = new Map(), add = run => { if (run) { const f = flightOf(run, config, state); out.set(f.flight, f); } };
   add(departureAt(nowMs, config));
   let t = nowMs;
@@ -78,7 +99,7 @@ export async function handlePost(request, env, nowMs = Date.now()) {
   const runMs = Date.parse(b.run_utc);
   if (runMs > nowMs + SKEW_MS || runMs < nowMs - MAX_AGE_MS) return refuse(400, 'run_utc window');
   if (typeof b.flight !== 'string') return refuse(400, 'flight');
-  const f = allowedFlights(nowMs).get(b.flight);
+  const f = allowedFlights(nowMs, await modeState(env, nowMs)).get(b.flight);
   const cc = f && ccById.get(f.id);
   if (!f || !cc) return refuse(400, 'flight');
 

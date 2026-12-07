@@ -22,7 +22,7 @@ def tree8(root):
 class PlayPageTest(unittest.TestCase):
     def test_game_files_are_the_reviewed_copy(self):
         # AN850 game-v2c-uh/play (usa-heavy cut), laneR R-AN850PLAY-6 (lanePLAY hash ec22e937); change the game = new block + new pin
-        self.assertEqual(tree8(PLAY), "68adc652")  # game-v2g d610f60d (b9t14 destinations, counter on); was b32f3da2
+        self.assertEqual(tree8(PLAY), "57ae9b87")  # game-v2g d610f60d + play/mode.json (laneSITE MODE-1); was 68adc652
 
     def test_published_by_the_workflow(self):
         flow = (ROOT / ".github/workflows/status.yml").read_text(encoding="utf-8")
@@ -45,6 +45,18 @@ class PlayPageTest(unittest.TestCase):
         # push 5b, after Zach's phone check
         self.assertIn('href="/play/"', (ROOT / "flights/index.html").read_text(encoding="utf-8"))
         self.assertIn("https://www.airtraveldesklive.com/play/</loc>", (ROOT / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_mode_file_is_the_airing_mode_shape(self):
+        # laneSITE MODE-1: one site copy of the stream's live/destinations.json; game + Worker read it; changed only in the push paired with a flip
+        import json, re
+        d = json.loads((PLAY / "mode.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(d), ["mode", "t_utc"])
+        modes = re.search(r"modes\s*=\s*\[([^\]]*)\]", (ROOT / "functions/_lib/mods/lib/destinations.js").read_text(encoding="utf-8"))
+        self.assertIn("'" + d["mode"] + "'", modes.group(1))
+        self.assertRegex(d["t_utc"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
+        tally = (ROOT / "functions/api/tally.js").read_text(encoding="utf-8")
+        self.assertIn("MODE_PATH = '/play/mode.json'", tally)
+        self.assertEqual(tally.count("destinationState(destinationsJson, null,"), 1)  # only the DEFAULT_MODE fallback
 
 
 if __name__ == "__main__":
