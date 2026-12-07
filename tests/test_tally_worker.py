@@ -21,9 +21,9 @@ def tree8(root):
 
 class TallyWorker(unittest.TestCase):
     def test_function_files_are_the_reviewed_copy(self):
-        # demo/an850v2 in the factory repo, laneR2 R-AN850TALLY-6 (tally.js 6dced98b) + TALLY-9 preview check
-        self.assertEqual(tree8(os.path.join(ROOT, 'functions')), "5cee5f67")
-        self.assertEqual(tree8(os.path.join(ROOT, 'shared')), "a6f1ab28")
+        # usa-heavy re-pin, laneR2 R-AN850TALLY-14 + -15 (tally.js 71de9c8a: mode usa-heavy, WINDOW_FLIGHTS 16)
+        self.assertEqual(tree8(os.path.join(ROOT, 'functions')), "707dd31b")
+        self.assertEqual(tree8(os.path.join(ROOT, 'shared')), "69989c8f")
 
     def test_d1_binding_in_the_project_config(self):
         with open(os.path.join(ROOT, 'wrangler.toml'), encoding='utf-8') as fh:

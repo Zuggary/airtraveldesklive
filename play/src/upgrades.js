@@ -15,24 +15,24 @@ export const EXTRA_TIME_CAP = 40;
 export const UPGRADES = Object.freeze([
   Object.freeze({
     id: 'extra_belt',
-    name: 'Extra Belt Wave',
-    effect: '+2 per wave',
+    name: 'Extra Belt',
+    effect: '2 more presents a wave',
     icon: ICONS.extra_belt,
     kind: 'beltWaveExtra',
     delta: 2
   }),
   Object.freeze({
     id: 'slow_belt',
-    name: 'Slow Belt Motor',
-    effect: '-15% belt speed',
+    name: 'Slow Belt',
+    effect: 'belt 15% slower',
     icon: ICONS.slow_belt,
     kind: 'speedMult',
     factor: 0.85
   }),
   Object.freeze({
     id: 'elf_helper',
-    name: 'Elf Bin Helper',
-    effect: '1 bin/4s',
+    name: 'Elf Helper',
+    effect: 'bins 1 wrong present every 4 s',
     icon: ICONS.elf_helper,
     kind: 'elfCount',
     delta: 1,
@@ -40,8 +40,8 @@ export const UPGRADES = Object.freeze([
   }),
   Object.freeze({
     id: 'double_wrap',
-    name: 'Double Wrap Bonus',
-    effect: '5th counts 2x',
+    name: 'Double Wrap',
+    effect: 'every 5th counts twice',
     icon: ICONS.double_wrap,
     kind: 'doubleWrap',
     every: 5,
@@ -49,8 +49,8 @@ export const UPGRADES = Object.freeze([
   }),
   Object.freeze({
     id: 'extra_time',
-    name: 'Extra Round Time',
-    effect: '+5s per round',
+    name: 'Extra Time',
+    effect: '+5 s a round',
     icon: ICONS.extra_time,
     kind: 'roundSec',
     delta: 5,
@@ -58,24 +58,24 @@ export const UPGRADES = Object.freeze([
   }),
   Object.freeze({
     id: 'combo_keeper',
-    name: 'Combo Keeper Shield',
-    effect: '+1 saved miss',
+    name: 'Combo Keeper',
+    effect: '1 miss keeps your combo',
     icon: ICONS.combo_keeper,
     kind: 'comboSaves',
     delta: 1
   }),
   Object.freeze({
     id: 'rush_magnet',
-    name: 'Rush Present Magnet',
-    effect: 'Rush x2',
+    name: 'Rush Magnet',
+    effect: 'rush presents twice as often',
     icon: ICONS.rush_magnet,
     kind: 'rushRateMult',
     factor: 2
   }),
   Object.freeze({
     id: 'golden_tag',
-    name: 'Golden Tag Parcel',
-    effect: '+1 golden (5x)',
+    name: 'Golden Tag',
+    effect: '1 gold present worth 5',
     icon: ICONS.golden_tag,
     kind: 'goldenPerRound',
     delta: 1,

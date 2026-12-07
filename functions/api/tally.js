@@ -7,11 +7,11 @@ import {elves, deadlineMs, TARGET} from '../../shared/elves.js';
 import {ccOfPlace, allCountryCodes} from '../../shared/countries.js';
 
 export const ORIGINS = ['https://airtraveldesklive.com', 'https://www.airtraveldesklive.com'];
-export const MAX_BODY = 512, WINDOW_FLIGHTS = 6, MAX_AGE_MS = 15 * 60000, SKEW_MS = 60000;
+export const MAX_BODY = 512, WINDOW_FLIGHTS = 16, MAX_AGE_MS = 15 * 60000, SKEW_MS = 60000;
 export const DEFAULT_FLIGHT_DAY_CAP = 3000, DEFAULT_MINUTE_CAP = 600, CLEAN_LIMIT = 50;
 
 const config = scheduleConfig(departuresJson);
-const state = destinationState(destinationsJson, null);
+const state = destinationState(destinationsJson, null, 'usa-heavy'); // = the stream's airing mode after the AN850 v1.2 flip (one cut)
 const ccById = new Map(state.places.map(p => [p.id, ccOfPlace(p)]));
 
 export const SQL = {

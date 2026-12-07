@@ -1,7 +1,16 @@
 import {timestamp} from '../../config.js';
 
 export const motifs = ['stripes', 'dots', 'stars', 'zigzag', 'checks', 'waves'];
-const modes = ['world', 'usa', 'all', 'off'];
+const modes = ['world', 'usa', 'all', 'usa-heavy', 'off'];
+export function urlMode(params) {
+  const m = params?.get?.('dest_mode');
+  return typeof m === 'string' && modes.includes(m) ? m : null;
+}
+export function poolOf(state, mode = state.mode) {
+  if (mode === 'usa-heavy')
+    return state.places.filter(p => (!p.only || p.only === 'usa-heavy') && (p.set === 'usa' || p.heavy === true || p.only === 'usa-heavy'));
+  return state.places.filter(p => !p.only && (mode === 'all' || p.set === mode));
+}
 const formatters = new Map();
 
 function formatter(tz) {
@@ -33,7 +42,7 @@ export function cleanPlaces(input) {
     ids.add(p?.id);
   }
   for (const p of input) {
-    if (places.length === 80) break;
+    if (places.length === 120) break;
     if (typeof p?.id !== 'string' || !/^[a-z0-9-]{1,24}$/.test(p.id) || duplicates.has(p.id)) continue;
     if (typeof p.label !== 'string' || /[\p{Cc}\u2028\u2029]/u.test(p.label)) continue;
     const label = p.label.trim(), length = [...label].length;
@@ -43,8 +52,10 @@ export function cleanPlaces(input) {
     const [a,b] = p.wrap.map(luminance);
     if (!(a >= .03 && a <= .80 && b >= .03 && b <= .80 && (snow+.05)/(Math.min(a,b)+.05) >= 3)) continue;
     try { formatter(p.tz); } catch { continue; }
+    if (p.only !== undefined && p.only !== 'usa-heavy') continue;
     const where = typeof p.where === 'string' && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(p.where) && [...p.where.trim()].length <= 25 ? p.where.trim() : null;
-    places.push({id:p.id, label, tz:p.tz, set:p.set, wrap:[...p.wrap], motif:p.motif, ...(where ? {where} : {})});
+    places.push({id:p.id, label, tz:p.tz, set:p.set, wrap:[...p.wrap], motif:p.motif, ...(where ? {where} : {}),
+      ...(p.heavy === true ? {heavy:true} : {}), ...(p.only === 'usa-heavy' ? {only:p.only} : {})});
   }
   return {places, dropped:places.length !== input.length};
 }
@@ -95,24 +106,14 @@ export function midnightWait(ms, tz) {
 
 export function candidates(state, ms) {
   if (state.mode === 'off') return [];
-  const ranked = state.places.filter(p => state.mode === 'all' || p.set === state.mode)
+  const ranked = poolOf(state)
     .map(place => ({place, wait:midnightWait(ms, place.tz)}))
     .sort((a,b) => a.wait-b.wait || (a.place.id < b.place.id ? -1 : Number(a.place.id > b.place.id)));
   return ranked.filter(p => p.wait <= ranked[0].wait+3600000);
 }
 export const routeStartMs = 10.5 * 3600000;
 const DAY = 86400000, routes = new WeakMap();
-export function routeDay(state, ms, everySeconds = 600) {
-  const E = everySeconds * 1000, w0 = Math.floor((ms - routeStartMs) / DAY) * DAY + routeStartMs;
-  const first = ms - Math.floor((ms - w0) / E) * E, key = w0 + ':' + E + ':' + first % E;
-  let byKey = routes.get(state.places);
-  if (!byKey) routes.set(state.places, byKey = new Map());
-  if (byKey.has(key)) return byKey.get(key);
-  const slots = [];
-  for (let t = first; t < w0 + DAY; t += E) slots.push(t);
-  const places = state.places.filter(p => state.mode === 'all' || p.set === state.mode)
-    .map(place => ({place, at:w0 + midnightWait(w0, place.tz)}))
-    .sort((a,b) => a.at-b.at || (a.place.id < b.place.id ? -1 : Number(a.place.id > b.place.id)));
+function matchSlots(places, slots, nearOf, nearN, offsets) {
   const taken = slots.map(() => null), primary = new Map();
   const fit = D => {
     const out = [];
@@ -133,25 +134,53 @@ export function routeDay(state, ms, everySeconds = 600) {
     }
     let prev = -1;
     places.forEach((p, j) => {
-      const near = Math.round((p.at - first) / E), k = Math.max(prev + 1, Math.min(right[j], Math.max(best[j], near)));
+      const near = nearOf(p.at), k = Math.max(prev + 1, Math.min(right[j], Math.max(best[j], near)));
       taken[k] = p; primary.set(p.place.id, slots[k]); prev = k;
     });
   }
   const used = new Map();
   for (const p of taken) if (p) used.set(p, (used.get(p) ?? 0) + 1);
   for (let k = 0; k < slots.length; k++) if (!taken[k] && places.length) {
-    const near = [...places].sort((a,b) => Math.abs(a.at-slots[k]) - Math.abs(b.at-slots[k])).slice(0, 6);
-    const free = near.filter(p => ![-3,-2,-1,1,2,3].some(d => taken[k+d] === p));
+    const near = [...places].sort((a,b) => Math.abs(a.at-slots[k]) - Math.abs(b.at-slots[k])).slice(0, nearN);
+    const free = near.filter(p => !offsets.some(d => taken[k+d] === p));
     const pick = (free.length ? free : near).reduce((a,b) => (used.get(b) ?? 0) < (used.get(a) ?? 0) ? b : a);
     taken[k] = pick; used.set(pick, (used.get(pick) ?? 0) + 1);
   }
+  return {taken, primary};
+}
+const nearestSlot = (slots, at) => {
+  let k = 0;
+  for (let i = 1; i < slots.length; i++) if (Math.abs(slots[i] - at) <= Math.abs(slots[k] - at)) k = i;
+  return k;
+};
+export function routeDay(state, ms, everySeconds = 600) {
+  const E = everySeconds * 1000, w0 = Math.floor((ms - routeStartMs) / DAY) * DAY + routeStartMs;
+  const first = ms - Math.floor((ms - w0) / E) * E, key = state.mode + ':' + w0 + ':' + E + ':' + first % E;
+  let byKey = routes.get(state.places);
+  if (!byKey) routes.set(state.places, byKey = new Map());
+  if (byKey.has(key)) return byKey.get(key);
+  const slots = [];
+  for (let t = first; t < w0 + DAY; t += E) slots.push(t);
+  const places = poolOf(state)
+    .map(place => ({place, at:w0 + midnightWait(w0, place.tz)}))
+    .sort((a,b) => a.at-b.at || (a.place.id < b.place.id ? -1 : Number(a.place.id > b.place.id)));
+  let taken, primary;
+  if (state.mode === 'usa-heavy') {
+    taken = slots.map(() => null); primary = new Map();
+    for (const [world, nearN, offsets] of [[false, 12, [-2,-1,1,2]], [true, 8, [-1,1]]]) {
+      const index = slots.map((_, k) => k).filter(k => (k % 3 === 2) === world), sub = index.map(k => slots[k]);
+      const r = matchSlots(places.filter(p => (p.place.set !== 'usa') === world), sub, at => nearestSlot(sub, at), nearN, offsets);
+      index.forEach((k, i) => { taken[k] = r.taken[i]; });
+      for (const [id, t] of r.primary) primary.set(id, t);
+    }
+  } else ({taken, primary} = matchSlots(places, slots, at => Math.round((at - first) / E), 6, [-3,-2,-1,1,2,3]));
   const route = {w0, slots, places:taken.map(p => p?.place ?? null), first, primary};
   if (byKey.size > 4) byKey.delete(byKey.keys().next().value);
   byKey.set(key, route);
   return route;
 }
 export function selectTheme(state, index, ms, everySeconds = 600) {
-  if (state.mode === 'all') {
+  if (state.mode === 'all' || state.mode === 'usa-heavy') {
     if (!state.places?.length) return null;
     const route = routeDay(state, ms, everySeconds);
     return route.places[Math.round((ms - route.first) / (everySeconds * 1000))] ?? null;

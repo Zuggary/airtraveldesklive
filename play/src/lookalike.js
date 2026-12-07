@@ -1,3 +1,5 @@
+import {flagIdFor} from './flagid.js';
+
 export const NAMED_PAIRS = [['rome', 'mexico-city']];
 export const LOOKALIKE_PAIRS = [
   ...NAMED_PAIRS,
@@ -15,8 +17,25 @@ export const looksLike = (a, b) => alike.get(a)?.has(b) === true;
 
 export function decoyIds(state, targetId) {
   const target = state.places.find(p => p.id === targetId);
-  const set = target?.set ?? (state.mode === 'all' ? null : state.mode);
+  const set = target?.set ?? (state.mode === 'all' || state.mode === 'usa-heavy' ? null : state.mode);
+  const targetIsUsa = target?.set === 'usa';
+  const targetIsCity = Boolean(target?.only);
+  const targetFlag = flagIdFor(target ?? targetId);
   return state.places
-    .filter(p => (set == null || p.set === set) && p.id !== targetId && !looksLike(targetId, p.id))
+    .filter(p => {
+      if (set != null && p.set !== set) return false;
+      if (targetIsUsa && Boolean(p.only) !== targetIsCity) return false;
+      if (p.id === targetId) return false;
+      const pFlag = flagIdFor(p);
+      if (pFlag === targetFlag) return false;
+      if (looksLike(targetFlag, pFlag)) return false;
+      return true;
+    })
     .map(p => p.id);
+}
+
+export function fallbackDecoy(target, targetFlag = null) {
+  const id = typeof target === 'object' ? (target?.id ?? '') : String(target ?? '');
+  const fid = targetFlag || flagIdFor(target);
+  return (id === 'paris' || fid === 'paris') ? 'tokyo' : 'paris';
 }

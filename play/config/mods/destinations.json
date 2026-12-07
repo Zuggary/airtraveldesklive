@@ -35,7 +35,8 @@
     "#29698a",
     "#ddc7a1"
    ],
-   "motif": "checks"
+   "motif": "checks",
+   "heavy": true
   },
   {
    "id": "tokyo",
@@ -47,7 +48,8 @@
     "#526c36",
     "#edb9c9"
    ],
-   "motif": "zigzag"
+   "motif": "zigzag",
+   "heavy": true
   },
   {
    "id": "seoul",
@@ -251,7 +253,8 @@
     "#914d38",
     "#e0d2b4"
    ],
-   "motif": "stars"
+   "motif": "stars",
+   "heavy": true
   },
   {
    "id": "paris",
@@ -263,7 +266,8 @@
     "#4a614d",
     "#e0c7ac"
    ],
-   "motif": "stars"
+   "motif": "stars",
+   "heavy": true
   },
   {
    "id": "london",
@@ -275,7 +279,8 @@
     "#6b6253",
     "#b9d2df"
    ],
-   "motif": "stars"
+   "motif": "stars",
+   "heavy": true
   },
   {
    "id": "reykjavik",
@@ -347,7 +352,8 @@
     "#684780",
     "#c0d1a6"
    ],
-   "motif": "checks"
+   "motif": "checks",
+   "heavy": true
   },
   {
    "id": "toronto",
@@ -359,7 +365,8 @@
     "#88463d",
     "#bad3e0"
    ],
-   "motif": "waves"
+   "motif": "waves",
+   "heavy": true
   },
   {
    "id": "alabama",
@@ -960,6 +967,214 @@
     "#d8c9a0"
    ],
    "motif": "dots"
+  },
+  {
+   "id": "atlanta",
+   "label": "Next stop: Atlanta",
+   "where": "Atlanta, Georgia",
+   "tz": "America/New_York",
+   "set": "usa",
+   "wrap": [
+    "#8f3a3a",
+    "#cfe0d2"
+   ],
+   "motif": "stripes",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "dallas",
+   "label": "Next stop: Dallas",
+   "where": "Dallas, Texas",
+   "tz": "America/Chicago",
+   "set": "usa",
+   "wrap": [
+    "#2f5d8a",
+    "#e3cfa6"
+   ],
+   "motif": "stars",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "chicago",
+   "label": "Next stop: Chicago",
+   "where": "Chicago, Illinois",
+   "tz": "America/Chicago",
+   "set": "usa",
+   "wrap": [
+    "#3e6b8f",
+    "#d9d2e6"
+   ],
+   "motif": "waves",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "denver",
+   "label": "Next stop: Denver",
+   "where": "Denver, Colorado",
+   "tz": "America/Denver",
+   "set": "usa",
+   "wrap": [
+    "#5b4a82",
+    "#cfe3c4"
+   ],
+   "motif": "zigzag",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "los-angeles",
+   "label": "Next stop: Los Angeles",
+   "where": "Los Angeles, California",
+   "tz": "America/Los_Angeles",
+   "set": "usa",
+   "wrap": [
+    "#a0522d",
+    "#bfdde6"
+   ],
+   "motif": "dots",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "new-york-city",
+   "label": "Next stop: New York City",
+   "where": "New York City, New York",
+   "tz": "America/New_York",
+   "set": "usa",
+   "wrap": [
+    "#2e4a6b",
+    "#e8c9b0"
+   ],
+   "motif": "checks",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "orlando",
+   "label": "Next stop: Orlando",
+   "where": "Orlando, Florida",
+   "tz": "America/New_York",
+   "set": "usa",
+   "wrap": [
+    "#1f6f6a",
+    "#f0d9b5"
+   ],
+   "motif": "dots",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "las-vegas",
+   "label": "Next stop: Las Vegas",
+   "where": "Las Vegas, Nevada",
+   "tz": "America/Los_Angeles",
+   "set": "usa",
+   "wrap": [
+    "#7a2f55",
+    "#e6d3a1"
+   ],
+   "motif": "stars",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "miami",
+   "label": "Next stop: Miami",
+   "where": "Miami, Florida",
+   "tz": "America/New_York",
+   "set": "usa",
+   "wrap": [
+    "#b0472f",
+    "#bfe0d8"
+   ],
+   "motif": "waves",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "san-francisco",
+   "label": "Next stop: San Francisco",
+   "where": "San Francisco, California",
+   "tz": "America/Los_Angeles",
+   "set": "usa",
+   "wrap": [
+    "#6e3b2a",
+    "#c6d9e8"
+   ],
+   "motif": "checks",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "charlotte",
+   "label": "Next stop: Charlotte",
+   "where": "Charlotte, North Carolina",
+   "tz": "America/New_York",
+   "set": "usa",
+   "wrap": [
+    "#3c5f3a",
+    "#e1cfdc"
+   ],
+   "motif": "zigzag",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "seattle",
+   "label": "Next stop: Seattle",
+   "where": "Seattle, Washington",
+   "tz": "America/Los_Angeles",
+   "set": "usa",
+   "wrap": [
+    "#35566b",
+    "#d6e0b8"
+   ],
+   "motif": "stripes",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "phoenix",
+   "label": "Next stop: Phoenix",
+   "where": "Phoenix, Arizona",
+   "tz": "America/Phoenix",
+   "set": "usa",
+   "wrap": [
+    "#9a4126",
+    "#d3e0ea"
+   ],
+   "motif": "stars",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "houston",
+   "label": "Next stop: Houston",
+   "where": "Houston, Texas",
+   "tz": "America/Chicago",
+   "set": "usa",
+   "wrap": [
+    "#463d7a",
+    "#e5d8a8"
+   ],
+   "motif": "stripes",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "honolulu",
+   "label": "Next stop: Honolulu",
+   "where": "Honolulu, Hawaii",
+   "tz": "Pacific/Honolulu",
+   "set": "usa",
+   "wrap": [
+    "#1d6a7a",
+    "#efc9c0"
+   ],
+   "motif": "waves",
+   "only": "usa-heavy"
+  },
+  {
+   "id": "rovaniemi",
+   "label": "Next stop: Rovaniemi",
+   "where": "Rovaniemi, Finland",
+   "tz": "Europe/Helsinki",
+   "set": "world",
+   "wrap": [
+    "#7a2b3a",
+    "#cfe3ee"
+   ],
+   "motif": "dots",
+   "only": "usa-heavy"
   }
  ]
 }

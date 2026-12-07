@@ -2,6 +2,8 @@ import * as T from 'three';
 import {squashAmount, squashScale} from './mods/lib/departure.js';
 import {drawPaper} from './wrap.js';
 import {buildTagAtlasCanvas} from './tagatlas.js';
+import {flagIdFor} from './flagid.js';
+import {rules, reachParcel} from './logic.js';
 
 const POOL = 40;
 export const layout = {
@@ -130,6 +132,7 @@ export function createScene(canvas, {atlas, atlasMeta, places = [], paint, mobil
   const ribbons = new T.InstancedMesh(ribbonGeo, new T.MeshBasicMaterial({vertexColors: true, fog: false}), POOL);
   const colKraft = new T.Color('#b98b57'), colRushRaw = new T.Color('#f0c24b'), colGoldenRaw = new T.Color('#ffe066');
   const colWhite = new T.Color('#ffffff'), colRushWrap = new T.Color('#ffe484'), colGoldenWrap = new T.Color('#fff2a8');
+  const colActiveGlow = new T.Color('#fff1c2'), tmpCol = new T.Color();
   for (const m of [raw, wrapped, ribbons]) { m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; scene.add(m); }
 
   atlas.colorSpace = T.SRGBColorSpace; atlas.minFilter = T.LinearFilter; atlas.generateMipmaps = false;
@@ -183,7 +186,7 @@ export function createScene(canvas, {atlas, atlasMeta, places = [], paint, mobil
 
   function setPlace(place) {
     const ctx = pc.getContext('2d'); drawPaper(ctx, 256, place.wrap, place.motif); paperTex.needsUpdate = true;
-    const n = atlasMeta.index[place.id] ?? 0, col = n % atlasMeta.cols, row = Math.floor(n / atlasMeta.cols);
+    const n = atlasMeta.index[flagIdFor(place)] ?? 0, col = n % atlasMeta.cols, row = Math.floor(n / atlasMeta.cols);
     const u0 = (col * cw + .5) / aw, u1 = ((col + 1) * cw - .5) / aw;
     const vTop = 1 - (row * ch + .5) / ah, vBot = 1 - ((row + 1) * ch - .5) / ah;
     const uv = decalGeo.attributes.uv;
@@ -232,6 +235,9 @@ export function createScene(canvas, {atlas, atlasMeta, places = [], paint, mobil
   function update(g, dt, now) {
     const beltStopped = g.over || g.paused || g.tutorial?.waiting;
     if (!reduced) beltTex.offset.x = (beltTex.offset.x - dt * (beltStopped ? 0 : g.speed ?? 2)) % 1;
+    const activeP = reachParcel(g);
+    const activeId = activeP && Math.abs(activeP.x) <= rules.hoodHalf ? activeP.id : -1;
+    const glowMix = reduced ? .28 : .22 + .14 * (.5 + .5 * Math.sin(now * .008));
     let nr = 0, nw = 0, nt = 0, ng = 0;
     for (const p of g.parcels) {
       if (nr + nw >= POOL) break;
@@ -239,13 +245,16 @@ export function createScene(canvas, {atlas, atlasMeta, places = [], paint, mobil
       if (!q) continue;
       tmp.position.set(q.x, q.y, q.z); tmp.rotation.set(0, 0, 0);
       tmp.scale.set(q.s * q.sx, q.s * q.sy, q.s * q.sz); tmp.updateMatrix();
+      const isGlow = p.state === 'belt' && p.id === activeId;
       if (p.wrap) {
         wrapped.setMatrixAt(nw, tmp.matrix);
-        wrapped.setColorAt(nw, p.golden ? colGoldenWrap : p.rush ? colRushWrap : colWhite);
+        const base = p.golden ? colGoldenWrap : p.rush ? colRushWrap : colWhite;
+        wrapped.setColorAt(nw, isGlow ? tmpCol.copy(base).lerp(colActiveGlow, glowMix) : base);
         nw++;
       } else {
         raw.setMatrixAt(nr, tmp.matrix);
-        raw.setColorAt(nr, p.golden ? colGoldenRaw : p.rush ? colRushRaw : colKraft);
+        const base = p.golden ? colGoldenRaw : p.rush ? colRushRaw : colKraft;
+        raw.setColorAt(nr, isGlow ? tmpCol.copy(base).lerp(colActiveGlow, glowMix) : base);
         nr++;
       }
       if ((p.rush || p.golden) && ng < POOL) ribbons.setMatrixAt(ng++, tmp.matrix);

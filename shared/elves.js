@@ -13,7 +13,8 @@ export const COUNTRY_ZONE = {
   TR:['Europe/Istanbul',180], EG:['Africa/Cairo',120], ZA:['Africa/Johannesburg',120], NG:['Africa/Lagos',60],
   IT:['Europe/Rome',60], FR:['Europe/Paris',60], GB:['Europe/London',0], IS:['Atlantic/Reykjavik',0],
   BR:['America/Sao_Paulo',-180], AR:['America/Argentina/Buenos_Aires',-180], PE:['America/Lima',-300],
-  CO:['America/Bogota',-300], MX:['America/Mexico_City',-360], CA:['America/Toronto',-300], US:['America/New_York',-300]
+  CO:['America/Bogota',-300], MX:['America/Mexico_City',-360], CA:['America/Toronto',-300], US:['America/New_York',-300],
+  FI:['Europe/Helsinki',120]
 };
 
 export function deadlineMs(cc) {

@@ -1,6 +1,6 @@
 export const GAME = {
   modeUrl: null,
-  fallbackMode: 'world',
+  fallbackMode: 'usa-heavy',
   streamUrl: 'https://www.youtube.com/@AirTravelDeskLive/live',
   flightsUrl: '/flights/#',
   flightsLive: false,

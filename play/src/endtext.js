@@ -1,15 +1,26 @@
 import {placeShortName} from './tagatlas.js';
 import {rules} from './logic.js';
 const plural = n => `${n} present${n === 1 ? '' : 's'}`;
+const packagesPlural = n => `${n} Christmas Eve package${n === 1 ? '' : 's'}`;
 const flightsPlural = n => `${n} flight${n === 1 ? '' : 's'}`;
 const where = (f, place) => place ? (place.where ?? f.city) : f.city;
+
+export const SANTA_DELIVERY_LINE = 'Santa makes the real delivery on Christmas Eve.';
+
+function flightDestName(f, place = null) {
+  if (place) return placeShortName(place);
+  if (!f) return '';
+  const src = typeof f === 'object' && 'short' in f ? {...f, short: undefined} : f;
+  const name = placeShortName(src);
+  return name ? name.split(',')[0].trim() : '';
+}
 
 export function goalLine(f, {quota = rules.quota(1), seconds = rules.roundSec} = {}) {
   const q = Math.max(1, quota | 0);
   const sec = Math.max(1, Math.round(seconds));
-  if (!f?.flight) return `Load ${plural(q)} onto each flight in ${sec} s. Clear each flight to pick an upgrade.`;
-  const dest = f.city ?? placeShortName(f);
-  return `Load ${plural(q)} onto ${f.flight} to ${dest} in ${sec} s. Clear each flight to pick an upgrade.`;
+  if (!f?.flight) return `Load ${packagesPlural(q)} onto each flight in ${sec} s.`;
+  const dest = flightDestName(f) || f.city;
+  return `Load ${packagesPlural(q)} for ${dest} onto ${f.flight} in ${sec} s.`;
 }
 
 export function runEndLine(round, totalPresents, flightsCount = round) {
@@ -28,22 +39,25 @@ export function runEndReason({round = 1, quota = rules.quota(round), loaded = 0,
   return `Round ${r} needed ${q}: you loaded ${n}.`;
 }
 
-export function runFlightLine(totalPresents, flightsCount, f, place, clock, moved = false) {
+export function runFlightLine(totalPresents, flightsCount) {
   const p = Math.max(0, totalPresents | 0);
   const fl = Math.max(0, flightsCount | 0);
   const verb = p === 1 ? 'flies' : 'fly';
-  const head = `Your ${plural(p)} ${verb} on ${flightsPlural(fl)}`;
-  if (!f?.flight) return `${head}.`;
-  const dest = placeShortName(place ?? f) || where(f, place);
+  return `Your ${packagesPlural(p)} ${verb} on ${flightsPlural(fl)} to Santa's depots; ${SANTA_DELIVERY_LINE}`;
+}
+
+export function nextRealFlightLine(f, place, clock) {
+  if (!f?.flight) return '';
+  const dest = flightDestName(f, place) || where(f, place);
   const at = f.liftoffMs && clock ? ` at ${clock} your time` : '';
-  return `${head}; next: ${f.flight} to ${dest}${at}.`;
+  return `Next: ${f.flight} to ${dest}${at}`;
 }
 
 export function nextPlaneInfo(f, place, quota) {
-  const short = placeShortName(place ?? f) || (f?.city ?? '');
+  const short = flightDestName(f, place) || (f?.city ?? '');
   const chip = f?.flight ? `${f.flight} ${short}`.trim() : short;
   const q = Math.max(1, quota | 0);
-  return {chip, needs: `needs ${plural(q)}`};
+  return {chip, needs: `needs ${packagesPlural(q)}`};
 }
 
 export function bestRunLine({calm, frozen, bestRun, isNew}) {
@@ -108,3 +122,5 @@ export function tutorialFloat(action, f) {
   if (action === 'reject') return 'Binned!';
   return '';
 }
+
+export const showMatchLabel = round => (round ?? 1) <= 1;

@@ -1,4 +1,6 @@
 import {applyUpgrades, offerUpgrades} from './upgrades.js';
+import {flagIdFor} from './flagid.js';
+import {fallbackDecoy} from './lookalike.js';
 
 export const rules = {
   roundSec: 30,
@@ -70,10 +72,11 @@ export function createRound(opts) {
   const rnd = random(seed), rushRnd = random((seed ^ 0x9e3779b9) >>> 0 || 1);
   const g = {
     t: 0, animT: 0, calm: !!opts.calm, target: opts.target, initialTarget: opts.target,
+    targetFlag: opts.targetFlag ?? flagIdFor(opts.target),
     decoys: (opts.decoys ?? []).filter(id => id !== opts.target),
     flight: opts.flight ?? null, flight1: opts.flight ?? null,
     round, quota, roundSec: eff.roundSec, eff, upgrades,
-    rnd, rushRnd, parcels: [], nextId: 0, distance: 0, nextSpawnAt: 0,
+    rnd, rushRnd, parcels: [], nextId: 0, spawnedCount: 0, distance: 0, nextSpawnAt: 0,
     score: 0, clean: 0, bestCombo: 1, loaded: 0, loadCount: 0, loadedWrong: 0, rejected: 0, rejectedRight: 0,
     missed: 0, wraps: 0, perfects: 0, actions: 0, goodActions: 0,
     quotaMetNotified: false, fullHoldPaid: false,
@@ -120,7 +123,9 @@ export function resume(g) {
 }
 
 function spawn(g, x) {
-  if (g.goldenPending > 0) {
+  const n = ++g.spawnedCount;
+  const introAllowed = !g.tutorial && (g.round > 1 || n >= 3);
+  if (g.goldenPending > 0 && introAllowed) {
     g.goldenPending--;
     const p = {id: g.nextId++, x, flag: g.target, wrong: false, rush: false, golden: true, state: 'belt', wrap: null, since: g.animT, tint: g.rnd()};
     g.parcels.push(p);
@@ -128,13 +133,13 @@ function spawn(g, x) {
     if (!g.goldenSeen) { g.goldenSeen = true; emit(g, 'golden_intro', 0, {id: p.id}); }
     return;
   }
-  const wrong = g.decoys.length > 0 && g.nextId > 0 && g.rnd() < 1 / wrongEvery(g.round);
+  const wrong = g.decoys.length > 0 && n > 1 && g.rnd() < 1 / wrongEvery(g.round);
   const flag = wrong ? g.decoys[Math.floor(g.rnd() * g.decoys.length)] : g.target;
   const rushEvery = g.eff?.rushEvery ?? rules.rushEvery;
-  const rush = !wrong && g.nextId > 0 && g.t >= rules.rushStart && g.rushRnd() < 1 / rushEvery;
+  const rush = !wrong && introAllowed && g.t >= rules.rushStart && g.rushRnd() < 1 / rushEvery;
   const p = {id: g.nextId++, x, flag, wrong, rush, golden: false, state: 'belt', wrap: null, since: g.animT, tint: g.rnd()};
   g.parcels.push(p);
-  if (rush && !g.rushSeen) { g.rushSeen = true; emit(g, 'rush_intro', 0, {id: p.id}); }
+  if (rush && !g.rushSeen && introAllowed) { g.rushSeen = true; emit(g, 'rush_intro', 0, {id: p.id}); }
 }
 
 function emit(g, kind, points = 0, extra = {}) {
@@ -144,7 +149,6 @@ function emit(g, kind, points = 0, extra = {}) {
   return e;
 }
 const onBelt = g => g.parcels.filter(p => p.state === 'belt');
-const fallbackDecoy = target => (target === 'paris' ? 'tokyo' : 'paris');
 function miss(g) {
   if (g.calm) return;
   if (g.comboSavesLeft > 0) {
@@ -272,7 +276,7 @@ export function load(g) {
     const p = g.parcels.find(q => q.tutorial && q.state === 'belt');
     if (!p) return null;
     p.state = 'loaded'; p.since = g.animT;
-    const wrongFlag = g.decoys[0] ?? fallbackDecoy(g.target);
+    const wrongFlag = g.decoys[0] ?? fallbackDecoy(g.target, g.targetFlag);
     g.parcels.push({id: g.nextId++, x: -2.2, flag: wrongFlag, wrong: true, rush: false, golden: false, tutorial: true, state: 'belt', wrap: null, since: g.animT, tint: .7});
     g.tutorial.step = 'reject'; g.tutorial.waiting = false;
     return emit(g, 'tut_load', 0, {id: p.id});
@@ -340,6 +344,12 @@ export function reachParcel(g) {
   return active(g, 'reject');
 }
 
+export function shouldPulseTap(g, p = reachParcel(g)) {
+  if (!g || !p || g.over || g.paused || p.state !== 'belt' || p.wrap || p.wrong) return false;
+  if (g.tutorial) return g.tutorial.step === 'wrap' && !!g.tutorial.waiting;
+  return Math.abs(p.x) <= rules.hoodHalf;
+}
+
 export function actionHint(g) {
   if (g.over || g.paused || g.tutorial || g.t > rules.hintSeconds) return null;
   const p = active(g, 'reject');
@@ -378,7 +388,7 @@ export function summary(g) {
   };
 }
 
-export function createRun({seed = 1, calm = false, tutorial = false, flight = null, target, decoys = []}) {
+export function createRun({seed = 1, calm = false, tutorial = false, flight = null, target, targetFlag = null, decoys = []}) {
   const runSeed = seed >>> 0 || 1;
   return {
     seed: runSeed,
@@ -397,7 +407,7 @@ export function createRun({seed = 1, calm = false, tutorial = false, flight = nu
     paused: false,
     calm: !!calm,
     goldenSeen: false,
-    g: createRound({round: 1, target, decoys, flight, seed: runSeed, calm, tutorial, upgrades: [], goldenSeen: false})
+    g: createRound({round: 1, target, targetFlag, decoys, flight, seed: runSeed, calm, tutorial, upgrades: [], goldenSeen: false})
   };
 }
 
@@ -447,11 +457,12 @@ export function stepCountdown(run, dt) {
   return run.countdown <= 0;
 }
 
-export function startNextRound(run, {flight = null, target, decoys = []}) {
+export function startNextRound(run, {flight = null, target, targetFlag = null, decoys = []}) {
   run.round += 1;
   run.g = createRound({
     round: run.round,
     target,
+    targetFlag,
     decoys,
     flight,
     seed: (run.seed + run.round * 7919) >>> 0,
