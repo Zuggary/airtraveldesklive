@@ -203,3 +203,13 @@ class TestStaticPagesFix2(unittest.TestCase):
         css = (root / "style.css").read_text(encoding="utf-8")
         self.assertIn(".prose-card p .tap", css)
         self.assertIn("display: inline;", css.split(".prose-card p .tap", 1)[1].split("}", 1)[0])
+
+
+class TestAircraftCredit(unittest.TestCase):
+    def test_about_credits_the_stream_aircraft_model(self):
+        # R-AN840CRED-1: CC BY 4.0 credit moves off the stream picture (Zach 11:05 pm 6 Dec); the site keeps it
+        page = (Path(__file__).resolve().parent.parent / "about.html").read_text(encoding="utf-8")
+        self.assertIn("Aircraft model:", page)
+        self.assertIn("https://sketchfab.com/3d-models/boeing767-cc2c62f56cd94a7c8b2c586515b378e7", page)
+        self.assertIn("manilov.ap", page)
+        self.assertIn("modified (parts hidden or repainted, mesh reduced)", page)
