@@ -1,0 +1,7 @@
+# Cloudflare Pages response headers (copied into _site by the workflow's "Prepare _site directory" step).
+# /play loads its ES modules without a version stamp, so a 4-hour browser cache could mix old and new modules
+# after a game update; no-cache makes the browser revalidate each load (ETag, 304 when unchanged).
+/play/src/*
+  Cache-Control: no-cache
+/play/assets/flags/*
+  Cache-Control: no-cache
