@@ -107,7 +107,8 @@ function init(ctx, coords) {
     box.replaceChildren();
     if (!pin) {
       box.append(el('h2', 'fl-pin-h', 'Your place'));
-      const picks = zone1.length > 1 ? zone1 : [];
+      // At most 6 picks (a whole US zone can hold 20 places); the search button covers the rest.
+      const picks = zone1.length > 1 ? zone1.slice(0, 6) : [];
       box.append(el('p', 'fl-pin-q', picks.length ? 'Pick your place to pin its flight here:' : 'Search for your place below and pin it here.'));
       const row = el('div', 'fl-picks');
       for (const p of picks) { const b = el('button', 'fl-pick', where(p).replace(', USA', '')); b.type = 'button'; b.addEventListener('click', () => setPin(p.id)); row.append(b); }
