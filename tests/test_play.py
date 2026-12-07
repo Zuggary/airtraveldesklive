@@ -22,16 +22,22 @@ def tree8(root):
 class PlayPageTest(unittest.TestCase):
     def test_game_files_are_the_reviewed_copy(self):
         # AN850 game-v2c-uh/play (usa-heavy cut), laneR R-AN850PLAY-6 (lanePLAY hash ec22e937); change the game = new block + new pin
-        self.assertEqual(tree8(PLAY), "2968cf12")
+        self.assertEqual(tree8(PLAY), "b32f3da2")  # counter on, game-v2f d68133e1 (lanePLAY R-AN850PLAY-9); was 2968cf12
 
     def test_published_by_the_workflow(self):
         flow = (ROOT / ".github/workflows/status.yml").read_text(encoding="utf-8")
         self.assertIn("cp -R play/. _site/play/", flow)
 
-    def test_no_shared_counter_and_no_ads(self):
+    def test_privacy_page_describes_the_game_counter(self):
+        page = (ROOT / "privacy.html").read_text(encoding="utf-8")
+        self.assertIn("<h2>Game counter</h2>", page)
+        self.assertIn("/api/tally", page)
+
+    def test_shared_counter_on_same_origin_and_no_ads(self):
+        # counter on: Zach 'approved' 11:02 pm Sun 6 Dec (R-AN850PLAY-9); posts only to the same-origin Worker
         cfg = (PLAY / "src/game-config.js").read_text(encoding="utf-8")
         self.assertIn("flightsLive: false", cfg)
-        self.assertIn("counter: {enabled: false", cfg)
+        self.assertIn("counter: {enabled: true, url: '/api/tally'}", cfg)
         page = (PLAY / "index.html").read_text(encoding="utf-8")
         self.assertNotRegex(page, r"adsbygoogle|googlesyndication|googletagmanager")
 

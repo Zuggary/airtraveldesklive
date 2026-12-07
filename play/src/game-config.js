@@ -5,5 +5,5 @@ export const GAME = {
   flightsUrl: '/flights/#',
   flightsLive: false,
   shareUrl: 'https://www.airtraveldesklive.com/play/',
-  counter: {enabled: false, url: ''}
+  counter: {enabled: true, url: '/api/tally'}
 };

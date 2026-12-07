@@ -426,8 +426,8 @@ export function completeRound(run, counter = null) {
   if (counter && f) {
     counter.report({
       flight: f.flight,
-      runUtc: f.startMs ? new Date(f.startMs).toISOString() : '',
-      count: g.loaded
+      count: g.loaded,
+      startMs: f.startMs ?? null
     });
   }
   if (g.won) {

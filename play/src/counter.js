@@ -1,10 +1,16 @@
-export function createCounter({enabled = false, url = '', fetchImpl = globalThis.fetch} = {}) {
+export const POST_WINDOW_FLIGHTS = 16;
+export function createCounter({enabled = false, url = '', fetchImpl = globalThis.fetch, everySeconds = 600, now = () => Date.now()} = {}) {
   const on = enabled === true && typeof url === 'string' && url.length > 0;
+  const every = Number.isFinite(everySeconds) && everySeconds > 0 ? everySeconds : 600;
   return {
     enabled: on,
-    async report({flight, runUtc, count}) {
+    async report({flight, count, startMs = null}) {
       if (!on) return null;
-      const body = {flight: String(flight).slice(0, 8), run_utc: String(runUtc), count: Math.max(0, Math.min(60, count | 0)), sid: roundId()};
+      const n = Math.max(0, Math.min(60, count | 0));
+      if (n < 1) return null;
+      const t = now();
+      if (Number.isFinite(startMs) && startMs - t > POST_WINDOW_FLIGHTS * every * 1000) return null;
+      const body = {flight: String(flight).slice(0, 8), run_utc: new Date(t).toISOString(), count: n, sid: roundId()};
       try {
         const res = await fetchImpl(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body),
           credentials: 'omit', cache: 'no-store'});

@@ -47,7 +47,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('view');
 const dock = createScene(canvas, {atlas, atlasMeta, places: state.places, paint: config.departures.plane?.paint ?? {body: '#efe6d2', accent: '#1f6b4a'}, mobile, reduced});
 const gov = createGovernor(devicePixelRatio || 1);
-const counter = createCounter(GAME.counter);
+const counter = createCounter({...GAME.counter, everySeconds: config.departures.everySeconds});
 const calmParam = params.has('calm');
 let calm = calmParam ? true : store.get('calm', false), muted = store.get('muted', false), tutDone = store.get('tutDone', false);
 let bestRun = store.get('bestRun', {round: 0, presents: 0});
