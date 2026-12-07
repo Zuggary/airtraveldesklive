@@ -134,7 +134,7 @@ function init(ctx, coords) {
   function renderBoard(now) {
     const nxt = ahead.find(r => r.liftoffMs > now);
     const done = today.filter(r => r.liftoffMs <= now), rest = today.filter(r => r.liftoffMs > now);
-    const rows = showAll ? today : [...done.slice(-3), ...rest.slice(0, 12)];
+    const rows = showAll ? today : [...done.slice(-2), ...rest.slice(0, 10)];
     const body = $('fl-board');
     body.replaceChildren(...rows.map(r => {
       const tr = el('tr'), soon = r.liftoffMs > now && r.liftoffMs - now < 10 * 60e3;
@@ -159,6 +159,7 @@ function init(ctx, coords) {
     const pt = id => { const c = coords[id]; return c ? [(c[1] + 180) / 360 * W, (LAT0 - c[0]) / (LAT0 - LAT1) * H] : null; };
     const svg = $('fl-route'); svg.replaceChildren();
     const mk = (tag, a) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    svg.append(mk('image', {href: '/flights/art/world.svg', x: 0, y: 0, width: W, height: H}));
     // A window round now (the last 5 legs flown, the next 10), so the route reads as a path, not a web of repeats.
     const cut = nxt ? today.findIndex(r => r.i === nxt.i) : today.length;
     const win = today.slice(Math.max(0, (cut < 0 ? today.length : cut) - 5), (cut < 0 ? today.length : cut) + 10);
@@ -167,15 +168,29 @@ function init(ctx, coords) {
     for (let k = 1; k < seq.length; k++) {
       const a = seq[k - 1].p, b = seq[k].p;
       const cls = ni >= 0 && k === ni ? 'm-next' : (ni < 0 || k < ni) ? 'm-done' : 'm-ahead';
-      svg.append(mk('line', {x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: cls}));
+      svg.append(mk('line', {x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: cls, 'vector-effect': 'non-scaling-stroke'}));
     }
     seq.forEach((x, k) => {
       const cls = k === ni ? 'd-next' : (ni < 0 || k < ni) ? 'd-done' : 'd-ahead';
       svg.append(mk('circle', {cx: x.p[0], cy: x.p[1], r: k === ni ? 7 : 3.2, class: cls}));
     });
-    if (pin && pt(pin)) { const q = pt(pin); svg.append(mk('circle', {cx: q[0], cy: q[1], r: 10, class: 'd-pin'})); }
+    // Zoom to the window (keeps the 1000:367 shape, never narrower than 320 units).
+    const pts = seq.map(x => x.p).concat(pin && pt(pin) ? [pt(pin)] : []);
+    let vb = [0, 0, W, H];
+    if (pts.length) {
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      let w = Math.max(320, Math.max(...xs) - Math.min(...xs) + 120), h = Math.max(Math.max(...ys) - Math.min(...ys) + 90, w * H / W);
+      w = Math.min(W, Math.max(w, h * W / H)); h = w * H / W;
+      const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+      vb = [Math.min(Math.max(0, cx - w / 2), W - w), Math.min(Math.max(0, cy - h / 2), H - h), w, h];
+    }
+    svg.setAttribute('viewBox', vb.join(' '));
+    const k = vb[2] / W;
+    svg.style.setProperty('--k', k);
+    for (const c of svg.querySelectorAll('circle')) c.setAttribute('r', +c.getAttribute('r') * Math.max(k, .45));
+    if (pin && pt(pin)) { const q = pt(pin); svg.append(mk('circle', {cx: q[0], cy: q[1], r: 10 * Math.max(k, .45), class: 'd-pin'})); }
     if (ni >= 0) {
-      const q = seq[ni].p, t = mk('text', {x: q[0] + (q[0] > 820 ? -12 : 12), y: q[1] - 10, class: 'm-label', 'text-anchor': q[0] > 820 ? 'end' : 'start'});
+      const q = seq[ni].p, right = q[0] > vb[0] + vb[2] * .7, t = mk('text', {x: q[0] + (right ? -12 : 12) * k, y: q[1] - 10 * k, class: 'm-label', 'text-anchor': right ? 'end' : 'start', 'font-size': 22 * k * Math.max(1, 640 / (svg.clientWidth || 1000)), 'stroke-width': 5 * k * Math.max(1, 640 / (svg.clientWidth || 1000))});
       t.textContent = 'Next: ' + seq[ni].r.city; svg.append(t);
     }
     $('fl-map-cap').textContent = nxt ? `Santa's route around now: the last 5 legs, the next 10. Lit: the leg to ${nxt.city}.` : "Santa's route today, in take-off order.";
