@@ -109,11 +109,11 @@ function init(ctx, coords) {
       box.append(el('h2', 'fl-pin-h', 'Your place'));
       const picks = zone1.length > 1 ? zone1 : [];
       box.append(el('p', 'fl-pin-q', picks.length ? 'Pick your place to pin its flight here:' : 'Search for your place below and pin it here.'));
-      if (picks.length) {
-        const row = el('div', 'fl-picks');
-        for (const p of picks) { const b = el('button', 'fl-pick', where(p).replace(', USA', '')); b.type = 'button'; b.addEventListener('click', () => setPin(p.id)); row.append(b); }
-        box.append(row);
-      }
+      const row = el('div', 'fl-picks');
+      for (const p of picks) { const b = el('button', 'fl-pick', where(p).replace(', USA', '')); b.type = 'button'; b.addEventListener('click', () => setPin(p.id)); row.append(b); }
+      const s = el('button', 'fl-pick fl-pick-search', `Search all ${places.length} places`); s.type = 'button';
+      s.addEventListener('click', () => { $('fl-q').scrollIntoView({block: 'center'}); $('fl-q').focus(); });
+      row.append(s); box.append(row);
       return;
     }
     const p = placeById.get(pin), n = nextFor(pin, now);
