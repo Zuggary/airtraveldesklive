@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to read METAR and TAF airport weather reports</title>
+  <meta name="description" content="How to read METAR airport weather reports and TAF forecasts, group by group, with decoded examples and where to look them up.">
+  <link rel="canonical" href="https://www.airtraveldesklive.com/guides/read-metar-and-taf.html">
+  <meta property="og:title" content="How to read METAR and TAF airport weather reports">
+  <meta property="og:description" content="How to read METAR airport weather reports and TAF forecasts, group by group, with decoded examples and where to look them up.">
+  <meta property="og:image" content="https://www.airtraveldesklive.com/og.png">
+  <meta property="og:url" content="https://www.airtraveldesklive.com/guides/read-metar-and-taf.html">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to read METAR and TAF airport weather reports">
+  <meta name="twitter:description" content="How to read METAR airport weather reports and TAF forecasts, group by group, with decoded examples and where to look them up.">
+  <meta name="twitter:image" content="https://www.airtraveldesklive.com/og.png">
+  <meta name="theme-color" content="#0d1722">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("atd-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})()</script>
+  <script src="/theme.js" defer></script>
+  <script src="/watch.js" defer></script>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-in">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/brand/logo.svg" width="36" height="36" alt="Air Travel Desk logo">
+        <span class="brand-title">Air Travel Desk</span>
+      </a>
+      <nav class="header-nav" aria-label="Site navigation">
+        <a class="chip" href="/airports/">Airports</a>
+        <a class="chip nav-wide" href="/airlines/">Airlines</a>
+        <a class="chip" href="/stuck">Stuck?</a>
+        <a class="chip" href="/shows">Shows</a>
+        <a class="chip" href="/help/">Help</a>
+        <a class="chip nav-wide" href="/about">About</a>
+      
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle data-mode="system" aria-label="Theme: System. Press to change."><svg viewBox="0 0 24 24" aria-hidden="true"><g class="ti ti-system"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></g><g class="ti ti-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><g class="ti ti-dark"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></g></svg></button>
+    </div>
+  </header>
+  <div class="container">
+
+    <main id="main-content">
+      <article class="prose-card help-prose"><h1>How to read METAR and TAF airport weather reports</h1>
+<p>Last checked: 8 December 2026.</p>
+
+<p>A METAR is a standardized report of aviation weather observations at an airport. A TAF is a concise statement of the weather conditions expected near an airport for a specified time period. A TAF uses the same weather codes found in METARs.</p>
+
+<p>This guide explains what each part of the reports covers and walks through two example reports shown in decoded form. It also notes which kinds of weather the Aviation Weather Center (AWC) describes as affecting aviation. If your flight is already disrupted, start with <a href="/stuck.html">our stuck-traveler page</a>.</p>
+
+<h2>What a METAR is</h2>
+<p>The AWC describes a METAR as a standardized format for aviation weather observations. It typically includes these items:</p>
+<ul>
+  <li>The airport identifier</li>
+  <li>The time of the observation</li>
+  <li>Wind</li>
+  <li>Visibility</li>
+  <li>Runway Visual Range (RVR)</li>
+  <li>Present weather phenomena</li>
+  <li>Sky conditions</li>
+  <li>Temperature and dewpoint</li>
+  <li>Altimeter setting</li>
+</ul>
+<p>A SPECI is an unscheduled weather observation report issued between routine METAR issuances when conditions change significantly. If you see one, conditions at that airport have changed significantly since the last routine report.</p>
+<p>Automated systems also report weather. The Automated Surface Observing System (ASOS) provides surface observations and is maintained by the National Weather Service, the FAA, and the Department of Defense. Automated Weather Observing System (AWOS) stations are generally maintained by the local airport authority. They do not report all of the same elements as ASOS and may not have the same level of backup sensors or maintenance response.</p>
+
+<h2>What each part of a METAR means</h2>
+<table>
+  <thead>
+    <tr><th>Part</th><th>What it tells you</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Airport identifier</td><td>The four-character code for the station. This is the same code you enter to look up a report on aviationweather.gov.</td></tr>
+    <tr><td>Time</td><td>The time of the observation. The AWC glossary defines Coordinated Universal Time (UTC), also called Zulu (Z) time, as the successor to Greenwich Mean Time. It aligns approximately with mean solar time at the prime meridian, so it can differ from your local time.</td></tr>
+    <tr><td>Wind</td><td>The wind at the airport. A crosswind is wind that has a component directed perpendicularly to the heading of an aircraft or runway.</td></tr>
+    <tr><td>Visibility</td><td>The distance at which a standard object can be seen and identified with the unaided eye.</td></tr>
+    <tr><td>Runway Visual Range (RVR)</td><td>The distance over which the runway centerline markings or lighting can be seen.</td></tr>
+    <tr><td>Present weather</td><td>Weather phenomena occurring at the time of the report.</td></tr>
+    <tr><td>Sky conditions and ceiling</td><td>The cloud layers. The ceiling is the height above the ground of the lowest layer of clouds reported as broken or overcast, or the vertical visibility into an obscuration.</td></tr>
+    <tr><td>Temperature and dewpoint</td><td>Dewpoint is the temperature to which air must be cooled to reach saturation. A higher dewpoint means more moisture in the air.</td></tr>
+    <tr><td>Altimeter setting</td><td>Station pressure corrected for the height of the station above sea level.</td></tr>
+  </tbody>
+</table>
+<p>The AWC METAR data page offers raw, tabular, and decoded output. Turn on the "Decoded" option to read a report without working through the raw code.</p>
+
+<h2>Example 1: a decoded METAR</h2>
+<p>The report below is made up for teaching purposes. It is shown already decoded and follows the order of the AWC's list of METAR items, with the report type added at the top. It describes a gray, damp morning at a departure airport.</p>
+<table>
+  <thead>
+    <tr><th>Part</th><th>Example value</th><th>What it means for a traveler</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Report type</td><td>Routine METAR</td><td>A scheduled observation. A SPECI would be an unscheduled report.</td></tr>
+    <tr><td>Airport identifier</td><td>Your departure airport's four-character code</td><td>Confirms which airport the report covers.</td></tr>
+    <tr><td>Time</td><td>1153 Z (UTC)</td><td>Convert to local time before comparing it with your departure time.</td></tr>
+    <tr><td>Wind</td><td>From the west at 12 knots</td><td>If the runways point north and south, this wind is a crosswind.</td></tr>
+    <tr><td>Visibility</td><td>2 statute miles</td><td>A standard object can be seen and identified out to 2 statute miles.</td></tr>
+    <tr><td>RVR</td><td>Not reported</td><td>A METAR typically includes RVR, but this example does not.</td></tr>
+    <tr><td>Present weather</td><td>Light rain and mist</td><td>Weather occurring at the time of the observation.</td></tr>
+    <tr><td>Sky conditions</td><td>Overcast layer low over the field</td><td>Because the layer is overcast, it counts as the ceiling.</td></tr>
+    <tr><td>Temperature and dewpoint</td><td>Nearly equal</td><td>The air is close to saturation.</td></tr>
+    <tr><td>Altimeter setting</td><td>Reported</td><td>Station pressure corrected for the height of the station.</td></tr>
+  </tbody>
+</table>
+<p>The key points in this report are a low overcast ceiling, reduced visibility, and temperature and dewpoint close together. Check those items in the next report and in the TAF.</p>
+
+<h2>What a TAF is</h2>
+<p>A Terminal Area Forecast (TAF) is a concise statement of the expected weather conditions significant to aviation for a specified time period. It covers the area within 5 sm (statute miles) of the center of the airport's runway complex. A TAF uses the same weather codes found in METARs.</p>
+<p>The AWC glossary defines these terms used in TAFs to describe changes and probabilities:</p>
+<table>
+  <thead>
+    <tr><th>Group</th><th>Meaning</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>BECMG</td><td>A gradual change in forecast conditions over a longer period, usually two hours.</td></tr>
+    <tr><td>TEMPO</td><td>A temporary change, expected for less than one hour total and less than half of the period.</td></tr>
+    <tr><td>PROB30 / PROB40</td><td>A probable condition at 30% or 40% probability.</td></tr>
+  </tbody>
+</table>
+<p>A TAF can contain codes this guide does not cover. Check the decoded version of the TAF on aviationweather.gov to see how they read.</p>
+<p>In the US, Categorical Amendment Criteria are the customer-based impact thresholds for TAF amendments.</p>
+
+<h2>Example 2: a decoded TAF</h2>
+<p>This example is also made up for teaching purposes and shown in decoded form. It forecasts an afternoon and evening at an arrival airport.</p>
+<table>
+  <thead>
+    <tr><th>Part</th><th>Example forecast</th><th>What it means for a traveler</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Airport and issue time</td><td>Your arrival airport, issued at 1720 Z</td><td>Times are in UTC.</td></tr>
+    <tr><td>Valid period</td><td>1800 Z to 1800 Z the next day</td><td>The window the forecast covers.</td></tr>
+    <tr><td>Starting conditions</td><td>Wind from the south at 10 knots, visibility greater than 5 statute miles, scattered clouds</td><td>No ceiling, since scattered clouds are neither broken nor overcast.</td></tr>
+    <tr><td>BECMG 2022 Z</td><td>Clouds becoming broken, wind turning southwest</td><td>A gradual change over two hours. A broken layer now forms a ceiling.</td></tr>
+    <tr><td>TEMPO 2224 Z</td><td>Visibility 3 statute miles in rain showers</td><td>Short spells of lower visibility, totaling less than one hour and less than half of those two hours.</td></tr>
+    <tr><td>PROB30 0003 Z</td><td>Thunderstorms with heavy rain</td><td>A 30% probability of thunderstorms in that window.</td></tr>
+  </tbody>
+</table>
+<p>For a traveler arriving between 0000 Z and 0300 Z, the PROB30 thunderstorm group is the item to note. The forecast gives it a 30% probability. The TEMPO group forecasts short periods of reduced visibility in rain showers before that window.</p>
+
+<h2>Weather in these reports that tends to matter</h2>
+<p>The AWC pages point to several kinds of weather that affect aviation:</p>
+<ul>
+  <li><strong>Thunderstorms.</strong> The AWC leads a collaborative effort to develop a forecast of expected convective events for the entire country every two hours. The FAA uses it to manage aviation traffic flows across the country. Thunderstorms in a METAR or TAF, including a PROB30 or PROB40 group, are worth watching. For how traffic management affects flights, see our guides to a <a href="/guides/ground-stop.html">ground stop</a> and a <a href="/guides/ground-delay-program.html">ground delay program</a>.</li>
+  <li><strong>Severe thunderstorms.</strong> The AWC defines these as thunderstorms that produce a tornado, winds of at least 58 mph (50 knots or ~93 km/h), and/or hail at least 1" in diameter. Cumulonimbus (Cb) clouds are very large, tall, billowing cumulus clouds, sometimes called thunderheads. They often produce lightning, thunder, and rain.</li>
+  <li><strong>Low ceilings and reduced visibility.</strong> AIRMET Sierra advisories are issued for moderate ceiling and visibility restrictions and mountain obscuration. The current conditions image on the AWC main page shows IFR flight category dots.</li>
+  <li><strong>Winter weather.</strong> The AWC runs a Winter Weather Dashboard that shows potential winter weather impacts to core US airports. Freezing rain and freezing drizzle are forms of supercooled large droplets (SLD). These are liquid droplets below freezing that are much larger than those typically encountered in airframe icing conditions.</li>
+  <li><strong>Wind.</strong> AIRMET Tango advisories are issued for sustained strong surface winds, among other hazards.</li>
+</ul>
+<p>The AWC also offers a Terminal Weather Dashboard, a forecast time series display of weather conditions with color-coded impacts. The METAR data page has an "Impacts" option.</p>
+
+<h2>Where to look them up on aviationweather.gov</h2>
+<ol>
+  <li><strong>Main page.</strong> Enter a four-character station identifier in the ID box at the bottom, select the data to view, and click Go. The METAR data and TAF for that airport appear in the box.</li>
+  <li><strong>METAR and TAF data pages.</strong> Go to aviationweather.gov/data/metar/ or aviationweather.gov/data/taf/. Type airport codes in the IDs box and click Load. You can choose the most recent report or reports from the past 1, 2, 3, 6, 12, 24, 48, or 96 hours. Check METARs, TAFs, or both. Options include Decoded, Tabular, Alphabetize, Auto refresh, Impacts, Map, and Raw data. The AWC says these pages refresh automatically every five minutes.</li>
+  <li><strong>Menus.</strong> Under the Products menu, choose "METAR/TAF/PIREP data". Under Tools, the Terminal Weather dashboard shows forecast impacts.</li>
+  <li><strong>Map view.</strong> The Graphical Forecasts for Aviation (GFA) map has an observation tab showing METARs and a TAFs tab for forecasts. Decoded METARs can be turned on under Map Options (the gear icon).</li>
+</ol>
+<p>Most features of aviationweather.gov do not require an account. For airport-specific details, see <a href="/airports/">our airport pages</a>.</p>
+
+<h2>What this page cannot tell you</h2>
+<ul>
+  <li>Whether your flight will be delayed or canceled. Weather reports describe observed and forecast conditions. They do not report flight status. See <a href="/airlines/">our airline pages</a> and <a href="/guides/flight-cancelled.html">what to do if your flight is canceled</a>.</li>
+  <li>Every code in a raw report. This guide does not decode every element of a METAR or TAF. Use the Decoded option on the AWC data pages.</li>
+  <li>Why a station is missing. The AWC does not maintain weather stations. An individual station outage usually points to a problem at the source. In some cases a station does not display because the AWC has no location information for it.</li>
+  <li>Older history beyond what the site keeps. The METAR data page reaches back 96 hours. The AWC help pages describe the Archive View as covering two weeks in one place and 30 days in another.</li>
+</ul>
+<p>For more traveler guides, visit <a href="/guides/">our guides</a>, and see <a href="/sources">how we source our information</a>.</p>
+
+<h2>Sources</h2>
+<ul class="help-sources">
+  <li><a href="https://aviationweather.gov/help/">Aviation Weather Center help, glossary, and FAQ</a></li>
+  <li><a href="https://aviationweather.gov/data/metar/">Aviation Weather Center METAR and TAF data page</a></li>
+  <li><a href="https://aviationweather.gov/data/taf/">Aviation Weather Center TAF data page</a></li>
+</ul>
+</article>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <p class="container small"><a href="https://www.youtube.com/@AirTravelDeskLive/live">Watch on YouTube</a></p>
+    <div class="container">
+      <p>Updated automatically from public data. Not affiliated with any airline or government agency.</p>
+      <p><a class="tap" href="/">Home</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/airports/">Airports</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/about">About</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/help/">Help</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/sources">Data and sources</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/privacy">Privacy</a><span class="dot" aria-hidden="true"> &middot; </span>Contact: <a class="tap" href="mailto:hello@airtraveldesklive.com">hello@airtraveldesklive.com</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/contact">What to include</a></p>
+    </div>
+  </footer>
+
+</body>
+</html>
