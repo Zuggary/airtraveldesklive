@@ -376,11 +376,12 @@ class TestSitemap(_Base):
         m = re.search(r"<!-- airlines:begin -->(.*?)<!-- airlines:end -->", text, re.S)
         self.assertIsNotNone(m)
         locs = re.findall(r"<loc>([^<]+)</loc>", m.group(1))
-        self.assertEqual(len(locs), 11)
-        self.assertEqual(locs[0], f"{SITE}/airlines/")
-        for a in self.dot["airlines"]:
-            self.assertIn(f"{SITE}/airlines/{a['id']}", locs)
-        self.assertEqual(len(re.findall(r"<lastmod>2026-11-14</lastmod>", m.group(1))), 11)
+        # AN-ADS1: only the index; airline pages are noindex,follow templates
+        self.assertEqual(locs, [f"{SITE}/airlines/"])
+        self.assertEqual(len(re.findall(r"<lastmod>2026-11-14</lastmod>", m.group(1))), 1)
+        page = self.page(self.dot["airlines"][0]["id"])
+        self.assertIn('<meta name="robots" content="noindex,follow">', page)
+        self.assertNotIn('name="robots"', self.page("index"))
 
     def test_rebuild_replaces_the_block_and_keeps_the_rest(self) -> None:
         before = self.sitemap.read_text(encoding="utf-8")
@@ -398,7 +399,7 @@ class TestSitemap(_Base):
             sm = Path(d) / "sitemap.xml"
             bal.update_sitemap(sm, ["a", "b"], DATE)
             t = sm.read_text(encoding="utf-8")
-            self.assertEqual(t.count("<url>"), 3)
+            self.assertEqual(t.count("<url>"), 1)
             self.assertTrue(t.rstrip().endswith("</urlset>"))
 
     def test_main_with_scratch_sitemap_leaves_repo_sitemap_alone(self) -> None:
@@ -410,7 +411,7 @@ class TestSitemap(_Base):
             rc = bal.main(["--out", str(out), "--sitemap", str(sm), "--date", DATE])
             self.assertEqual(rc, 0)
             self.assertEqual(len(list(out.glob("*.html"))), 11)
-            self.assertEqual(sm.read_text(encoding="utf-8").count("<url>"), 11)
+            self.assertEqual(sm.read_text(encoding="utf-8").count("<url>"), 1)
         self.assertEqual((ROOT / "sitemap.xml").read_bytes(), repo_before)
 
 

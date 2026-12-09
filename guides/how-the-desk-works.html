@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Air Travel Desk works: what each number means and where it comes from</title>
+  <meta name="description" content="Where every number on Air Travel Desk comes from, how often it updates, what the site does not do, and the limits of each public source.">
+  <link rel="canonical" href="https://www.airtraveldesklive.com/guides/how-the-desk-works.html">
+  <meta property="og:title" content="How Air Travel Desk works: what each number means and where it comes from">
+  <meta property="og:description" content="Where every number on Air Travel Desk comes from, how often it updates, what the site does not do, and the limits of each public source.">
+  <meta property="og:image" content="https://www.airtraveldesklive.com/og.png">
+  <meta property="og:url" content="https://www.airtraveldesklive.com/guides/how-the-desk-works.html">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How Air Travel Desk works: what each number means and where it comes from">
+  <meta name="twitter:description" content="Where every number on Air Travel Desk comes from, how often it updates, what the site does not do, and the limits of each public source.">
+  <meta name="twitter:image" content="https://www.airtraveldesklive.com/og.png">
+  <meta name="theme-color" content="#0d1722">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("atd-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})()</script>
+  <script src="/theme.js" defer></script>
+  <script src="/watch.js" defer></script>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-in">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/brand/logo.svg" width="36" height="36" alt="Air Travel Desk logo">
+        <span class="brand-title">Air Travel Desk</span>
+      </a>
+      <nav class="header-nav" aria-label="Site navigation">
+        <a class="chip" href="/airports/">Airports</a>
+        <a class="chip nav-wide" href="/airlines/">Airlines</a>
+        <a class="chip" href="/stuck">Stuck?</a>
+        <a class="chip" href="/shows">Shows</a>
+        <a class="chip" href="/help/">Help</a>
+        <a class="chip nav-wide" href="/about">About</a>
+      
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle data-mode="system" aria-label="Theme: System. Press to change."><svg viewBox="0 0 24 24" aria-hidden="true"><g class="ti ti-system"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></g><g class="ti ti-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><g class="ti ti-dark"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></g></svg></button>
+    </div>
+  </header>
+  <div class="container">
+
+    <main id="main-content">
+      <article class="prose-card help-prose"><h1>How Air Travel Desk works: what each number means and where it comes from</h1>
+<p>Last checked: 8 December 2026.</p>
+<p>Air Travel Desk shows what public sources say about US airports. It does not follow your plane. This page explains each number on the desk and on the airport pages, where it comes from, how often it changes, and where it stops being useful.</p>
+
+<h2>What the site does and does not do</h2>
+<p>The desk lists airports where the FAA reports a delay program or a ground stop. Each airport page adds weather reports, a short forecast, on-time and screening statistics, and links to the airport's own website. A script updates the data about every 5 minutes and keeps the last good copy if a source is late. The site's own <a href="/sources">data and sources</a> page lists every feed and when it last had good data.</p>
+<p>The site does not track individual flights. It does not read airline systems, so it does not know whether your flight is delayed, canceled or on time. It uses no paid flight-tracking data. For a single flight, your airline is the source, and the <a href="/airlines/">airlines index</a> links to each airline's own status page.</p>
+
+<h2>Airport delays and ground stops</h2>
+<p>This is the core of the desk. The site reads FAA National Airspace System status information. The FAA's Aeronautical Information Manual says the Air Traffic Control System Command Center (ATCSCC) maintains a website with near real-time National Airspace System status information, built from the advisories the ATCSCC sends out. The site reads its copy about every 5 minutes, so a status on the desk can be a few minutes behind the FAA.</p>
+<p>Two terms matter most, and the FAA defines both.</p>
+<ul>
+<li>A ground stop is, in the FAA's words, "a process that requires aircraft that meet a specific criteria to remain on the ground." The criteria can be airport specific, airspace specific or equipment specific. The FAA's example is all departures to San Francisco. The glossary adds that ground stops normally occur with little or no warning.</li>
+<li>A ground delay program holds aircraft on the ground to manage capacity and demand at a specific location. According to FAA Order JO 7210.3, the ATCSCC runs it by assigning arrival slots, and each flight gets an Expected Departure Clearance Time (EDCT) worked out from its time en route and its arrival slot. The FAA says its purpose is to limit airborne holding.</li>
+</ul>
+<p>Both programs are tied to an airport, so a stop at your destination can hold you at your departure airport. The <a href="/help/ground-stop.html">ground stop page</a> explains the difference between arrivals and departures. The FAA also says the ATCSCC may revise or compress a ground delay program as conditions at the airport or in the airspace change, so any end time you see is a working figure.</p>
+<p>Limits of this source:</p>
+<ul>
+<li>It lists airport programs. It does not list every late flight.</li>
+<li>A program can be revised, extended or canceled.</li>
+<li>If the feed is down, the site shows the last good report and marks the feed as late. Missing data never means all clear.</li>
+</ul>
+
+<h2>Airport weather: METAR and TAF</h2>
+<p>Weather comes from aviationweather.gov. Its help pages define a METAR as a standardized format for aviation weather observations. A METAR typically includes the airport identifier, observation time, wind, visibility, runway visual range, present weather, sky conditions, temperature, dewpoint and altimeter setting. A SPECI is an unscheduled report issued between routine METARs when conditions change significantly. A TAF is a concise statement of the expected weather significant to aviation for a set period, covering a 5 statute mile radius around the center of the airport's runway complex.</p>
+<p>On update rates, aviationweather.gov says its cache files for current METARs and TAFs refresh once a minute, and that most METARs update once per hour. The site checks every 10 minutes, so a weather line can be a few minutes old and the report behind it can be up to an hour old.</p>
+<p>Limits: a METAR describes one point at one time. A storm 10 miles away may not appear in the report. A TAF is a forecast and can be wrong. Neither one tells you whether the airport will have a delay program.</p>
+
+<h2>On-time statistics from BTS</h2>
+<p>The Bureau of Transportation Statistics (BTS) publishes airline on-time data. Its page says the reporting carriers are the 17 US air carriers with at least 0.5 percent of total domestic scheduled-service passenger revenues.</p>
+<p>BTS says a flight is delayed when it arrives 15 or more minutes after its scheduled time. Under that rule, a flight that arrives 14 minutes late counts as on time.</p>
+<p>The data are a history. As of 8 December 2026, the BTS page lists data from January 1995 through September 2026. The site treats BTS as monthly. These figures show how an airport or airline has done in the past. They do not predict today.</p>
+<p>Limits: carriers outside the reporting group are not included, and a monthly average hides bad days. A route with a good average can still have a bad Friday.</p>
+
+<h2>TSA screening numbers</h2>
+<p>The TSA publishes a table of passenger travel numbers by date. TSA says the numbers are updated Monday through Friday by 9 a.m., and that numbers in holiday weeks may be slightly delayed. The site uses them for national daily counts and holiday comparisons. For scale, the table shows 2,274,775 for 7 December 2026 and 3,043,874 for 29 November 2026.</p>
+<p>Limits: these are national totals for the day. They are not wait times at your checkpoint. The site links to each airport's own security wait page where one exists, because only the airport can tell you the line you will face.</p>
+
+<h2>Airport websites from OurAirports</h2>
+<p>For the airports after the 30 busiest, the website address on each airport page comes from OurAirports. OurAirports releases its data to the public domain, says it updates its data dump every night, and says the data comes with no guarantee of accuracy or fitness for use. The site read those addresses once and saved them, so a link can go out of date if an airport changes its site. Some airport sites block the site's link test, so a link may work for you even if the test failed.</p>
+
+<h2>A worked example</h2>
+<p>Say your 4:10 pm flight leaves Chicago O'Hare for Denver. At 2:00 pm you open the <a href="/airports/">airports index</a> and check both airports. The Denver page shows an FAA ground stop for flights bound for Denver. The O'Hare page shows no program of its own and a METAR from 20 minutes ago with clear skies. Both pages are right. A ground stop holds flights bound for the affected airport at the airports they leave from, so Denver's stop can hold your plane at O'Hare while O'Hare itself runs normally.</p>
+<p>You can conclude that a program at your destination can hold your flight at your departure airport. You cannot conclude whether your flight is held, for how long, or whether you will make a connection. The desk does not know your flight number or tail number. Next, open your airline's status page, read the notice for your flight, and check your app. If the airline offers a rebooking, ask before you pay for anything yourself. The <a href="/stuck">stuck guide</a> covers what to ask and what to keep.</p>
+
+<h2>What this page cannot tell you</h2>
+<ul>
+<li>Whether your flight is delayed, canceled or boarding.</li>
+<li>When a ground stop or delay program will end.</li>
+<li>Whether an airline owes you a refund, meal or hotel. The <a href="/stuck">stuck guide</a> is the place to start.</li>
+<li>Anything about airports where the FAA lists no program. No listing means the site has no report to show. It does not mean the airport is running normally.</li>
+<li>Anything for flight planning, dispatch or navigation. The about page says so, and it applies to every number above.</li>
+</ul>
+
+<h2>Reading a stale number</h2>
+<p>Check the time shown with an item. The site shows when the source reported it, and the sources page shows when the site last had good data from each feed. If the time is old, treat the item as history and go to the source: the FAA for programs, aviationweather.gov for weather, your airline for your flight. The <a href="/help/">help section</a> has short pages for each delay type, and the <a href="/sources">sources page</a> lists the license and update rate of every feed.</p>
+
+<h2>Sources</h2>
+<ul class="help-sources">
+<li><a href="https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/glossary-g.html">FAA Pilot/Controller Glossary, G</a> (ground stop definition, ground delay program)</li>
+<li><a href="https://www.faa.gov/air_traffic/publications/atpubs/foa_html/chap18_section_10.html">FAA Order JO 7210.3, chapter 18, section 10, Ground Delay Programs</a> (arrival slots, EDCT, adjustments)</li>
+<li><a href="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap5_section_1.html">FAA Aeronautical Information Manual, 5-1</a> (ATCSCC near real-time NAS status information)</li>
+<li><a href="https://aviationweather.gov/data/api/">aviationweather.gov Data API</a> (cache update rates, METAR update rate)</li>
+<li><a href="https://aviationweather.gov/help/">aviationweather.gov help</a> (definitions of METAR, SPECI and TAF)</li>
+<li><a href="https://www.transtats.bts.gov/ONTIME/">BTS airline on-time performance data</a> (reporting carriers, data coverage)</li>
+<li><a href="https://www.transtats.bts.gov/OT_Delay/OT_DelayCause1.asp">BTS causes of delay</a> (15-minute delay definition)</li>
+<li><a href="https://www.tsa.gov/travel/passenger-volumes">TSA passenger volumes</a> (update schedule and figures)</li>
+<li><a href="https://ourairports.com/data/">OurAirports data</a> (license, update schedule, accuracy statement)</li>
+</ul>
+</article>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <p class="container small"><a href="https://www.youtube.com/@AirTravelDeskLive/live">Watch on YouTube</a></p>
+    <div class="container">
+      <p>Updated automatically from public data. Not affiliated with any airline or government agency.</p>
+      <p><a class="tap" href="/">Home</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/airports/">Airports</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/about">About</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/help/">Help</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/sources">Data and sources</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/privacy">Privacy</a><span class="dot" aria-hidden="true"> &middot; </span>Contact: <a class="tap" href="mailto:hello@airtraveldesklive.com">hello@airtraveldesklive.com</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/contact">What to include</a></p>
+    </div>
+  </footer>
+
+</body>
+</html>

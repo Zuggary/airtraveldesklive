@@ -246,7 +246,7 @@ def render_airline_page(
     )
 
     parts = [
-        bap._render_head(title=title, description=description, canonical=canonical, breadcrumb=breadcrumb),
+        bap._render_head(title=title, description=description, canonical=canonical, breadcrumb=breadcrumb, robots=bap.PAGE_ROBOTS),
         "<body>",
         _header(),
         '    <main id="main-content" class="airport-main">',
@@ -391,7 +391,8 @@ def render_index_page(
 
 
 def render_sitemap_block(ids: list[str], build_date: str) -> str:
-    urls = [f"{SITE_URL}/airlines/"] + [f"{SITE_URL}/airlines/{i}" for i in ids]
+    # AN-ADS1: only the index is submitted; per-airline pages are templates (noindex,follow).
+    urls = [f"{SITE_URL}/airlines/"]
     lines = [f"  {SITEMAP_BEGIN}"]
     for url in urls:
         lines.append(f"  <url><loc>{bap._esc(url)}</loc><lastmod>{bap._esc(build_date)}</lastmod></url>")

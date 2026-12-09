@@ -850,6 +850,11 @@ THEME_SNIPPET = '<script>(function(){try{var t=localStorage.getItem("atd-theme")
 THEME_BUTTON = '<button class="theme-toggle" type="button" data-theme-toggle data-mode="system" aria-label="Theme: System. Press to change."><svg viewBox="0 0 24 24" aria-hidden="true"><g class="ti ti-system"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></g><g class="ti ti-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><g class="ti ti-dark"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></g></svg></button>'
 
 
+# AN-ADS1 (8 Dec 2026): the per-airport pages are data templates (AdSense "low value content").
+# They stay live for travelers but ask search engines not to index them, and leave the sitemap.
+PAGE_ROBOTS = "noindex,follow"
+
+
 def _render_head(
     *,
     title: str,
@@ -857,6 +862,7 @@ def _render_head(
     canonical: str,
     breadcrumb: dict[str, Any],
     preload: str = "",
+    robots: str = "",
 ) -> str:
     return "\n".join([
         "<!doctype html>",
@@ -864,6 +870,7 @@ def _render_head(
         "<head>",
         '  <meta charset="utf-8">',
         '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+        *([f'  <meta name="robots" content="{_esc(robots)}">'] if robots else []),
         f"  <title>{_esc(title)}</title>",
         f'  <meta name="description" content="{_esc(description)}">',
         f'  <link rel="canonical" href="{_esc(canonical)}">',
@@ -1752,7 +1759,7 @@ def render_airport_page(
         regional = []
 
     parts = [
-        _render_head(title=title, description=description, canonical=canonical, breadcrumb=breadcrumb,
+        _render_head(title=title, description=description, canonical=canonical, breadcrumb=breadcrumb, robots=PAGE_ROBOTS,
                      preload=hero_preload(art_kind, lvl, art_day, code=code)),
         f'<body class="page-airport">',
         _render_header(),
@@ -2030,7 +2037,7 @@ def render_index_page(
 
 def render_sitemap_block(codes: list[str], build_date: str) -> str:
     """Render the managed <!-- airports:begin --> ... <!-- airports:end --> sitemap block."""
-    urls = [f"{SITE_URL}/help/"] + [f"{SITE_URL}/help/{slug}.html" for slug in ("ground-stop", "ground-delay", "weather-disruption", "cancellation", "christmas")] + [f"{SITE_URL}/airports/"] + [f"{SITE_URL}/airports/{code}" for code in codes]
+    urls = [f"{SITE_URL}/help/"] + [f"{SITE_URL}/help/{slug}.html" for slug in ("ground-stop", "ground-delay", "weather-disruption", "cancellation", "christmas")] + [f"{SITE_URL}/airports/"]
     lines = [f"  {SITEMAP_BEGIN}"]
     for url in urls:
         lines.append(f"  <url><loc>{_esc(url)}</loc><lastmod>{_esc(build_date)}</lastmod></url>")

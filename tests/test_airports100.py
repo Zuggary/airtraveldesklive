@@ -128,7 +128,9 @@ class TestPagesFromFixtures(unittest.TestCase):
             self.assertIn('<link rel="canonical" href="https://www.airtraveldesklive.com/airports/DJT">', stub)
             self.assertIn('<a href="/airports/DJT">Moved to DJT</a>', stub)
         sitemap = self.sitemap.read_text(encoding="utf-8")
-        self.assertIn("/airports/DJT</loc>", sitemap)
+        # AN-ADS1: per-airport pages are noindex and out of the sitemap
+        self.assertNotIn("/airports/DJT</loc>", sitemap)
+        self.assertIn('<meta name="robots" content="noindex,follow">', page)
         self.assertNotRegex(sitemap, r"/airports/(?:PBI|pbi)")
 
     def test_titles_are_unique_and_name_the_code(self) -> None:
@@ -205,10 +207,10 @@ class TestPagesFromFixtures(unittest.TestCase):
         xml = self.sitemap.read_text(encoding="utf-8")
         locs = re.findall(r"<loc>([^<]+)</loc>", xml)
         airport_locs = [u for u in locs if "/airports/" in u]
-        self.assertEqual(len(airport_locs), 101)
-        self.assertIn(f"{SITE}/airports/", airport_locs)
+        # AN-ADS1 (8 Dec 2026): only the index is submitted; the 100 data pages are noindex,follow
+        self.assertEqual(airport_locs, [f"{SITE}/airports/"])
         for code in BUSIEST_100:
-            self.assertIn(f"{SITE}/airports/{code}", airport_locs)
+            self.assertNotIn(f"{SITE}/airports/{code}", locs)
         self.assertEqual(len(set(locs)), len(locs))
         self.assertIn(f"{SITE}/", locs)
 

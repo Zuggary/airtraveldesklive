@@ -167,6 +167,8 @@ jobs:
           for f in radar.png radar.json tsa.json tsa-history.json airports.json bts.json places.json security-waits.json dot-commitments.json airport-guide.json wx.json storms.json nhc.json national.json board-history.json sources.json history-summary.json alert.json live-main.json live-music.json music.json; do if [ -f "data/$f" ]; then cp "data/$f" _site/data/; fi; done
           mkdir -p _site/help
           cp help/*.html _site/help/
+          mkdir -p _site/guides
+          cp guides/*.html _site/guides/
           mkdir -p _site/fonts
           cp fonts/*.woff2 _site/fonts/
           mkdir -p _site/brand

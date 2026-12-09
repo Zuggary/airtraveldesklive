@@ -390,7 +390,7 @@ class TestAirportPagesGenerator(unittest.TestCase):
             self.assertEqual(sm_text.count("<!-- airports:begin -->"), 1)
             self.assertEqual(sm_text.count("<!-- airports:end -->"), 1)
             self.assertIn(f"{SITE_URL}/airports/", sm_text)
-            self.assertIn(f"{SITE_URL}/airports/SFO", sm_text)
+            self.assertNotIn(f"{SITE_URL}/airports/SFO", sm_text)  # AN-ADS1: data pages noindex
 
 
 class TestPartBWiringAndWording(unittest.TestCase):
