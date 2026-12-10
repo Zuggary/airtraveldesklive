@@ -34,6 +34,11 @@ OWN_HOSTS = {"", "www.airtraveldesklive.com"}
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 ET_ZONE = ZoneInfo("America/New_York")
+# Airport-local zones a story may render in (the builder shows each airport's onset in its own zone, e.g. HST).
+# Dates and clock times are checked against the same list, so an evening onset whose local date is the day
+# before its UTC date (HNL 11:00 PM HST = 09:00Z next day) is still traced (AN421, 10 Dec 2026).
+US_ZONES = (ET_ZONE, ZoneInfo("America/Chicago"), ZoneInfo("America/Denver"), ZoneInfo("America/Phoenix"),
+            ZoneInfo("America/Los_Angeles"), ZoneInfo("America/Anchorage"), ZoneInfo("Pacific/Honolulu"), timezone.utc)
 
 
 def _resolve_dotted(obj: dict, dotted: str):
@@ -310,7 +315,8 @@ def validate_story_trace(
     for iso in traced_iso_ts:
         dt = datetime.fromisoformat(iso.replace("Z", "+00:00"))
         traced_dates.add(dt.date().isoformat())
-        traced_dates.add(dt.astimezone(ET_ZONE).date().isoformat())
+        for z in US_ZONES:
+            traced_dates.add(dt.astimezone(z).date().isoformat())
 
     traced_offsets = {e["rendered"] for e in entries.values() if e.get("op") == "corridor_offset"}
     traced_rendered_nums = set()
@@ -362,7 +368,7 @@ def validate_story_trace(
     valid_clocks = set()
     for iso in traced_iso_ts:
         dt = datetime.fromisoformat(iso.replace("Z", "+00:00"))
-        for z in (ET_ZONE, ZoneInfo("America/Chicago"), ZoneInfo("America/Denver"), ZoneInfo("America/Phoenix"), ZoneInfo("America/Los_Angeles"), ZoneInfo("America/Anchorage"), ZoneInfo("Pacific/Honolulu"), timezone.utc):
+        for z in US_ZONES:
             loc = dt.astimezone(z)
             hr = loc.hour % 12 or 12
             ampm = "AM" if loc.hour < 12 else "PM"
