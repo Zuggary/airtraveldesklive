@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {handlePost, allowedFlights, resetModeCache, ORIGINS} from '../../functions/api/tally.js';
 import {cachedGet, parseAfter} from '../../functions/api/drops.js';
-import {screenName, addDrop, readDrops, cleanDrops} from '../../functions/_lib/drops.js';
+import {screenName, addDrop, readDrops, cleanDrops, addSeedIfQuiet} from '../../functions/_lib/drops.js';
+import {ELVES, MAX_GAP_MS} from '../../functions/_lib/seed.js';
 import {ALLOWED} from '../../functions/_lib/dropnames.js';
 import {createCounter} from '../../play/src/counter.js';
 import {dropLine} from '../../play/src/endtext.js';
@@ -93,7 +94,7 @@ test('GET returns newer and fresh events, oldest first, 20 at most', async () =>
   const events = (await (await get('')).json()).events;
   assert.equal(events.length, 20);
   assert.equal(events[0].id, 2);
-  assert.deepEqual(Object.keys(events[0]).sort(), ['flight', 'id', 'name', 'packages', 'place', 't_utc']);
+  assert.deepEqual(Object.keys(events[0]).sort(), ['flight', 'id', 'name', 'packages', 'place', 'seed', 't_utc']);
   assert.equal((await (await get('?after=' + events[19].id)).json()).events.length, 5);
   assert.equal((await get('?after=-1')).status, 400);
   assert.equal((await get('?after=1;DROP')).status, 400);
@@ -122,4 +123,43 @@ test('the game sends a name only when one was typed, and words the end line', as
   assert.equal(dropLine({drop: true, name: 'Maria'}, 'maria', true), 'Your drop is headed to the stream as Maria.');
   assert.equal(dropLine({drop: true, name: null}, '', true), 'Your drop is headed to the stream as A helper.');
   assert.match(dropLine({drop: true, name: null}, 'Zzxqy', false), /Stream drops start soon\. Only common first names show\./);
+});
+
+const FLIGHTS = [{flight: 'SF1', id: 'ohio'}, {flight: 'SF2', id: 'texas'}];
+
+test('seeds are off unless SEED_DROPS is 1', async () => {
+  const db = d1();
+  const get = env => cachedGet('https://airtraveldesklive.com/api/drops', env, p => p, null, NOW).then(r => r.json());
+  assert.deepEqual((await get({TALLY: db})).events, []);
+  assert.deepEqual((await get({TALLY: db, SEED_DROPS: '0'})).events, []);
+  const events = (await get({TALLY: db, SEED_DROPS: '1'})).events;
+  assert.equal(events.length, 1);
+  assert.equal(events[0].seed, true);
+  assert.ok(ELVES.includes(events[0].name) && events[0].name.startsWith('Elf '));
+  assert.ok(events[0].packages >= 4 && events[0].packages <= 18);
+});
+
+test('a seed waits for quiet, a real drop holds it back, and players switch it off', async () => {
+  const db = d1();
+  const count = () => db.raw.prepare('SELECT COUNT(*) AS n FROM drops WHERE seed = 1').get().n;
+  await addSeedIfQuiet(db, NOW, FLIGHTS);
+  await addSeedIfQuiet(db, NOW + 60000, FLIGHTS);
+  assert.equal(count(), 1, 'not every minute');
+  await addSeedIfQuiet(db, NOW + MAX_GAP_MS, FLIGHTS);
+  assert.equal(count(), 2);
+  await addDrop(db, NOW + 2 * MAX_GAP_MS, {name: 'Maria', packages: 3, flight: 'SF1', place: 'ohio'});
+  await addSeedIfQuiet(db, NOW + 2 * MAX_GAP_MS + 4 * 60000, FLIGHTS);
+  assert.equal(count(), 2, 'held after a real drop');
+  for (let i = 0; i < 3; i++) await addDrop(db, NOW + 2 * MAX_GAP_MS + i * 1000, {name: null, packages: 1, flight: 'SF1', place: 'ohio'});
+  await addSeedIfQuiet(db, NOW + 2 * MAX_GAP_MS + 20 * 60000, FLIGHTS);
+  assert.equal(count(), 2, 'four players in 30 minutes: no seeds');
+});
+
+test('a table from the first release gets the seed column', async () => {
+  const db = d1();
+  db.raw.exec('CREATE TABLE drops(id INTEGER PRIMARY KEY AUTOINCREMENT, t_utc TEXT NOT NULL, name TEXT, packages INTEGER NOT NULL, flight TEXT NOT NULL, place TEXT NOT NULL)');
+  await addDrop(db, NOW, {name: 'Maria', packages: 3, flight: 'SF1', place: 'ohio'});
+  assert.equal((await readDrops(db, NOW, 0))[0].seed, false);
+  await addSeedIfQuiet(db, NOW + 30 * 60000, FLIGHTS);
+  assert.equal((await readDrops(db, NOW + 30 * 60000, 1))[0].seed, true);
 });

@@ -1,6 +1,7 @@
 // GET /api/drops?after=<id>: accepted rounds newer than <id> and younger than 15 minutes, oldest first, at most 20.
 // Reads no request header. One D1 read per data centre per 5 s for each value of after.
-import {readDrops} from '../_lib/drops.js';
+import {readDrops, addSeedIfQuiet} from '../_lib/drops.js';
+import {allowedFlights, modeState} from './tally.js';
 
 export const CACHE_BASE = 'https://airtraveldesklive.com/api/drops?v=1&after=';
 const json = (body, status, cache) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json', 'cache-control': cache}});
@@ -15,6 +16,10 @@ export async function handleGet(url, env, nowMs = Date.now()) {
   const after = parseAfter(url);
   if (after === null) return json({error: 'after'}, 400, 'no-store');
   try {
+    if (env.SEED_DROPS === '1') {
+      // the next few airmail flights, so the states follow the schedule; a failed seed never breaks the feed
+      try { await addSeedIfQuiet(env.TALLY, nowMs, [...allowedFlights(nowMs, await modeState(env, nowMs)).values()].slice(0, 4)); } catch { /* no seed */ }
+    }
     const events = await readDrops(env.TALLY, nowMs, after);
     return json({events}, 200, 'public, max-age=5');
   } catch {

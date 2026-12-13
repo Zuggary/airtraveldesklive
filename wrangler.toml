@@ -6,6 +6,10 @@ name = "airtraveldesklive"
 pages_build_output_dir = "_site"
 compatibility_date = "2026-11-01"
 
+# "1" adds openly-elf drops to GET /api/drops when no one is playing. "0" = off.
+[vars]
+SEED_DROPS = "0"
+
 [[d1_databases]]
 binding = "TALLY"
 database_name = "atd-tally"
