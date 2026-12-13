@@ -22,7 +22,7 @@ def tree8(root):
 class PlayPageTest(unittest.TestCase):
     def test_game_files_are_the_reviewed_copy(self):
         # AN850 game-v2c-uh/play (usa-heavy cut), laneR R-AN850PLAY-6 (lanePLAY hash ec22e937); change the game = new block + new pin
-        self.assertEqual(tree8(PLAY), "5e0cc7fb")  # game-v2i with the name box shown + play/mode.json
+        self.assertEqual(tree8(PLAY), "21ddeb7a")  # game-v2i, nameless drop line + play/mode.json
 
     def test_published_by_the_workflow(self):
         flow = (ROOT / ".github/workflows/status.yml").read_text(encoding="utf-8")

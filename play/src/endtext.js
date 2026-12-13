@@ -86,7 +86,7 @@ export function shareLine(s, f, shareUrl) {
 
 export function dropLine(res, typed, live) {
   if (!res?.drop) return '';
-  const who = res.name ?? 'A helper';
+  const who = res.name ?? 'An elf friend';
   const why = typed && !res.name ? ' Only common first names show.' : '';
   return (live ? `Your drop is headed to the stream as ${who}.` : `Drop saved as ${who}. Stream drops start soon.`) + why;
 }
