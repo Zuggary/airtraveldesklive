@@ -39,6 +39,10 @@ const rows = env => env.TALLY.raw.prepare('SELECT name, packages, t_utc, flight,
 test('a name is kept only when it is a common first name', () => {
   assert.equal(screenName('  zachary '), 'Zachary');
   assert.equal(screenName('MARIA'), 'Maria');
+  for (const short of ['zach', 'mike', 'chris', 'matt', 'katie', 'jen'])
+    assert.ok(screenName(short), short);
+  for (const refused of ['bob', 'dan', 'dick'])
+    assert.equal(screenName(refused), null, refused);
   for (const bad of ['', ' ', 'Xq9z', 'two words', 'a'.repeat(17), 'admin', 'santa', 'biden', 'trump', '<b>', null, 7])
     assert.equal(screenName(bad), null, String(bad));
   assert.ok(ALLOWED.size > 2000);
