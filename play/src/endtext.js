@@ -84,6 +84,13 @@ export function shareLine(s, f, shareUrl) {
   return `I loaded ${plural(s.loaded)}${on} at the North Pole Loading Dock (score ${s.score}). ${shareUrl}`;
 }
 
+export function dropLine(res, typed, live) {
+  if (!res?.drop) return '';
+  const who = res.name ?? 'A helper';
+  const why = typed && !res.name ? ' Only common first names show.' : '';
+  return (live ? `Your drop is headed to the stream as ${who}.` : `Drop saved as ${who}. Stream drops start soon.`) + why;
+}
+
 export const missedLine = n => n > 0 ? `${plural(n)} ${n === 1 ? 'was' : 'were'} still on the belt when the door closed.` : '';
 
 export function bestLine({calm, frozen, best, isNew}) {

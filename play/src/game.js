@@ -10,7 +10,7 @@ import {attachInput} from './input.js';
 import {createGovernor, governFrame, setDeviceDpr} from './perf.js';
 import {createCounter} from './counter.js';
 import {createScene, layout} from './scene3d.js';
-import {SANTA_DELIVERY_LINE, goalLine, runEndLine, runEndReason, runFlightLine, nextRealFlightLine, nextPlaneInfo, bestRunLine, endLine, shareLine, missedLine, clockLabel, holdLabel, teachCue, tutorialFloat, showMatchLabel} from './endtext.js';
+import {SANTA_DELIVERY_LINE, goalLine, runEndLine, runEndReason, runFlightLine, nextRealFlightLine, nextPlaneInfo, bestRunLine, endLine, shareLine, missedLine, dropLine, clockLabel, holdLabel, teachCue, tutorialFloat, showMatchLabel} from './endtext.js';
 import {createSettleGate} from './endpanel.js';
 import {decoyIds} from './lookalike.js';
 import {makeGetJSON} from './net.js';
@@ -33,6 +33,10 @@ const [destJson, depJson, atlasMeta, modeJson] = await Promise.all([
 ]);
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
+const dropsOn = GAME.drops.live || GAME.drops.nameBox || params.get('drops') === '1';
+$('dropBox').hidden = !dropsOn;
+$('dropName').value = dropsOn ? String(store.get('dropName', '')).slice(0, 16) : '';
+$('dropName').addEventListener('change', e => store.set('dropName', e.target.value.trim().slice(0, 16)));
 const shot = shotParams(location.search);
 let frozen = false;
 const config = scheduleConfig(depJson);
@@ -377,6 +381,8 @@ function hud() {
 function start(opts) {
   const useTut = opts && typeof opts === 'object' && 'tutorial' in opts ? !!opts.tutorial : !tutDone;
   newRound({tutorial: useTut});
+  run.dropName = dropsOn ? $('dropName').value.trim().slice(0, 16) : '';
+  if (dropsOn) store.set('dropName', run.dropName);
   settle.cancel();
   clearBanner();
   document.body.classList.remove('paused');
@@ -460,11 +466,23 @@ async function end() {
   $('seeFlight').hidden = GAME.flightsLive !== true;
   $('seeFlight').href = GAME.flightsUrl + encodeURIComponent(f.id);
   $('shareOut').hidden = true;
+  showDrop(run);
   $('hud').hidden = true; $('end').hidden = false;
   syncToggles();
   settle.begin();
   announce(`${headline}${reason ? '. ' + reason : ''}. ${line}${nextLine ? ' ' + nextLine + '.' : ''}`);
   shareText = shareLine({round: roundReached, loaded: totalLoaded, flightsLoaded: flightsCount, score: totalScore}, eff.flight, GAME.shareUrl);
+}
+function showDrop(forRun) {
+  const el = $('endDrop');
+  el.hidden = true; el.textContent = '';
+  if (!dropsOn || !forRun?.lastReport) return;
+  forRun.lastReport.then(res => {
+    if (forRun !== run || run.phase !== 'over') return;
+    el.textContent = dropLine(res, forRun.dropName, GAME.drops.live);
+    el.hidden = !el.textContent;
+    if (el.textContent) announce(el.textContent);
+  });
 }
 let shareText = '';
 $('share').addEventListener('click', async () => {

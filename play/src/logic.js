@@ -424,10 +424,11 @@ export function completeRound(run, counter = null) {
   if (g.goldenSeen) run.goldenSeen = true;
   const f = g.flight;
   if (counter && f) {
-    counter.report({
+    run.lastReport = counter.report({
       flight: f.flight,
       count: g.loaded,
-      startMs: f.startMs ?? null
+      startMs: f.startMs ?? null,
+      ...(run.dropName ? {name: run.dropName} : {})
     });
   }
   if (g.won) {

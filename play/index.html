@@ -6,7 +6,7 @@
 <title>North Pole Loading Dock - Air Travel Desk</title>
 <meta name="description" content="Wrap and load presents onto the next real flight from the Air Travel Desk North Pole stream.">
 <link rel="icon" href="./assets/brand/atd-mark-96.png">
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js?v=104f5614","./src/boot-error.js":"./src/boot-error.js?v=32cab3fd","./src/config.js":"./src/config.js?v=4cf92730","./src/counter.js":"./src/counter.js?v=6a4f6652","./src/endpanel.js":"./src/endpanel.js?v=9a3cec3e","./src/endtext.js":"./src/endtext.js?v=0c9cb372","./src/flagid.js":"./src/flagid.js?v=0b2fca0a","./src/flagstyle.js":"./src/flagstyle.js?v=bb35a19e","./src/fx/options.js":"./src/fx/options.js?v=00b27713","./src/game-config.js":"./src/game-config.js?v=d5a06a74","./src/game.js":"./src/game.js?v=697b34bd","./src/input.js":"./src/input.js?v=9dbab702","./src/logic.js":"./src/logic.js?v=8b2b5b82","./src/lookalike.js":"./src/lookalike.js?v=fc7285c7","./src/main.js":"./src/main.js?v=b9b526f4","./src/mods/lib/departure.js":"./src/mods/lib/departure.js?v=e8840d15","./src/mods/lib/destinations.js":"./src/mods/lib/destinations.js?v=0016db31","./src/mods/lib/field-layout.js":"./src/mods/lib/field-layout.js?v=9bdbc8bb","./src/mods/lib/flight-board.js":"./src/mods/lib/flight-board.js?v=82a92ac7","./src/net.js":"./src/net.js?v=47447dc8","./src/perf.js":"./src/perf.js?v=82ab860e","./src/scene3d.js":"./src/scene3d.js?v=77560a4f","./src/schedule.js":"./src/schedule.js?v=ac303a37","./src/shot.js":"./src/shot.js?v=a9341f78","./src/tagatlas.js":"./src/tagatlas.js?v=7ff6381e","./src/upgrades.js":"./src/upgrades.js?v=ed4fef4f","./src/wrap.js":"./src/wrap.js?v=0237f953","./vendor/three/three.core.js":"./vendor/three/three.core.js?v=613e370f","./vendor/three/three.module.js":"./vendor/three/three.module.js?v=104f5614"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js?v=104f5614","./src/boot-error.js":"./src/boot-error.js?v=32cab3fd","./src/config.js":"./src/config.js?v=4cf92730","./src/counter.js":"./src/counter.js?v=0a3bc496","./src/endpanel.js":"./src/endpanel.js?v=9a3cec3e","./src/endtext.js":"./src/endtext.js?v=384372ff","./src/flagid.js":"./src/flagid.js?v=0b2fca0a","./src/flagstyle.js":"./src/flagstyle.js?v=bb35a19e","./src/fx/options.js":"./src/fx/options.js?v=00b27713","./src/game-config.js":"./src/game-config.js?v=9e759082","./src/game.js":"./src/game.js?v=dcb24e90","./src/input.js":"./src/input.js?v=9dbab702","./src/logic.js":"./src/logic.js?v=d1356422","./src/lookalike.js":"./src/lookalike.js?v=fc7285c7","./src/main.js":"./src/main.js?v=b9b526f4","./src/mods/lib/departure.js":"./src/mods/lib/departure.js?v=e8840d15","./src/mods/lib/destinations.js":"./src/mods/lib/destinations.js?v=0016db31","./src/mods/lib/field-layout.js":"./src/mods/lib/field-layout.js?v=9bdbc8bb","./src/mods/lib/flight-board.js":"./src/mods/lib/flight-board.js?v=82a92ac7","./src/net.js":"./src/net.js?v=47447dc8","./src/perf.js":"./src/perf.js?v=82ab860e","./src/scene3d.js":"./src/scene3d.js?v=77560a4f","./src/schedule.js":"./src/schedule.js?v=ac303a37","./src/shot.js":"./src/shot.js?v=a9341f78","./src/tagatlas.js":"./src/tagatlas.js?v=7ff6381e","./src/upgrades.js":"./src/upgrades.js?v=ed4fef4f","./src/wrap.js":"./src/wrap.js?v=0237f953","./vendor/three/three.core.js":"./vendor/three/three.core.js?v=613e370f","./vendor/three/three.module.js":"./vendor/three/three.module.js?v=104f5614"}}</script>
 <style>
 :root{--ink:#f4efe4;--night:#101a2c;--gold:#ffd27a;--red:#d8473f;--green:#5cd7b7;color-scheme:dark}
 *{box-sizing:border-box}
@@ -155,6 +155,12 @@ body.paused .float,body.paused #timerRingWrap,body.paused #ghostSvg,body.paused 
 .up-key{position:absolute;top:6px;left:8px;font-size:11px;font-weight:800;color:var(--gold);opacity:.85}
 #countdownOverlay{position:fixed;inset:0;z-index:4;pointer-events:none;display:grid;place-items:center}
 #countdownNum{font-size:clamp(64px,18vw,110px);font-weight:900;color:var(--gold);text-shadow:0 0 8px #000,0 4px 18px #000e}
+#dropBox{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:700}
+#dropBox input{font:inherit;font-size:16px;width:min(260px,80vw);min-height:44px;padding:0 12px;text-align:center;border-radius:10px;
+  border:2px solid #ffffff55;background:#0b1220;color:var(--ink);-webkit-user-select:text;user-select:text;touch-action:auto}
+#dropBox input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#endDrop{max-width:420px;font-size:15px;font-weight:800;color:var(--green)}
+#dropBox[hidden],#endDrop[hidden]{display:none}
 #shareOut{max-width:420px;word-break:break-word;-webkit-user-select:text;user-select:text}
 @media (max-width:420px){#upCards{grid-template-columns:1fr;width:min(320px,92vw)}.up-card{flex-direction:row;min-height:76px;text-align:left;padding:10px 14px}.up-icon{width:44px;height:44px;flex:none}.up-icon svg{width:44px;height:44px}.up-key{top:4px;right:8px;left:auto}}
 /* Short screens (phone in landscape): compact panels so Play and the links stay reachable (the panel also scrolls). */
@@ -181,6 +187,8 @@ body.paused .float,body.paused #timerRingWrap,body.paused #ghostSvg,body.paused 
     <b>Swipe down:</b><span>bin a wrong flag (no wrap needed)</span>
   </div>
   <div class="muted" id="keys">Keys: Space, Up, Down. Mouse: click and drag.</div>
+  <label id="dropBox" hidden><span>Your first name on the stream (optional)</span>
+    <input id="dropName" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
   <div class="row"><button id="play" disabled>Loading...</button><button class="ghost" id="howBtn">How to play</button><button class="ghost calmToggle" aria-pressed="false" hidden>Calm mode: off</button></div>
   <div class="muted" id="best"></div>
   <div class="muted"><a href="./credits.html">Credits</a></div>
@@ -259,6 +267,7 @@ body.paused .float,body.paused #timerRingWrap,body.paused #ghostSvg,body.paused 
   <div class="muted" id="endBest"></div>
   <div id="endLine"></div>
   <div id="endNextFlight" class="muted" hidden></div>
+  <div id="endDrop" role="status" hidden></div>
   <div class="stats"><div><b id="stLoaded">0</b>loaded</div><div><b id="stCombo">x1</b>best combo</div><div><b id="stAcc">0%</b>accuracy</div></div>
   <div class="muted" id="stMissed"></div>
   <div class="muted" id="shareOut" hidden></div>

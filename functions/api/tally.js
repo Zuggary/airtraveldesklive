@@ -1,8 +1,10 @@
 // POST /api/tally and GET /api/tally. Reads only the Origin and content-type headers. Stores no IP, cookie or user agent.
+// An accepted round also writes one stream-drop row (../_lib/drops.js). The only free text is an optional screened first name.
 import {scheduleConfig, destinationState, flightOf} from '../_lib/schedule.js';
 import {departureAt, nextDeparture} from '../_lib/mods/lib/departure.js';
 import {timestamp} from '../_lib/config.js';
 import {departuresJson, destinationsJson} from '../_lib/data.js';
+import {screenName, addDrop, cleanDrops, NAME_MAX} from '../_lib/drops.js';
 import {elves, deadlineMs, TARGET} from '../../shared/elves.js';
 import {ccOfPlace, allCountryCodes} from '../../shared/countries.js';
 
@@ -92,7 +94,8 @@ export async function handlePost(request, env, nowMs = Date.now()) {
   if (text === null) return refuse(413, 'body');
   let b;
   try { b = JSON.parse(text); } catch { return refuse(400, 'json'); }
-  if (b === null || typeof b !== 'object' || Array.isArray(b) || Object.keys(b).sort().join() !== 'count,flight,run_utc,sid') return refuse(400, 'keys');
+  if (b === null || typeof b !== 'object' || Array.isArray(b) || !['count,flight,run_utc,sid', 'count,flight,name,run_utc,sid'].includes(Object.keys(b).sort().join())) return refuse(400, 'keys');
+  if ('name' in b && (typeof b.name !== 'string' || b.name.length > NAME_MAX)) return refuse(400, 'name');
   if (!Number.isInteger(b.count) || b.count < 1 || b.count > 60) return refuse(400, 'count');
   if (typeof b.sid !== 'string' || !/^[0-9a-f]{16}$/.test(b.sid)) return refuse(400, 'sid');
   if (typeof b.run_utc !== 'string' || !timestamp(b.run_utc)) return refuse(400, 'run_utc');
@@ -122,7 +125,17 @@ export async function handlePost(request, env, nowMs = Date.now()) {
     ]);
     const fresh = (res?.[0]?.meta?.changes ?? 1) > 0;
     if (firstOfMinute) await cleanup(db, nowMs);
-    return json({flight: b.flight, total: fp + (fresh ? b.count : 0), cap: 60});
+    const reply = {flight: b.flight, total: fp + (fresh ? b.count : 0), cap: 60};
+    if (fresh) {
+      // Outside the batch on purpose: a failed drop row never loses the count.
+      const name = screenName(b.name);
+      try {
+        await addDrop(db, nowMs, {name, packages: b.count, flight: b.flight, place: f.id});
+        Object.assign(reply, {drop: true, name});
+      } catch { /* the round is counted; it just does not drop */ }
+      if (firstOfMinute) await cleanDrops(db, nowMs);
+    }
+    return json(reply);
   } catch {
     return json({total: null}, 503);
   }
