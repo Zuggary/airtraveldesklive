@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 255">
+<defs>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff9571"/><stop offset=".13" stop-color="#ff5541"/><stop offset=".48" stop-color="#e52b32"/><stop offset=".78" stop-color="#b31b36"/><stop offset="1" stop-color="#661c39"/></linearGradient>
+ <linearGradient id="cream" x2=".08" y2="1"><stop stop-color="#fffde3"/><stop offset=".45" stop-color="#ffedc6"/><stop offset=".78" stop-color="#cfaca4"/><stop offset="1" stop-color="#897397"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff6aa"/><stop offset=".45" stop-color="#ffbe34"/><stop offset="1" stop-color="#dc6718"/></linearGradient>
+ <linearGradient id="glass" x2=".27" y2="1"><stop stop-color="#b8fcff"/><stop offset=".27" stop-color="#47bbd9"/><stop offset=".57" stop-color="#20709c"/><stop offset="1" stop-color="#193657"/></linearGradient>
+ <linearGradient id="hold" x2="0" y2="1"><stop stop-color="#f9af47"/><stop offset=".21" stop-color="#954431"/><stop offset=".8" stop-color="#4c2133"/><stop offset="1" stop-color="#251c35"/></linearGradient>
+ <radialGradient id="lit"><stop stop-color="#fff6b0"/><stop offset=".25" stop-color="#ffb62e" stop-opacity=".84"/><stop offset="1" stop-color="#ff9531" stop-opacity="0"/></radialGradient>
+ <path id="shell" d="M36 106Q44 95 69 97L253 75Q321 67 389 70Q447 69 480 103L514 108Q545 111 544 144Q542 172 511 181Q481 190 364 195Q252 193 197 175L70 137Q28 124 36 106Z"/>
+ <clipPath id="outline"><use href="#shell"/></clipPath>
+ <g id="light"><circle r="32" fill="url(#lit)"/><circle r="5" fill="#fffbe6"/></g>
+ <g id="pane">
+  <rect x="-17" y="-17" width="34" height="35" rx="12" stroke="#cc8372" stroke-width="2" fill="#fff6d9"/>
+  <rect x="-14" y="-15" width="28" height="29" rx="10" fill="url(#glass)" stroke="#283453" stroke-width="3"/>
+  <path d="m-12-1 12-12h7L-12 6Zm5 13 19-18v3L-4 12Z" fill="#ccfbff" opacity=".45"/>
+ </g>
+ <g id="ski">
+  <path d="M17-37 43 0l27-40" stroke="#1c2d4a" stroke-width="9" fill="none"/>
+  <path d="M17-38 43-2l27-40" stroke="#aebbd8" stroke-width="3" fill="none"/>
+  <path d="M-26-5h125q12 0 23-9 5-4 5 2-6 18-27 19H-24Z" stroke="#302241" stroke-width="3" fill="#a0213a"/>
+  <path d="M-22-3H99q12 0 23-8" stroke="#ff835f" stroke-width="4" fill="none"/>
+  <ellipse cx="44" cy="-6" rx="15" ry="9" fill="#17223e"/><circle cx="44" cy="-7" r="5" fill="#9aacc5"/>
+ </g>
+ <g id="box"><rect width="22" height="19" rx="2"/><path d="M11 0v19M0 6h22" stroke="#ffdf64" stroke-width="4"/><path d="M1 2h20" stroke="#fff" opacity=".55" stroke-width="2"/></g>
+</defs>
+<ellipse cx="314" cy="233" rx="241" ry="12" fill="#3d518a" opacity=".45"/>
+<ellipse cx="365" cy="238" rx="133" ry="10" fill="#273761" opacity=".5"/>
+<use href="#ski" transform="translate(330 219) scale(.9)"/>
+<use href="#ski" transform="translate(78 174) scale(.58 .98)"/>
+<!-- Fin, rudder and the far wing -->
+<g stroke="#512039" stroke-width="4" stroke-linejoin="round">
+ <path d="M54 111 19 20Q16 8 33 7L69 8Q87 10 97 27L151 88 178 99Z" fill="url(#red)"/>
+ <path d="M369 79 450 44Q458 40 479 43L501 44Q512 47 495 53L438 89Z" fill="url(#cream)"/>
+</g>
+<path d="m26 25-3-9Q24 8 51 10l18 1q11 1 18 10Z" fill="#fff3d6"/>
+<path d="M50 91 118 58l11 13-73 27Z" fill="#fff1cc"/>
+<path d="m70 26 8 13 15 1-11 11 4 15-15-7-13 8 2-16-12-9 16-3Z" fill="url(#gold)" stroke="#fff4ab" stroke-width="2"/>
+<path d="m37 29 23 63" stroke="#952440" stroke-width="2" fill="none"/>
+<use href="#shell" fill="url(#cream)" stroke="#512039" stroke-width="5"/>
+<g clip-path="url(#outline)">
+ <path fill="url(#red)" d="M27 105Q148 116 249 141T568 127v79H21Z"/>
+ <path d="M24 112Q122 123 247 150T554 139" fill="none" stroke="#ffc038" stroke-width="5"/>
+ <path d="M38 103 229 81Q371 60 425 79L322 78Z" fill="#fff" opacity=".72"/>
+ <path d="M177 87v73m9-74v78m235-84 1 117m63-85-3 77" stroke="#843641" stroke-width="2" opacity=".28" fill="none"/>
+ <path d="M99 113Q245 128 313 151t197-10" fill="none" stroke="#9c483f" stroke-dasharray="1 8" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+</g>
+<!-- Tailplane -->
+<path d="M84 109 17 119Q5 122 10 130l13 5 101-12q14-4 4-9Z" fill="url(#red)" stroke="#5c233c" stroke-width="3"/>
+<path d="m22 122 65-10 34 4-102 12Z" fill="#ffb683"/>
+<path d="m24 122 23-4 7 5-23 3Z" fill="#fff4c8"/>
+<use href="#light" x="15" y="126"/>
+<!-- Windscreen -->
+<path d="M414 83q31 1 61 27l-66 3q-7 0-5-8l3-16q0-6 7-6Z" fill="url(#glass)" stroke="#402e4a" stroke-width="4"/>
+<path d="m408 98 13-12 8 2-21 19zm31-6 5 2-17 15h-6Z" fill="#cbfaff" opacity=".65"/>
+<path d="m435 87 8 25" stroke="#fff2ce" stroke-width="6"/>
+<use href="#pane" x="375" y="111"/><use href="#pane" x="333" y="111"/>
+<use href="#pane" x="178" y="111" transform="translate(25 15) scale(.86)"/>
+<path d="M318 141H461" stroke="#f59b24" stroke-width="3"/>
+<path d="M410 119h64m-10 8h10" stroke="#aa5646" stroke-width="3" stroke-linecap="round"/>
+<!-- Engine and spinning propeller -->
+<path d="M496 106q15-4 38 4c19 5 20 49 1 62-9 6-34 11-45 8q-10-32 6-74Z" fill="url(#red)" stroke="#702138" stroke-width="3"/>
+<path d="M500 108q-14 32-6 70" stroke="url(#gold)" stroke-width="10" fill="none"/>
+<path d="M504 115q10-3 25 3" stroke="#ffab7b" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path stroke="#6d2033" stroke-width="4" d="m508 135-3 18m11-18-3 18m11-18-3 18"/>
+<ellipse cx="552" cy="139" rx="19" ry="91" fill="#d6f6ff" opacity=".2"/>
+<path d="M542 66q7-32 15-10m5 162q-8 24-16-6" fill="none" stroke="#ffe299" stroke-width="4" opacity=".7"/>
+<use href="#ski" transform="translate(362 235) scale(1.12 1.28)"/>
+<!-- Cargo hatch -->
+<rect x="209" y="78" width="101" height="101" rx="13" fill="#813930" stroke="#fff0bf" stroke-width="5"/>
+<rect x="216" y="82" width="87" height="92" rx="9" fill="url(#hold)"/>
+<path d="M225 87v80m68-80v80M236 89v75m46-75v75" stroke="#ffbb5d" opacity=".22" stroke-width="3"/>
+<circle cx="258" cy="98" r="52" fill="url(#lit)" opacity=".8"/>
+<rect x="241" y="92" width="36" height="5" rx="2" fill="#fffbcb"/>
+<use href="#box" x="222" y="153" fill="#1bbf90"/><use href="#box" x="246" y="153" fill="#fc4545"/><use href="#box" x="277" y="153" fill="#29adcc"/>
+<use href="#box" x="274" y="133" fill="#ec3852"/>
+<path d="M209 85 192 66q-5-8 5-8l94-5q8-1 11 6l8 22Z" fill="url(#red)" stroke="#5e2637" stroke-width="3"/>
+<path d="m197 63 96-6" stroke="#fff2b9" stroke-width="5" stroke-linecap="round"/>
+<path d="m208 173 101 1-7 10h-96Z" fill="url(#gold)" stroke="#6b2437" stroke-width="3"/>
+<!-- Port wing -->
+<path d="M354 151q18-8 67-1l20 7q-2 10-20 13l-126 35q-29 6-59-5-7-6 4-11Z" fill="url(#red)" stroke="#5c2339" stroke-width="4"/>
+<path d="m237 193 117-40q33-8 78 4l-139 39q-36 4-56-3Z" fill="url(#cream)"/>
+<path d="m289 176-51 16q25 8 57 3l46-14Z" fill="#f53633"/><path d="m300 172 12-4 54 6-13 4Z" fill="#ed433c"/>
+<use href="#light" x="244" y="198"/><use href="#light" x="44" y="10"/>
+</svg>

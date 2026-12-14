@@ -3,281 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>North Pole Loading Dock - Air Travel Desk</title>
-<meta name="description" content="Wrap and load presents onto the next real flight from the Air Travel Desk North Pole stream.">
-<link rel="icon" href="./assets/brand/atd-mark-96.png">
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js?v=104f5614","./src/boot-error.js":"./src/boot-error.js?v=32cab3fd","./src/config.js":"./src/config.js?v=4cf92730","./src/counter.js":"./src/counter.js?v=0a3bc496","./src/endpanel.js":"./src/endpanel.js?v=9a3cec3e","./src/endtext.js":"./src/endtext.js?v=b9f25c1a","./src/flagid.js":"./src/flagid.js?v=0b2fca0a","./src/flagstyle.js":"./src/flagstyle.js?v=bb35a19e","./src/fx/options.js":"./src/fx/options.js?v=00b27713","./src/game-config.js":"./src/game-config.js?v=4086ed49","./src/game.js":"./src/game.js?v=dcb24e90","./src/input.js":"./src/input.js?v=9dbab702","./src/logic.js":"./src/logic.js?v=d1356422","./src/lookalike.js":"./src/lookalike.js?v=fc7285c7","./src/main.js":"./src/main.js?v=b9b526f4","./src/mods/lib/departure.js":"./src/mods/lib/departure.js?v=e8840d15","./src/mods/lib/destinations.js":"./src/mods/lib/destinations.js?v=0016db31","./src/mods/lib/field-layout.js":"./src/mods/lib/field-layout.js?v=9bdbc8bb","./src/mods/lib/flight-board.js":"./src/mods/lib/flight-board.js?v=82a92ac7","./src/net.js":"./src/net.js?v=47447dc8","./src/perf.js":"./src/perf.js?v=82ab860e","./src/scene3d.js":"./src/scene3d.js?v=77560a4f","./src/schedule.js":"./src/schedule.js?v=ac303a37","./src/shot.js":"./src/shot.js?v=a9341f78","./src/tagatlas.js":"./src/tagatlas.js?v=7ff6381e","./src/upgrades.js":"./src/upgrades.js?v=ed4fef4f","./src/wrap.js":"./src/wrap.js?v=0237f953","./vendor/three/three.core.js":"./vendor/three/three.core.js?v=613e370f","./vendor/three/three.module.js":"./vendor/three/three.module.js?v=104f5614"}}</script>
-<style>
-:root{--ink:#f4efe4;--night:#101a2c;--gold:#ffd27a;--red:#d8473f;--green:#5cd7b7;color-scheme:dark}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);
-  font:16px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
-#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#loading{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;letter-spacing:.04em}
-/* Boot failure (src/boot-error.js): the box goes above the start panel (z 5) and covers it. */
-#loading.err{z-index:6;background:var(--night)}
-.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:14px;
-  padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
-  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:linear-gradient(#101a2ccc,#101a2cf2);text-align:center;z-index:5}
-.panel>*{flex:none}
-.panel[hidden],#hud[hidden],a[hidden],button[hidden],#shareOut[hidden],#tut[hidden],#ghostHand[hidden],#ghostSub[hidden],#countdownOverlay[hidden],#eventBanner[hidden],#actionHint[hidden],#reachFlag[hidden],#reachWrong[hidden],#binGlow[hidden],#presentGlow[hidden],#matchLabel[hidden],#runEndReason[hidden],#endNextFlight[hidden]{display:none}
-.panel.settling{pointer-events:none}
-button:disabled{opacity:.6;cursor:default}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Keyboard focus ring. */
-button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-h1{margin:0;font-size:clamp(28px,7vw,46px);line-height:1.05;letter-spacing:.01em}
-h1 small{display:block;font-size:.42em;letter-spacing:.18em;color:var(--gold);font-weight:700;margin-bottom:6px}
-h2{margin:0;font-size:clamp(24px,6vw,34px)}
-.goal{margin:0;max-width:420px;font-size:clamp(16px,4vw,19px);font-weight:700;color:var(--gold);line-height:1.3}
-.goal-sub{margin:-8px 0 0;max-width:420px;font-size:clamp(13px,3.4vw,15px);color:var(--ink);opacity:.85;line-height:1.3}
-.flagbox{width:72px;height:48px;border:3px solid #f6f2e8;border-radius:3px;background:#333 no-repeat}
-.how{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;max-width:340px;font-size:15px}
-.how b{color:var(--gold)}
-button,.btn{font:inherit;font-weight:700;color:#1b1206;background:var(--gold);border:0;border-radius:10px;min-height:52px;min-width:64px;
-  padding:0 22px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:2px solid #ffffff55}
-.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.muted{opacity:.75;font-size:14px}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:3}
-#top{position:absolute;top:0;left:0;right:0;
-  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px;
-  background:linear-gradient(#0b1220ee,#0b122000)}
-#targetChip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:none}
-#matchLabel{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);line-height:1}
-#flightFlag{width:48px;height:32px;border:2px solid #f6f2e8;border-radius:2px;flex:none}
-#banner{flex:1;min-width:0}
-#flightMeta{display:flex;align-items:center;gap:6px}
-#roundBadge{font-size:12px;font-weight:900;background:#ffd27a28;color:var(--gold);border:1px solid #ffd27a88;border-radius:6px;padding:1px 6px}
-#flightNo{font-weight:800;color:var(--gold);letter-spacing:.06em;font-size:14px}
-#flightCity{font-weight:800;font-size:clamp(16px,4.3vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#scoreCorner{display:flex;align-items:center;gap:8px;flex:none}
-#scorebox{text-align:right}
-#score{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
-#combo{color:var(--green);font-weight:800;font-size:13px;display:block;min-height:16px}
-/* Big 30 s timer ring (72 px), visible at 375 px; last 5 s red and pulsing once a second. */
-#timerRingWrap{position:relative;width:72px;height:72px;flex:none;display:grid;place-items:center}
-#timerRingSvg{position:absolute;inset:0;width:72px;height:72px;transform:rotate(-90deg)}
-#timerRingBg{fill:none;stroke:#ffffff2a;stroke-width:6}
-#timerRing{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;stroke-dasharray:188.496;stroke-dashoffset:0;transition:stroke .2s}
-#time{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;position:relative;z-index:1}
-#hud.klaxon #timerRing{stroke:#ff5a4e}
-#hud.klaxon #time{color:#ff6b5e}
-#hud.klaxon #timerRingWrap{animation:ringPulse 1s ease-in-out infinite}
-@keyframes ringPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 #ff5a4e00)}50%{transform:scale(1.1);filter:drop-shadow(0 0 10px #ff5a4e)}}
-#hold{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));height:26px;border-radius:13px;background:#0b1220cc;
-  border:2px solid #ffffff44;overflow:hidden}
-#hold.met{border-color:var(--green)}
-#holdFill{height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#d8473f,#ffd27a);transition:transform .2s}
-#hold.met #holdFill{background:linear-gradient(90deg,#2e8b57,#5cd7b7)}
-#holdText{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
-/* Pause, Sound and End sit under the top bar, away from the belt where taps and swipes land; 44 px touch targets. */
-#corner{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 82px);display:flex;gap:8px;pointer-events:auto}
-#corner button{min-height:44px;min-width:58px;padding:0 10px;font-size:13px;background:#0b1220aa;color:var(--ink);border:1px solid #ffffff44}
-#corner button.armed{background:var(--red);border-color:var(--red)}
-#hud.klaxon #hold{animation:pulse .5s infinite alternate}
-@keyframes pulse{to{border-color:#ff6b5e;box-shadow:0 0 18px #ff6b5e}}
-#floats{position:fixed;inset:0;pointer-events:none;z-index:4}
-.float{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:24px;text-shadow:0 0 2px #000,0 0 5px #000,0 2px 4px #000c;animation:rise .9s ease-out forwards;white-space:nowrap}
-.float.perfect{color:var(--gold);font-size:30px}.float.good{color:var(--green)}.float.sloppy{color:#ffd9a0}
-.float.bad{color:#ff6b5e}.float.load{color:#fff}.float.hint{color:#fff;font-size:18px}.float.bonus{color:var(--green);font-size:15px}
-@keyframes rise{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
-.stats{display:flex;gap:18px;justify-content:center}
-.stats div{min-width:72px}.stats b{display:block;font-size:24px}
-#endScore{font-size:40px;font-weight:900;color:var(--gold);outline:none}
-#runEndLine{font-size:20px;font-weight:800;max-width:440px;color:#fff}
-#runEndReason{font-size:16px;font-weight:700;max-width:420px;color:#ffd9a0;margin-top:-6px}
-#endLine{font-size:16px;font-weight:700;max-width:420px;color:var(--gold)}
-#endNextFlight{font-size:14px;font-weight:700;max-width:420px;margin-top:-6px}
-a{color:var(--gold)}
-@media (pointer:coarse){#keys{display:none}}
-/* Reduced motion: floats stay readable for 0.9 s and fade out with no movement. */
-@keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.float{animation:fade .9s linear forwards}#hud.klaxon #hold,#hud.klaxon #timerRingWrap{animation:none}#holdFill{transition:none}}
-@media (pointer:coarse){#ghostKey,.up-key,.up-keys{display:none}}
-@media (prefers-reduced-motion:reduce){#ghostSvg,#ghostRing,#eventBanner.takeoff #eventPlane,#binGlow,#presentGlow,#reachFlag.tap-ready{animation:none}}
-body.paused .float,body.paused #timerRingWrap,body.paused #ghostSvg,body.paused #ghostRing,body.paused #binGlow,body.paused #presentGlow,body.paused #reachFlag.tap-ready,body.paused #hold{animation-play-state:paused}
-/* Ghost hand teach overlay (shown not told): animated hand + ONE word + key badge. */
-#tut{position:fixed;inset:0;pointer-events:none;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
-  padding-bottom:max(54px,calc(env(safe-area-inset-bottom) + 46px))}
-#ghostHand{position:fixed;transform:translate(-50%,-50%);z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px}
-#ghostStage{position:relative;width:72px;height:72px;display:grid;place-items:center}
-#ghostRing{position:absolute;width:44px;height:44px;border-radius:50%;border:3px solid var(--gold);opacity:0}
-#ghostSvg{width:52px;height:52px;filter:drop-shadow(0 3px 8px #000c)}
-#ghostHand.anim-tap #ghostRing{animation:tapRing 1s ease-out infinite}
-#ghostHand.anim-tap #ghostSvg{animation:handTap 1s ease-in-out infinite}
-#ghostHand.anim-up #ghostSvg{animation:handUp .95s ease-in-out infinite}
-#ghostHand.anim-down #ghostSvg{animation:handDown .95s ease-in-out infinite}
-@keyframes tapRing{0%{transform:scale(.5);opacity:.95}100%{transform:scale(1.45);opacity:0}}
-@keyframes handTap{0%,100%{transform:translateY(-6px) scale(1)}45%{transform:translateY(6px) scale(.92)}}
-@keyframes handUp{0%{transform:translateY(16px);opacity:.7}60%{transform:translateY(-18px);opacity:1}100%{transform:translateY(-22px);opacity:0}}
-@keyframes handDown{0%{transform:translateY(-16px);opacity:.7}60%{transform:translateY(18px);opacity:1}100%{transform:translateY(22px);opacity:0}}
-#ghostWord{font-size:24px;font-weight:900;letter-spacing:.08em;color:var(--gold);text-shadow:0 0 3px #000,0 2px 8px #000e}
-#ghostSub{font-size:13px;font-weight:800;letter-spacing:.04em;color:#ffd9a0;text-shadow:0 0 3px #000,0 1px 4px #000e;margin-top:-2px}
-#ghostKey{font-size:13px;font-weight:800;background:#0b1220dd;color:#fff;border:1px solid #ffd27a88;border-radius:6px;padding:2px 8px}
-#skipTut{pointer-events:auto;min-height:44px;padding:0 18px;font-size:14px;background:#0b1220cc}
-#reachFlag{position:fixed;transform:translate(-50%,-100%);z-index:3;pointer-events:none;display:inline-flex;align-items:center;gap:6px;
-  padding:4px 9px 4px 5px;background:#f6f2e8;color:#101a2c;border:2px solid #f6f2e8;border-radius:7px;
-  box-shadow:0 3px 12px #000c,0 0 0 2px #0b1220cc;white-space:nowrap}
-#reachFlag.wrong{border-color:#7a8391}
-#reachFlag.tap-ready{border-color:var(--gold);box-shadow:0 0 14px #ffd27acc,0 3px 12px #000c,0 0 0 2px #0b1220cc;animation:chipPulse .65s ease-in-out infinite alternate}
-@keyframes chipPulse{from{transform:translate(-50%,-100%) scale(1)}to{transform:translate(-50%,-100%) scale(1.07)}}
-#reachIcon{width:28px;height:19px;border-radius:2px;background:#333 no-repeat;flex:none;box-shadow:0 0 0 1px #0003}
-#reachName{font-size:14px;font-weight:800;line-height:1.1;letter-spacing:.01em}
-#reachWrong{display:inline-grid;place-items:center;width:20px;height:20px;color:#5c6675;flex:none}
-#reachWrong svg{width:17px;height:17px;display:block}
-#binGlow{position:fixed;transform:translate(-50%,-50%);z-index:3;pointer-events:none;width:78px;height:56px;border-radius:14px;
-  border:3px solid #ff6b5e;box-shadow:0 0 18px #ff6b5e,inset 0 0 12px #ff6b5e88;animation:binPulse .75s ease-in-out infinite alternate}
-#presentGlow{position:fixed;transform:translate(-50%,-50%);z-index:2;pointer-events:none;width:74px;height:62px;border-radius:16px;
-  border:2px solid #ffd27acc;box-shadow:0 0 20px #ffd27a99,inset 0 0 14px #ffd27a55;animation:presentPulse .7s ease-in-out infinite alternate}
-@keyframes presentPulse{from{opacity:.55;transform:translate(-50%,-50%) scale(.96)}to{opacity:.95;transform:translate(-50%,-50%) scale(1.05)}}
-@keyframes binPulse{from{opacity:.55;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
-#actionHint{position:fixed;transform:translate(-50%,-100%);z-index:3;pointer-events:none;background:#0b1220d8;color:var(--gold);
-  border:2px solid var(--gold);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:900;letter-spacing:.06em;transition:opacity .25s}
-#eventBanner{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 132px);transform:translateX(-50%);
-  background:#0b1220ee;border:2px solid var(--gold);border-radius:12px;padding:8px 16px;font-weight:800;font-size:16px;color:var(--gold);
-  white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px #000a}
-#eventPlane{display:none;font-size:18px}
-#eventBanner.takeoff #eventPlane{display:inline-block;animation:planeUp 1.6s ease-in forwards}
-@keyframes planeUp{0%{transform:translate(0,4px) rotate(-12deg);opacity:1}100%{transform:translate(28px,-18px) rotate(-25deg);opacity:0}}
-/* Upgrade pick screen between rounds. */
-#upNextWrap{display:flex;flex-direction:column;align-items:center;gap:6px}
-#upPlaneChip{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;background:#16243d;border:2px solid var(--gold);border-radius:10px;font-weight:800;font-size:18px;color:#fff}
-#upNextFlag{width:42px;height:28px;border-width:2px;flex:none}
-#upCards{display:grid;grid-template-columns:repeat(3,minmax(100px,156px));gap:10px;width:min(500px,94vw);justify-content:center}
-.up-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;min-height:164px;background:#16243d;color:var(--ink);
-  border:2px solid #ffd27a88;border-radius:14px;text-align:center;position:relative;transition:transform .12s,border-color .12s}
-.up-card:hover,.up-card:focus-visible{transform:translateY(-3px);border-color:var(--gold);background:#1d3050}
-.up-icon{width:52px;height:52px;display:grid;place-items:center}
-.up-icon svg{width:52px;height:52px}
-.up-name{font-size:15px;font-weight:800;line-height:1.2;color:#fff}
-.up-effect{font-size:13px;font-weight:800;color:var(--green);line-height:1.25}
-.up-key{position:absolute;top:6px;left:8px;font-size:11px;font-weight:800;color:var(--gold);opacity:.85}
-#countdownOverlay{position:fixed;inset:0;z-index:4;pointer-events:none;display:grid;place-items:center}
-#countdownNum{font-size:clamp(64px,18vw,110px);font-weight:900;color:var(--gold);text-shadow:0 0 8px #000,0 4px 18px #000e}
-#dropBox{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:700}
-#dropBox input{font:inherit;font-size:16px;width:min(260px,80vw);min-height:44px;padding:0 12px;text-align:center;border-radius:10px;
-  border:2px solid #ffffff55;background:#0b1220;color:var(--ink);-webkit-user-select:text;user-select:text;touch-action:auto}
-#dropBox input:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#endDrop{max-width:420px;font-size:15px;font-weight:800;color:var(--green)}
-#dropBox[hidden],#endDrop[hidden]{display:none}
-#shareOut{max-width:420px;word-break:break-word;-webkit-user-select:text;user-select:text}
-@media (max-width:420px){#upCards{grid-template-columns:1fr;width:min(320px,92vw)}.up-card{flex-direction:row;min-height:76px;text-align:left;padding:10px 14px}.up-icon{width:44px;height:44px;flex:none}.up-icon svg{width:44px;height:44px}.up-key{top:4px;right:8px;left:auto}}
-/* Short screens (phone in landscape): compact panels so Play and the links stay reachable (the panel also scrolls). */
-@media (max-height:480px){.panel{gap:8px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
-  .panel img,.panel .how+.muted{display:none}h1{font-size:24px}.how{font-size:14px;gap:2px 10px}
-  button,.btn{min-height:44px}#endScore{font-size:32px}#runEndLine{font-size:16px}}
-</style>
+<meta name="theme-color" content="#0c183d">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>North Pole Loading Dock · Air Travel Desk</title>
+<link rel="icon" href="assets/parcel.svg">
+<link rel="stylesheet" href="style.css">
+<script src="src/boot.js" defer></script>
 </head>
 <body>
-<canvas id="view" role="img" aria-label="Loading dock: presents ride a belt under a wrapper"></canvas>
-<div id="sr" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
-<div id="loading">Loading the dock...</div>
-
-<section id="start" class="panel">
-  <p id="startGoal" class="goal"></p>
-  <p id="startSub" class="goal-sub">Santa makes the real delivery on Christmas Eve.</p>
-  <img src="./assets/brand/atd-mark-96.png" alt="" width="64" height="64">
-  <h1><small>AIR TRAVEL DESK</small>North Pole Loading Dock</h1>
-  <div class="flagbox" id="startFlag"></div>
-  <div><b id="startFlight">-</b><div class="muted" id="startDoor"></div></div>
-  <div class="how">
-    <b>Tap:</b><span>wrap the present under the wrapper</span>
-    <b>Swipe up:</b><span>load a wrapped present</span>
-    <b>Swipe down:</b><span>bin a wrong flag (no wrap needed)</span>
-  </div>
-  <div class="muted" id="keys">Keys: Space, Up, Down. Mouse: click and drag.</div>
-  <label id="dropBox" hidden><span>Your first name on the stream (optional)</span>
-    <input id="dropName" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
-  <div class="row"><button id="play" disabled>Loading...</button><button class="ghost" id="howBtn">How to play</button><button class="ghost calmToggle" aria-pressed="false" hidden>Calm mode: off</button></div>
-  <div class="muted" id="best"></div>
-  <div class="muted"><a href="./credits.html">Credits</a></div>
-</section>
-
-<div id="hud" hidden>
-  <div id="top">
-    <div id="targetChip">
-      <div id="matchLabel">Match the flag</div>
-      <div id="flightFlag" class="flagbox"></div>
+<div id="boot" role="status">Opening the dock…</div>
+<template id="fallback"><p>The dock couldn’t open this time. <a href="https://www.youtube.com/@AirTravelDeskLive/live" rel="noreferrer">Watch the live stream</a></p></template>
+<noscript><style>#boot{display:none}</style><p>The dock needs JavaScript to open. <a href="https://www.youtube.com/@AirTravelDeskLive/live">Watch the live stream</a></p></noscript>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="flake" viewBox="0 0 64 64">
+    <path fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" d="M32 4v56m-8-50 8 8 8-8M24 54l8-8 8 8M8 18l48 28M9 28l11-3-3-11m30 36-3-11 11-3M8 46l48-28M17 50l3-11-11-3m46-8-11-3 3-11"/>
+  </symbol>
+  <symbol id="star" viewBox="0 0 64 64">
+    <path fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="6" d="m32 5 8.3 17.6L59 25 45.3 38l3.5 19L32 48 15.2 57l3.5-19L5 25l18.7-2.4Z"/>
+  </symbol>
+  <symbol id="tree" viewBox="0 0 64 64">
+    <path fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="5" d="M32 5 16 24h8L11 39h9L7 52h20v7h10v-7h20L44 39h9L40 24h8Z"/>
+  </symbol>
+  <symbol id="planeIcon" viewBox="0 0 24 24"><path d="m2 10 2 1 5-1 1-8 2-1 2 8 6-1c4 0 4 3 0 4l-6 1-3 8-2 1-1-8-5 1-2 3H0l1-5-1-4Z" fill="currentColor"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path fill="currentColor" d="M2 9q0-1 1-1h4l5-4q1-1 1 1v14q0 2-1 1l-5-4H3q-1 0-1-1Z"/><path d="M16 8q4 4 0 8m3-11q6.5 7 0 14" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M3 4v8l9 9 9-9-9-9H4q-1 0-1 1Z" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="currentColor"/></symbol>
+  <symbol id="gift" viewBox="0 0 28 28"><g fill="currentColor"><path d="M2 9h10v6H2zm14 0h10v6H16zM4 17h8v9H4zm12 0h8v9h-8z"/><path d="M14 9C12-2 1 3 7 8q2 2 7 1c11 1 10-8 4-6q-3 1-4 6Z" fill="none" stroke="currentColor" stroke-width="2.5"/></g></symbol>
+</defs>
+</svg>
+<main id="dock" hidden>
+  <canvas id="field" aria-hidden="true"></canvas>
+  <img class="plane" id="plane" src="assets/plane.svg" alt="Red ski plane with an open cargo hatch" draggable="false">
+  <img id="prop" src="assets/prop.svg" alt="" draggable="false">
+  <img id="mitten" src="assets/mitten.svg" alt="" draggable="false">
+  <img class="santa" id="santa" src="assets/santa.svg" alt="Santa waves from the snowy airfield" draggable="false">
+  <div id="weather" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+  <div id="hatch" aria-hidden="true"></div>
+  <div id="route"><svg><use href="#planeIcon"/></svg><b id="flight"></b><span class="arrow">→</span><span id="city"></span><span id="local"></span></div>
+  <header>
+    <h1><img src="assets/parcel.svg" width="54" height="54" alt=""><span><small>North Pole</small>Loading Dock</span></h1>
+    <nav aria-label="Game options">
+      <button id="sound" class="disk" aria-label="Sound" aria-pressed="true" title="Sound"><svg><use href="#speaker"/><path class="slash" d="M3 3l18 18" stroke="#ff8c7c" stroke-width="3" stroke-linecap="round"/></svg></button>
+      <button id="pause" class="disk" aria-label="Pause" title="Pause (P or Escape)"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.6"/><rect x="14" y="4" width="5" height="16" rx="1.6"/></svg></button>
+    </nav>
+  </header>
+  <section class="board" aria-label="Round progress">
+    <div id="cargo">
+      <div><svg><use href="#gift"/></svg>Loaded</div>
+      <strong><span id="loaded">0</span><span class="split">/</span><span id="quota">10</span></strong>
+      <div class="rail"><i id="fill"></i></div>
     </div>
-    <div id="banner">
-      <div id="flightMeta"><span id="roundBadge">R1</span><span id="flightNo">SF00</span></div>
-      <div id="flightCity">-</div>
+    <div id="timer" role="timer">
+      <div><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 1v2m8 1-2 2m-6 2v4l3 1"/></svg><span id="timerTitle">Time</span></div>
+      <strong id="seconds">0:25</strong>
     </div>
-    <div id="scoreCorner">
-      <div id="scorebox"><div id="score">0</div><span id="combo"></span></div>
-      <div id="timerRingWrap" aria-label="Time left">
-        <svg id="timerRingSvg" viewBox="0 0 72 72" aria-hidden="true">
-          <circle id="timerRingBg" cx="36" cy="36" r="30"/>
-          <circle id="timerRing" cx="36" cy="36" r="30"/>
-        </svg>
-        <span id="time">30</span>
-      </div>
+    <div id="chain">
+      <div><svg viewBox="0 0 24 24"><path d="M11 1q1 5-4 9l-2-2q-6 13 7 15 12-1 9-14l-3 4Q18 5 11 1Z" fill="#ff8f35"/><path d="M12 12q-1 4-4 5 0 6 5 5 7-2-1-10" fill="#ffec83"/></svg>Streak</div>
+      <strong id="streak">0</strong>
+      <div id="pips" aria-hidden="true"></div>
     </div>
+  </section>
+  <div id="station" aria-hidden="true">
+    <div class="halo"></div>
+    <div id="line"></div>
   </div>
-  <div id="corner"><button id="pauseBtn" aria-label="Pause">Pause</button><button id="mute">Sound on</button><button id="done">End</button></div>
-  <div id="eventBanner" hidden><span id="eventPlane" aria-hidden="true">&#9992;</span><span id="eventText"></span></div>
-  <div id="hold"><div id="holdFill"></div><div id="holdText">0 / 6</div></div>
-</div>
-<div id="reachFlag" hidden aria-hidden="true"><span id="reachIcon"></span><span id="reachName"></span><span id="reachWrong" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20l1-13"/><path d="M10 11v6M14 11v6"/></svg></span></div>
-<div id="binGlow" hidden aria-hidden="true"></div>
-<div id="presentGlow" hidden aria-hidden="true"></div>
-<div id="actionHint" hidden></div>
-<div id="ghostHand" hidden aria-hidden="true">
-  <div id="ghostStage">
-    <div id="ghostRing"></div>
-    <svg id="ghostSvg" viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M21 7a3 3 0 0 1 6 0v14h2a3 3 0 0 1 3 3v1h2a3 3 0 0 1 3 3v7a11 11 0 0 1-11 11h-4a10 10 0 0 1-9.4-6.6l-3.8-9.8a3 3 0 0 1 5.3-2.6L18 27V7z" fill="#f4efe4" stroke="#101a2c" stroke-width="2.5" stroke-linejoin="round"/>
-    </svg>
+  <div id="flights" aria-hidden="true"></div>
+  <section id="console" aria-label="Wrapping station">
+    <h2 id="cue">Tap the matching wrap</h2>
+    <div id="wraps" role="group" aria-label="Choose matching paper"></div>
+    <div class="options">
+      <button id="calm" aria-pressed="false"><i></i>Calm mode</button>
+      <button id="tagBtn"><svg><use href="#tag"/></svg><span id="tagText">Add your name</span></button>
+      <a id="creditsLink" href="./credits.html">Credits</a>
+    </div>
+  </section>
+  <span class="sr" aria-live="polite" id="announce"></span>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="ticket">
+    <div class="ticketTop"><img src="assets/parcel.svg" alt=""><span id="stamp"></span></div>
+    <h2 id="sheetTitle"></h2>
+    <div id="result" hidden>
+      <p id="reason"></p>
+      <div class="boarding"><div id="aboard"></div><div id="takeoff"></div></div>
+      <p id="record"></p>
+      <button class="primary" id="again">Play again</button>
+      <button class="simple" id="share">Share</button>
+      <p id="shareOut" hidden></p>
+      <p id="report" role="status" hidden></p>
+    </div>
+    <div id="break">
+      <p id="instructions"></p>
+      <button class="primary" id="resume">Resume</button>
+      <button id="endEarly" class="simple">Finish round</button>
+    </div>
+    <div id="nameArea">
+      <label for="name"><svg><use href="#tag"/></svg><span id="nameLabel">Sign your present</span></label>
+      <p>Your present can show on the live stream.</p>
+      <input type="text" id="name" placeholder="First name (optional)" autocomplete="off" maxlength="16" autocapitalize="words" enterkeyhint="done" spellcheck="false" aria-describedby="privacy">
+      <small id="privacy">Only add a name you’re happy to show publicly. It stays on this device.</small>
+    </div>
+    <button class="primary" id="saveTag" hidden>Back to the dock</button>
+    <a id="watch" target="_blank" rel="noopener noreferrer"><span></span> Watch the live stream</a>
+    <p class="brand"><img src="assets/brand/atd-mark-96.png" alt="" width="28" height="28">Air Travel Desk · <a href="./credits.html">Credits</a></p>
   </div>
-  <div id="ghostWord">TAP</div>
-  <div id="ghostSub" hidden></div>
-  <div id="ghostKey">Space</div>
-</div>
-<div id="tut" hidden>
-  <button id="skipTut" class="ghost">Skip</button>
-</div>
-<div id="countdownOverlay" hidden><div id="countdownNum">3</div></div>
-<div id="floats"></div>
-
-<section id="upgradePanel" class="panel" role="dialog" aria-label="Pick an upgrade" hidden>
-  <h2 id="upTitle">Round cleared!</h2>
-  <div id="upNextWrap">
-    <div id="upPlaneChip"><span id="upNextFlag" class="flagbox" aria-hidden="true"></span><span id="upNextFlight"></span></div>
-    <p id="upNext" class="goal"></p>
-  </div>
-  <div id="upCards"></div>
-  <div class="muted">Pick 1 upgrade<span class="up-keys"> (keys 1 / 2 / 3)</span></div>
-</section>
-
-<section id="pausePanel" class="panel" role="dialog" aria-label="Paused" hidden>
-  <h2>Paused</h2>
-  <p id="pauseGoal" class="goal"></p>
-  <div class="row">
-    <button id="resumeBtn">Resume</button>
-    <button class="ghost" id="restartBtn">Restart</button>
-    <button class="ghost" id="pauseHowBtn">How to play</button>
-  </div>
-</section>
-
-<section id="end" class="panel" role="dialog" aria-label="Run over" hidden>
-  <div id="runEndLine"></div>
-  <div id="runEndReason" hidden></div>
-  <div id="endScore" tabindex="-1">0</div>
-  <div class="muted" id="endBest"></div>
-  <div id="endLine"></div>
-  <div id="endNextFlight" class="muted" hidden></div>
-  <div id="endDrop" role="status" hidden></div>
-  <div class="stats"><div><b id="stLoaded">0</b>loaded</div><div><b id="stCombo">x1</b>best combo</div><div><b id="stAcc">0%</b>accuracy</div></div>
-  <div class="muted" id="stMissed"></div>
-  <div class="muted" id="shareOut" hidden></div>
-  <div class="row"><button id="again">Play again</button><button class="ghost" id="share">Share</button><button class="ghost calmToggle" id="endCalm" hidden>Calm mode: off</button></div>
-  <div class="row">
-    <a class="btn ghost" id="watch" href="#" target="_blank" rel="noopener">Watch the stream</a>
-    <a class="btn ghost" id="seeFlight" href="#" hidden>See the flight</a>
-  </div>
-  <div class="muted"><a href="./credits.html">Credits</a></div>
-</section>
-<script type="module" src="./src/main.js?v=b9b526f4"></script>
+</dialog>
 </body>
 </html>
