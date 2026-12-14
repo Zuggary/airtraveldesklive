@@ -45,7 +45,18 @@ function render() {
   if (last) $('justNow').textContent = 'Just now: ' + last.name + ' +' + num(last.packages) + ' (' + num(last.total) + ' today)';
   const record = Math.max(bestDay(), me.total);
   $('youToday').textContent = record ? you + ' · Your best day: ' + num(record) : you;
+  place();
 }
+
+// The flight chip sits at a different height on each screen, so the leader line is put just above wherever it is.
+function place() {
+  const pill = $('todayPill'), route = $('route');
+  if (pill.hidden || !route.offsetTop) return;
+  pill.style.top = Math.max(0, route.offsetTop - pill.offsetHeight - 6) + 'px';
+}
+new ResizeObserver(() => requestAnimationFrame(place)).observe(dock);
+new ResizeObserver(() => requestAnimationFrame(place)).observe($('route'));
+addEventListener('resize', () => setTimeout(place, 100));
 
 let busy = false;
 async function refresh() {
