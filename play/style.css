@@ -204,3 +204,34 @@ dialog::backdrop{background:#081334a8;backdrop-filter:blur(3px)}
 #dock.light .crate:not(:first-child){opacity:.71}
 #dock.light .hand{animation:none}
 #dock.light #flights{contain:layout paint}
+
+/* Air Travel Desk brand: the website's fonts and colours (tokens.css). */
+@font-face{font-family:ATDDisplay;src:url(assets/fonts/barlow-condensed-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:ATDText;src:url(assets/fonts/public-sans-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+html,body{font-family:ATDText,system-ui,sans-serif;color:#eef1f5}
+h1,.ticket h2,.board strong,#stamp,#leaders h3,#leaderList b{font-family:ATDDisplay,system-ui,sans-serif;letter-spacing:.01em}
+h1{-webkit-text-stroke:0;color:#f6f1e3}
+h1 small{color:#8fcbff;letter-spacing:.14em;font-size:.56em}
+h1 img.atd{width:1.9em;height:1.9em;border-radius:22%}
+a{color:#8fcbff}
+.board,#route,.disk{background:#0e1319ee;border-color:#2c3746}
+.ticket{background:linear-gradient(160deg,#1b2430,#0e1319 45%,#080b0f);border-color:#2c3746}
+.boarding{background:#f6f1e3;color:#080b0f}
+.boarding:before,.boarding:after{background:#111720}
+.primary{background:linear-gradient(#ffd45c,#f5b301);color:#1b1400;border-color:#ffe08a;box-shadow:0 5px #8a6500,0 8px #080b0f}
+#share{border-color:#2c3746;background:#151c25}
+#nameArea{border-top-color:#2c3746}
+#nameArea input{background:#080b0f;border-color:#2c3746}
+.livePill{display:flex;align-items:center;gap:6px;align-self:center;padding:0 12px;min-height:36px;border-radius:999px;background:#0e1319ee;border:2px solid #2c3746;color:#eef1f5;text-decoration:none;font-size:14px;font-weight:700}
+.livePill i{width:9px;height:9px;border-radius:50%;background:#ff5a47}
+#todayPill{position:absolute;left:50%;transform:translateX(-50%);top:calc(20.5dvh + env(safe-area-inset-top));max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.3em .8em;border-radius:999px;background:#0e1319ee;border:1px solid #2c3746;color:#ffd45c;font-size:clamp(12px,1.8dvh,16px);font-weight:700;pointer-events:none}
+#leaders{margin:10px 0 6px;padding:8px 10px 4px;border-radius:12px;background:#151c25;border:1px solid #2c3746}
+#leaders h3{margin:0 0 4px;font-size:19px;color:#ffd45c;text-transform:uppercase;letter-spacing:.06em}
+#leaderList{list-style:none;margin:0;padding:0;counter-reset:n}
+#leaderList li{counter-increment:n;display:flex;gap:8px;align-items:baseline;padding:2px 4px;border-bottom:1px solid #2c3746;font-size:15px}
+#leaderList li:before{content:counter(n);color:#8391a3;width:1.2em}
+#leaderList li span{flex:1;text-align:left}
+#leaderList li b{font-size:19px}
+#leaderList li.me{color:#ffd45c}
+.ticket #leaders p{margin:4px auto;font-size:14px}
+@media(max-height:760px){#leaderList li:nth-child(n+4){display:none}}

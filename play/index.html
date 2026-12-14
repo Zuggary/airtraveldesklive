@@ -10,6 +10,7 @@
 <link rel="icon" href="assets/parcel.svg">
 <link rel="stylesheet" href="style.css">
 <script src="src/boot.js" defer></script>
+<script type="module" src="src/leaders.js"></script>
 </head>
 <body>
 <div id="boot" role="status">Opening the dock…</div>
@@ -42,8 +43,9 @@
   <div id="hatch" aria-hidden="true"></div>
   <div id="route"><svg><use href="#planeIcon"/></svg><b id="flight"></b><span class="arrow">→</span><span id="city"></span><span id="local"></span></div>
   <header>
-    <h1><img src="assets/parcel.svg" width="54" height="54" alt=""><span><small>North Pole</small>Loading Dock</span></h1>
+    <h1><img class="atd" src="assets/brand/atd-logo.svg" width="54" height="54" alt="Air Travel Desk logo"><span><small>Air Travel Desk</small>North Pole Dock</span></h1>
     <nav aria-label="Game options">
+      <a class="livePill" href="https://www.youtube.com/@AirTravelDeskLive/live" target="_blank" rel="noopener noreferrer"><i></i>Live</a>
       <button id="sound" class="disk" aria-label="Sound" aria-pressed="true" title="Sound"><svg><use href="#speaker"/><path class="slash" d="M3 3l18 18" stroke="#ff8c7c" stroke-width="3" stroke-linecap="round"/></svg></button>
       <button id="pause" class="disk" aria-label="Pause" title="Pause (P or Escape)"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.6"/><rect x="14" y="4" width="5" height="16" rx="1.6"/></svg></button>
     </nav>
@@ -69,6 +71,7 @@
     <div id="line"></div>
   </div>
   <div id="flights" aria-hidden="true"></div>
+  <div id="todayPill" hidden></div>
   <section id="console" aria-label="Wrapping station">
     <h2 id="cue">Tap the matching wrap</h2>
     <div id="wraps" role="group" aria-label="Choose matching paper"></div>
@@ -89,6 +92,13 @@
       <div class="boarding"><div id="aboard"></div><div id="takeoff"></div></div>
       <p id="record"></p>
       <button class="primary" id="again">Play again</button>
+      <section id="leaders" aria-label="Today’s top loaders">
+        <h3>Today’s top loaders</h3>
+        <ol id="leaderList"></ol>
+        <p id="justNow" hidden></p>
+        <p id="leaderHook"></p>
+        <p id="youToday"></p>
+      </section>
       <button class="simple" id="share">Share</button>
       <p id="shareOut" hidden></p>
       <p id="report" role="status" hidden></p>
@@ -106,7 +116,7 @@
     </div>
     <button class="primary" id="saveTag" hidden>Back to the dock</button>
     <a id="watch" target="_blank" rel="noopener noreferrer"><span></span> Watch the live stream</a>
-    <p class="brand"><img src="assets/brand/atd-mark-96.png" alt="" width="28" height="28">Air Travel Desk · <a href="./credits.html">Credits</a></p>
+    <p class="brand"><img src="assets/brand/atd-mark-96.png" alt="" width="28" height="28"><a href="/">airtraveldesklive.com</a> · <a href="./credits.html">Credits</a></p>
   </div>
 </dialog>
 </body>
