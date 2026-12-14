@@ -196,8 +196,10 @@ export async function start() {
     ring(g.won?'win':'short');
     response.then(data=>{
       if(current!==g || !data || data.flight!==f.flight || !Number.isInteger(data.total) || data.total<0) return;
-      const drop=data.drop && typed && data.name===typed;
-      text('report',(drop?typed+' · Gift tag accepted. ':'')+f.flight+' total: '+plural(data.total));
+      // the server keeps one common first name; say which, or why none, never drop a typed name silently
+      const tag=!(data.drop && typed) ? '' : data.name ? 'Gift tag saved as '+data.name+'. ' :
+        'Name not shown: try another first name, letters only. ';
+      text('report',tag+f.flight+' total: '+plural(data.total));
       $('report').hidden=false;
     }).catch(()=>{});
     const delay=manual||reduced?0:620;

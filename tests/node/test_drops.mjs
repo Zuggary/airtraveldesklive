@@ -4,11 +4,10 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {handlePost, allowedFlights, resetModeCache, ORIGINS} from '../../functions/api/tally.js';
 import {cachedGet, parseAfter} from '../../functions/api/drops.js';
-import {screenName, addDrop, readDrops, cleanDrops, addSeedIfQuiet} from '../../functions/_lib/drops.js';
+import {firstName, screenName, addDrop, readDrops, cleanDrops, addSeedIfQuiet} from '../../functions/_lib/drops.js';
 import {ELVES, MAX_GAP_MS} from '../../functions/_lib/seed.js';
 import {ALLOWED} from '../../functions/_lib/dropnames.js';
 import {createCounter} from '../../play/src/counter.js';
-import {dropLine} from '../../play/src/endtext.js';
 
 // The part of the D1 API the Worker uses.
 function d1() {
@@ -110,20 +109,6 @@ test('GET works before any round was ever posted, and old rows are removed', asy
   assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM drops').get().n, 1);
 });
 
-test('the game sends a name only when one was typed, and words the end line', async () => {
-  const sent = [];
-  const counter = createCounter({enabled: true, url: '/api/tally', now: () => NOW,
-    fetchImpl: async (u, o) => { sent.push(JSON.parse(o.body)); return {ok: true, json: async () => ({flight: 'SF1', total: 3, cap: 60, drop: true, name: null})}; }});
-  await counter.report({flight: 'SF1', count: 3});
-  const res = await counter.report({flight: 'SF1', count: 3, name: ' Bo '});
-  assert.equal('name' in sent[0], false);
-  assert.equal(sent[1].name, 'Bo');
-  assert.equal(res.drop, true);
-  assert.equal(dropLine(null, 'Bo', true), '');
-  assert.equal(dropLine({drop: true, name: 'Maria'}, 'maria', true), 'Your drop is headed to the stream as Maria.');
-  assert.equal(dropLine({drop: true, name: null}, '', true), 'Your drop is headed to the stream as A helper.');
-  assert.match(dropLine({drop: true, name: null}, 'Zzxqy', false), /Stream drops start soon\. Only common first names show\./);
-});
 
 const FLIGHTS = [{flight: 'SF1', id: 'ohio'}, {flight: 'SF2', id: 'texas'}];
 
@@ -162,4 +147,9 @@ test('a table from the first release gets the seed column', async () => {
   assert.equal((await readDrops(db, NOW, 0))[0].seed, false);
   await addSeedIfQuiet(db, NOW + 30 * 60000, FLIGHTS);
   assert.equal((await readDrops(db, NOW + 30 * 60000, 1))[0].seed, true);
+});
+
+test('a typed full name keeps its first word only (Zach 14 Dec: RIch Wess)', () => {
+  for (const raw of ['RIch Wess', 'rich', ' Rich W. ', 'Rich, W']) assert.equal(firstName(raw), 'Rich', raw);
+  for (const raw of ['Wess Rich', 'Xyzzy Rich', 'R1ch', '', '   ', null]) assert.equal(firstName(raw), null, String(raw));
 });

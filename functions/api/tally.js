@@ -4,7 +4,7 @@ import {scheduleConfig, destinationState, flightOf} from '../_lib/schedule.js';
 import {departureAt, nextDeparture} from '../_lib/mods/lib/departure.js';
 import {timestamp} from '../_lib/config.js';
 import {departuresJson, destinationsJson} from '../_lib/data.js';
-import {screenName, addDrop, cleanDrops, NAME_MAX} from '../_lib/drops.js';
+import {firstName, addDrop, cleanDrops, NAME_MAX} from '../_lib/drops.js';
 import {elves, deadlineMs, TARGET} from '../../shared/elves.js';
 import {ccOfPlace, allCountryCodes} from '../../shared/countries.js';
 
@@ -128,7 +128,7 @@ export async function handlePost(request, env, nowMs = Date.now()) {
     const reply = {flight: b.flight, total: fp + (fresh ? b.count : 0), cap: 60};
     if (fresh) {
       // Outside the batch on purpose: a failed drop row never loses the count.
-      const name = screenName(b.name);
+      const name = firstName(b.name);
       try {
         await addDrop(db, nowMs, {name, packages: b.count, flight: b.flight, place: f.id});
         Object.assign(reply, {drop: true, name});

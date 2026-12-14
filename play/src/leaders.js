@@ -21,7 +21,7 @@ let data = {top: [], last: null}, off = false;
 
 function render() {
   const me = mine(), top = Array.isArray(data.top) ? data.top.slice(0, 3) : [], lead = top[0];
-  const name = String($('name').value || '').trim().toLowerCase();
+  const name = String($('name').value || '').trim().split(/\s+/)[0].replace(/[.,!]+$/, '').toLowerCase();
   const you = 'You today: ' + num(me.total);
   $('todayPill').textContent = lead ? 'Today’s leader: ' + lead.name + ' ' + num(lead.total) + ' · ' + you : you;
   $('todayPill').hidden = off || (!lead && !me.total) || !['', 'ready', undefined].includes(dock.dataset.phase);

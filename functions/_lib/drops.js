@@ -6,6 +6,12 @@ import {seedDue, seedRow, REAL_WINDOW_MS} from './seed.js';
 export const NAME_MAX = 16, FRESH_MS = 15 * 60000, KEEP_MS = 24 * 3600000, PAGE = 20;
 
 // '' or anything refused -> null. The stored spelling is Capitalised, never the visitor's own casing.
+// What a player typed -> the one name that may be shown: the first word only ('Rich Wess', 'Rich W.' -> 'Rich'), then screenName.
+export function firstName(raw) {
+  if (typeof raw !== 'string') return null;
+  return screenName(raw.trim().split(/\s+/)[0].replace(/[.,!]+$/, ''));
+}
+
 export function screenName(raw) {
   if (typeof raw !== 'string') return null;
   const name = raw.trim();
