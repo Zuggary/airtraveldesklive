@@ -5,7 +5,7 @@ import {screenName} from './drops.js';
 export const ZONE = 'America/Los_Angeles';
 export const LEADER_SQL = {
   top: 'SELECT name, SUM(packages) AS total, COUNT(*) AS plays, MAX(packages) AS best FROM drops WHERE seed = 0 AND name IS NOT NULL AND t_utc >= ?1 GROUP BY name ORDER BY total DESC, name LIMIT 5',
-  last: 'SELECT a.id AS id, a.name AS name, a.packages AS packages, a.t_utc AS t_utc, (SELECT SUM(b.packages) FROM drops b WHERE b.seed = 0 AND b.name = a.name AND b.t_utc >= ?1) AS total FROM drops a WHERE a.seed = 0 AND a.name IS NOT NULL AND a.t_utc >= ?1 ORDER BY a.id DESC LIMIT 1'
+  last: 'SELECT a.id AS id, a.name AS name, a.packages AS packages, a.t_utc AS t_utc, (SELECT SUM(b.packages) FROM drops b WHERE b.seed = 0 AND b.name = a.name AND b.t_utc >= ?1) AS total FROM (SELECT id, name, packages, t_utc FROM drops WHERE seed = 0 AND name IS NOT NULL AND t_utc >= ?1 ORDER BY id DESC LIMIT 1) a'
 };
 
 // Midnight Pacific at the start of the Pacific day that holds nowMs: the daily reset.
