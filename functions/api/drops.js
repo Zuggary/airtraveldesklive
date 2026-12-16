@@ -2,6 +2,7 @@
 // Reads no request header. One D1 read per data centre per 5 s for each value of after.
 import {readDrops, addSeedIfQuiet} from '../_lib/drops.js';
 import {allowedFlights, modeState} from './tally.js';
+import {counted} from '../_lib/meter.js';
 
 export const CACHE_BASE = 'https://airtraveldesklive.com/api/drops?v=1&after=';
 const json = (body, status, cache) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json', 'cache-control': cache}});
@@ -39,4 +40,4 @@ export async function cachedGet(url, env, waitUntil = p => p, cache = globalThis
   return res;
 }
 
-export const onRequestGet = ctx => cachedGet(ctx.request.url, ctx.env, p => ctx.waitUntil(p));
+export const onRequestGet = ctx => counted('drops', ctx, env => cachedGet(ctx.request.url, env, p => ctx.waitUntil(p)));

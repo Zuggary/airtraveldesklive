@@ -1,6 +1,7 @@
 // GET /api/leaders: today's top named loaders and the latest named play. Reads no request header, writes nothing.
 // One D1 read per data centre per 10 s. Off switch: LEADERS = "0".
 import {readLeaders} from '../_lib/leaders.js';
+import {counted} from '../_lib/meter.js';
 
 export const CACHE_KEY = 'https://airtraveldesklive.com/api/leaders?v=1';
 const json = (body, status, cache) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json', 'cache-control': cache}});
@@ -24,4 +25,4 @@ export async function cachedGet(env, waitUntil = p => p, cache = globalThis.cach
   return res;
 }
 
-export const onRequestGet = ctx => cachedGet(ctx.env, p => ctx.waitUntil(p));
+export const onRequestGet = ctx => counted('leaders', ctx, env => cachedGet(env, p => ctx.waitUntil(p)));

@@ -5,6 +5,7 @@ import {departureAt, nextDeparture} from '../_lib/mods/lib/departure.js';
 import {timestamp} from '../_lib/config.js';
 import {departuresJson, destinationsJson} from '../_lib/data.js';
 import {firstName, addDrop, cleanDrops, NAME_MAX} from '../_lib/drops.js';
+import {counted, register} from '../_lib/meter.js';
 import {elves, deadlineMs, TARGET} from '../../shared/elves.js';
 import {ccOfPlace, allCountryCodes} from '../../shared/countries.js';
 
@@ -51,6 +52,8 @@ export const SQL = {
   places: 'SELECT id, players FROM place',
   flights: 'SELECT flight, players FROM flight WHERE day = ?1'
 };
+
+register('tally', SQL);
 
 const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json', 'cache-control': 'no-store', ...extra}});
@@ -167,7 +170,7 @@ export async function handleGet(env, nowMs = Date.now()) {
   }
 }
 
-export const onRequestPost = ({request, env}) => handlePost(request, env);
+export const onRequestPost = ctx => counted('post', ctx, env => handlePost(ctx.request, env));
 // GET goes through the Cache API: Pages Functions responses are not edge-cached by max-age alone (laneR2, TALLY-4).
 // One D1 read per data centre per 15 s at most, however many pages or polls ask.
 export const CACHE_KEY = 'https://airtraveldesklive.com/api/tally?v=1';
@@ -180,4 +183,4 @@ export async function cachedGet(env, waitUntil = p => p, cache = globalThis.cach
   if (cache && res.status === 200) waitUntil(cache.put(CACHE_KEY, res.clone()).catch(() => {}));
   return res;
 }
-export const onRequestGet = ctx => cachedGet(ctx.env, p => ctx.waitUntil(p)); // keep waitUntil bound to its context (laneR2 TALLY-5)
+export const onRequestGet = ctx => counted('tally', ctx, env => cachedGet(env, p => ctx.waitUntil(p))); // keep waitUntil bound to its context (laneR2 TALLY-5)

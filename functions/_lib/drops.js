@@ -2,6 +2,7 @@
 // A name is kept only when it is a common first name from the allow list; anything else is stored as null.
 import {ALLOWED, BLOCKED, BLOCKED_PART} from './dropnames.js';
 import {seedDue, seedRow, REAL_WINDOW_MS} from './seed.js';
+import {register} from './meter.js';
 
 export const NAME_MAX = 16, FRESH_MS = 15 * 60000, KEEP_MS = 24 * 3600000, PAGE = 20;
 
@@ -36,6 +37,8 @@ export const SQL = {
   after: 'SELECT id, t_utc, name, packages, flight, place, seed FROM (SELECT id, t_utc, name, packages, flight, place, seed FROM drops WHERE t_utc >= ?2 AND id > ?1 ORDER BY t_utc, id LIMIT ' + PAGE + ') ORDER BY id',
   clean: 'DELETE FROM drops WHERE id IN (SELECT id FROM drops WHERE t_utc < ?1 ORDER BY t_utc LIMIT 50)'
 };
+
+register('drops', SQL);
 
 const iso = ms => new Date(ms).toISOString();
 const noTable = err => /no such table/i.test(String(err?.message ?? err));
