@@ -2,6 +2,7 @@
   "use strict";
 
   var A = window.ATD;
+  var PAGES = (A && A.AIRPORT_PAGES) || new Set();
   var SLOW_MS = 30 * 60000;
   var STALE_MIN = A.STALE_MIN;   // one limit for "live" wording; lib.js and the Python build use the same 30
   var DOWNTIME_URL = "https://www.downtimecredit.com/flights/?utm_source=airtraveldesklive";
@@ -317,7 +318,7 @@
     var card = el("article", "event-card" + (night ? " event-card--night" : stop ? " event-card--stop" : ""));
     var h3 = el("h3", "event-title");
     var lk = el("a", "ev-link");
-    lk.href = /^[A-Z]{3}$/.test(code) && (allByCode[code] || byCode[code]) ? "/airports/" + code : "/airports/";
+    lk.href = /^[A-Z]{3}$/.test(code) && (allByCode[code] || PAGES.has(code)) ? "/airports/" + code : "/airports/";
     lk.appendChild(el("span", "ev-code", code));
     var place = el("span", "ev-place", name);
     place.title = name;
@@ -602,7 +603,7 @@
   function initSearch() {
     var input = $("airport-search"), list = $("search-results"), empty = $("search-empty");
     var status = $("search-status");
-    var res = [], active = 0;
+    var res = [], active = 0, noMatch = empty.textContent;
     function go(a) { if (a) { setLast(a.code); window.location.href = "/airports/" + a.code; } }
     function draw() {
       list.textContent = "";
@@ -623,8 +624,18 @@
       var q = input.value;
       empty.hidden = true;
       if (!A.norm(q)) { res = []; list.hidden = true; list.textContent = ""; status.textContent = ""; return; }
+      var code = A.canonicalAirportCode(q);
+      var directoryOnly = !allByCode[code] && PAGES.has(code);
       res = A.searchAirports(allAirports, q).slice(0, 6);
       active = 0;
+      empty.textContent = noMatch;
+      if (directoryOnly || (!res.length && allAirports.length < PAGES.size)) {
+        var link = el("a", "tap", directoryOnly ? "Open the " + code + " page" : "No match in the loaded airports. See the list of 100.");
+        link.href = directoryOnly ? "/airports/" + code : "/airports/";
+        empty.textContent = "";
+        empty.appendChild(link);
+        empty.hidden = false;
+      }
       if (!res.length) {
         list.hidden = true;
         list.textContent = "";
@@ -644,6 +655,7 @@
         active = (active + (e.key === "ArrowDown" ? 1 : -1) + res.length) % res.length;
         draw();
       } else if (e.key === "Enter") {
+        if (!empty.hidden && empty.firstElementChild) { e.preventDefault(); empty.firstElementChild.click(); return; }
         var all = res.length ? res : A.searchAirports(allAirports, input.value);
         if (all.length) { e.preventDefault(); list.hidden = true; go(all[Math.min(active, all.length - 1)]); }
       } else if (e.key === "Escape") { input.value = ""; run(); }
@@ -1366,7 +1378,10 @@
       var rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
       var best = null, bd = 24;
       mapMarkers.forEach(function (m) { var d = Math.hypot(m.x - x, m.y - y); if (d <= bd) { bd = d; best = m; } });
-      if (best && !byCode[best.code] && !allByCode[best.code]) { window.location.href = "/airports/" + best.code; return; }
+      if (best && !allByCode[best.code]) {
+        window.location.href = PAGES.has(best.code) ? "/airports/" + best.code : "/airports/";
+        return;
+      }
       if (best) { openAirport(best.code, true); }
     });
     canvas.addEventListener("pointermove", function (e) {

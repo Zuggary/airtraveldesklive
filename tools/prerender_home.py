@@ -29,7 +29,7 @@ except ImportError:  # run as a script: tools/ is on the path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from desk.airports import airport_rows, canonical_code  # noqa: E402
+from desk.airports import BUSIEST_100, airport_rows, canonical_code  # noqa: E402
 
 HOME_TZ = "America/New_York"
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -165,7 +165,8 @@ def national_summary(airports: list[dict[str, Any]], as_of: str = "", events: li
         headline = f"{label} at {programs[0][0]} and {programs[1][0]}."
     else:
         headline = " ".join(f"{labels[kind]} at {code}." for code, kind in programs)
-    covered = {canonical_code(airport.get("code")) for airport in airports}
+    # A partial card file does not put a directory airport outside the busiest 100.
+    covered = set(BUSIEST_100).union(canonical_code(airport.get("code")) for airport in airports)
     if airports and not any(code in covered for code, _ in programs):
         headline += " The 100 busiest are clear."
     return headline
@@ -336,8 +337,7 @@ def render_events(state: dict[str, Any], by_code: dict[str, Any], updated_utc: s
         if not why and kind == "closure":
             why = f"Listed reopening about {night['reopen']} local time" if night else closure_listing(ev, now)
         reason_title = f' title="{_esc(why)}"' if why else ""
-        # Only airports in the data file (the 100 busiest) have a page; other FAA codes (OPF) link to the index, never a 404.
-        href = f"/airports/{code}" if re.fullmatch(r"[A-Z]{3}", code) and code in by_code else "/airports/"
+        href = f"/airports/{code}" if re.fullmatch(r"[A-Z]{3}", code) and (code in by_code or code in BUSIEST_100) else "/airports/"
         slug, label = {
             "ground_stop": ("ground-stop.html", "What is a ground stop?"),
             "ground_delay": ("ground-delay.html", "What is a ground delay?"),

@@ -30,6 +30,15 @@
   }
   // END CARD REASON MAPPER
 
+  // Published directory, independent of partial status cards. Checked against airports/index.html.
+  var AIRPORT_PAGES = new Set((
+    "ABQ ALB ANC ATL AUS BDL BHM BNA BOI BOS BTV BUF BUR BWI CHS CLE CLT CMH COS CVG " +
+    "DAL DAY DCA DEN DFW DJT DSM DTW ELP EWR FAT FLL GEG GRR GSO HNL HOU HSV IAD IAH " +
+    "ICT IND JAX JFK KOA LAS LAX LEX LGA LGB LIH LIT MCI MCO MDW MEM MHT MIA MKE MSN " +
+    "MSP MSY MYR OAK OGG OKC OMA ONT ORD ORF PDX PHL PHX PIT PNS PSP PVD PWM RDU RIC " +
+    "RNO ROC RSW SAN SAT SAV SDF SEA SFO SJC SLC SMF SNA SRQ STL SYR TPA TUL TUS TYS"
+  ).split(" "));
+
   // Extra words people type for an airport. A search aid only.
   var ALIASES = {
     ORD: "ohare o hare", LGA: "la guardia laguardia", DCA: "reagan national washington",
@@ -282,7 +291,7 @@
       headline = programs.map(function (a) { return labels[a[1]] + " at " + a[0] + "."; }).join(" ");
     }
     var covered = new Set(airports.map(function (a) { return canonicalAirportCode(a.code); }));
-    if (airports.length && !programs.some(function (a) { return covered.has(a[0]); })) {
+    if (airports.length && !programs.some(function (a) { return covered.has(a[0]) || AIRPORT_PAGES.has(a[0]); })) {
       headline += " The 100 busiest are clear.";
     }
     return headline;
@@ -545,6 +554,7 @@
   function pct(n, digits) { return (n == null || !isFinite(n)) ? "" : Number(n).toFixed(digits == null ? 1 : digits) + "%"; }
 
   return {
+    AIRPORT_PAGES: AIRPORT_PAGES,
     norm: norm, searchAirports: searchAirports, minutesOf: minutesOf, fmtMinutes: fmtMinutes,
     fmtFaaDuration: fmtFaaDuration, countdown: countdown, nationalSummary: nationalSummary, homePrograms: homePrograms, outsideLead: outsideLead, troubleLine: troubleLine, reasonWords: reasonWords, reasonText: reasonText, dateline: dateline,
     listedUtc: listedUtc, closureSchedule: closureSchedule, isScheduledOnly: isScheduledOnly, faaAgePlain: faaAgePlain, kindLabel: kindLabel, impactText: impactText, safeUrl: safeUrl, airportFromSearch: airportFromSearch, canonicalAirportCode: canonicalAirportCode,

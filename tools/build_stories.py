@@ -2838,6 +2838,7 @@ def build_stories_index() -> str:
         '  <meta name="viewport" content="width=device-width, initial-scale=1">',
         "  <title>Data stories | Air Travel Desk</title>",
         '  <meta name="description" content="Interactive reporting built from TSA checkpoint travel counts and FAA airport status archives.">',
+        f'  <meta property="og:image" content="{SITE_URL}/og.png">',
         f'  <link rel="canonical" href="{_esc(canonical)}">',
         '  <meta name="theme-color" content="#080b0f" media="(prefers-color-scheme: dark)">',
         '  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">',

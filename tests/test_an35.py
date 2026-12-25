@@ -256,6 +256,19 @@ class TestHomeScheduledClosure(unittest.TestCase):
             py = pt.closure_schedule(SNA_EVENT, "America/Los_Angeles", now)
             self.assertEqual(self.js("ATD.closureSchedule(DATA.e, DATA.tz, DATA.n)", e=SNA_EVENT, tz="America/Los_Angeles", n=int(now.timestamp() * 1000)), py)
 
+    def test_closure_inside_the_100_is_never_called_clear(self):
+        # SNA is one of the 100 but has no status card, so the loaded airports do not contain it
+        ev = [{"airport": "SNA", "kind": "closure"}]
+        line = self.js("ATD.nationalSummary(DATA.a, '', DATA.e, DATA.n)", a=[{"code": "ATL", "events": []}], e=ev, n=0)
+        self.assertIn("Closure at SNA.", line)
+        self.assertNotIn("100 busiest are clear", line)
+
+    def test_airport_pages_list_matches_the_directory(self):
+        # the 100 airports we archive are the 100 with a page; the list matched the live directory on 24 Dec 2026
+        listed = set(json.loads((ROOT / "data" / "history-summary.json").read_text(encoding="utf-8"))["airports"])
+        self.assertEqual(listed, set(self.js("Array.from(ATD.AIRPORT_PAGES)")))
+        self.assertEqual(len(listed), 100)
+
     def test_headline_lines_match_python(self):
         out = [{"airport": "SNA", "kind": "closure", "tz": "America/Los_Angeles", "fields": {"daily": "0730-1415", "reopen": "Nov 20 at 14:15 UTC."}}]
         for now, stale in ((NIGHT, False), (NIGHT, True), (DAY, False)):
@@ -289,7 +302,8 @@ class TestHomeScheduledClosure(unittest.TestCase):
     def test_home_one_age_line_and_board_note(self):
         index = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("We watch all 100 busiest airports", index)
-        self.assertIn("lists the 30 busiest plus any other airport with a listed FAA program", index)
+        self.assertIn("This board lists the 30 busiest, trouble first", index)
+        self.assertNotIn("plus any other airport with a listed FAA program", index)
         self.assertEqual(index.count("We watch all 100 busiest airports"), 1)
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertNotIn("We check every 5 minutes", app)
