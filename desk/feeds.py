@@ -97,7 +97,8 @@ _CLOSED_TO = re.compile(r"\bCLSD\s+TO\s+(.*?)(?=\s+EXC\b|\s+\d{10}\b|$)", re.IGN
 _EVERYBODY = re.compile(
     r"^ALL(?:\s+(?:ACFT|AIRCRAFT|TRAFFIC|OPS|OPERATIONS|FLIGHTS)\b|$)"
     r"|^(?:ACFT|AIRCRAFT)\b(?!\s+(?:WINGSPAN|WT|WEIGHT|MORE|LESS|OVER|UNDER|WITH|GREATER|ABOVE|BELOW))"
-    r"|\b(?:AIR CARRIERS?|SKED|SCHEDULED|PASSENGER|PAX|COMMERCIAL|TURBOJETS?|JETS?|TKOF AND LDG)\b", re.IGNORECASE)
+    r"|\b(?:AIR CARRIERS?|SKED|SCHEDULED|PASSENGER|PAX|COMMERCIAL|TURBOJETS?|JETS?|TKOF AND LDG)\b"
+    r"|\b(?:FIXED WING|CIV|CIVIL|PUBLIC|NON[ -]?EMERG(?:ENCY)?)\b", re.IGNORECASE)
 
 
 def is_partial_closure(raw_reason: str) -> bool:
@@ -108,6 +109,10 @@ def is_partial_closure(raw_reason: str) -> bool:
     if not found:
         return False
     who = re.sub(r"\bNON[ -]?(?:SKED|SCHEDULED)\b", "", found.group(1).strip(), flags=re.IGNORECASE).strip()
+    # Diversions ADDED to the closed users ('ALL ACFT INCL DIVERSIONS') say nothing new: take them off and judge the rest.
+    who = re.sub(r"\s*(?:\b(?:AND|INCL|INCLUDING)\b|&|,)\s*DIVERSIONS?\b(?:\s+(?:ACFT|AIRCRAFT|FLIGHTS))?\s*$", "", who, flags=re.IGNORECASE)
+    if re.search(r"\bDIVERSIONS?\b", who, re.IGNORECASE):   # 'CLSD TO DIVERSION AIR CARRIER ACFT' (FLL, 14 Dec): only diverted flights
+        return True
     return not _EVERYBODY.search(who)
 
 

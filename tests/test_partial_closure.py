@@ -22,6 +22,31 @@ CLOSED = [
     ("ORD", "AD AP CLSD TO ALL ACFT"), ("DEN", "AD AP CLSD EXC EMERGENCY ACFT"), ("AAA", "AD AP CLSD TO AIR CARRIER"),
     ("BOS", "!BOS 11/200 BOS AD AP CLSD"), ("SNA", "!SNA 11/101 SNA AD AP CLSD DLY 0730-1415"),
     ("MSP", "AD AP CLSD TO ALL ACFT EXC TRANSIENT GA PPR"),
+    ("OOO", "AD AP CLSD TO ALL ACFT INCL DIVERSIONS 2612142300-2612150500"),
+    ("PPP", "AD AP CLSD TO ALL ACFT AND DIVERSIONS 2612142300-2612150500"),
+    ("QQQ", "AD AP CLSD TO AIR CARRIER ACFT AND DIVERSIONS 2612142300-2612150500"),
+]
+
+# The 18 cases the stream's reader is tested with (True = the airport is closed), so both readers answer the same.
+BOX2 = [
+    ("FLL", "!FLL 12/143 FLL AD AP CLSD TO DIVERSION AIR CARRIER ACFT 2612142300-2612150500", False),
+    ("DDD", "!DDD 1/1 DDD AD AP CLSD TO INTL DIVERSIONS 2612142300-2612150500", False),
+    ("CCC", "!CCC 1/1 CCC AD AP CLSD TO NON SKED TRANSIENT GA ACFT EXC PPR 2612142300-2612150500", False),
+    ("HNL", "!HNL 11/428 HNL AD AP CLSD TO F-35 VTOL 2612142300-2612150500", False),
+    ("HNM", "!HNM 11/427 HNM AD AP CLSD TO V-22 VTOL 2612142300-2612150500", False),
+    ("VLD", "!VLD 1/1 VLD AD AP CLSD TO TGL 2612142300-2612150500", False),
+    ("WSP", "!WSP 1/1 WSP AD AP CLSD TO ACFT WINGSPAN MORE THAN 118FT 2612142300-2612150500", False),
+    ("AAA", "!AAA 1/1 AAA AD AP CLSD TO ALL ACFT 2612142300-2612150500", True),
+    ("BBB", "!BBB 1/1 BBB AD AP CLSD 2612142300-2612150500", True),
+    ("EEE", "!EEE 1/1 EEE AD AP CLSD TO ALL ACFT EXC DIVERSION 2612142300-2612150500", True),
+    ("GGG", "!GGG 1/1 GGG AD AP CLSD TO ALL ACFT EXC EMERG 2612142300-2612150500", True),
+    ("III", "!III 1/1 III AD AP CLSD TO AIR CARRIER ACFT 2612142300-2612150500", True),
+    ("SNA", "!SNA 1/1 SNA AD AP CLSD DLY 0730-1415 2612142300-2612150500", True),
+    ("JJJ", "!JJJ 1/1 JJJ AD AP CLSD EXC PPR 2612142300-2612150500", True),
+    ("KKK", "!KKK 1/1 KKK AD AP CLSD TO FIXED WING 2612142300-2612150500", True),
+    ("LLL", "!LLL 1/1 LLL AD AP CLSD TO CIV ACFT 2612142300-2612150500", True),
+    ("MMM", "!MMM 1/1 MMM AD AP CLSD TO PUBLIC 2612142300-2612150500", True),
+    ("NNN", "!NNN 1/1 NNN AD AP CLSD TO NON EMERG ACFT 2612142300-2612150500", True),
 ]
 
 
@@ -36,6 +61,10 @@ class PartialClosure(unittest.TestCase):
     def test_named_types_are_not_a_closure_and_real_closures_stay(self):
         kept = [e["airport"] for e in feeds.parse_faa(xml(OPEN + CLOSED)) if e["kind"] == "closure"]
         self.assertEqual(kept, [code for code, _ in CLOSED])
+
+    def test_the_stream_readers_cases(self):
+        kept = [e["airport"] for e in feeds.parse_faa(xml([(a, r) for a, r, _ in BOX2])) if e["kind"] == "closure"]
+        self.assertEqual(kept, [a for a, _, closed in BOX2 if closed])
 
     def test_year_shows_only_when_the_end_is_in_another_year(self):
         now = datetime(2026, 12, 25, 19, 0, tzinfo=timezone.utc)
