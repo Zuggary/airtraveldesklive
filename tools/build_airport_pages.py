@@ -124,13 +124,14 @@ FLIGHT_STATUS = {
     "hawaiian": ("Hawaiian Airlines", ("HA", "HAL"), "https://www.hawaiianairlines.com/flight-status"),
     "jetblue": ("JetBlue", ("B6", "JBU"), "https://www.jetblue.com/flight-tracker-and-status/"),
     "southwest": ("Southwest Airlines", ("WN", "SWA"), "https://www.southwest.com/air/flight-status/"),
-    "spirit": ("Spirit Airlines", ("NK", "NKS"), "https://www.spirit.com/"),
     "united": ("United Airlines", ("UA", "UAL"), "https://www.united.com/"),
 }
 
 
 SITE_NOTE = " (airline's own site)"
-HOME_ONLY = ("allegiant", "frontier", "spirit", "united")      # no status address confirmed: these rows open the airline's own site
+# Place websites from OpenStreetMap that answered "page not found" in a browser (Fri 25 Dec 2026): the place stays, without the link.
+DEAD_PLACE_SITES = ("theseatacinn.com", "hertz.com/rentacar/location/pbit11")
+HOME_ONLY = ("allegiant", "frontier", "united")      # no status address confirmed: these rows open the airline's own site
 
 
 def _flight_check(code: str) -> list[str]:
@@ -1468,6 +1469,8 @@ def _render_place_ul(items: list[dict[str, Any]], extra_cls: str = "") -> str:
         km = item.get("km")
         dist = f"{float(km) * 0.621371:.1f} mi" if km is not None else "Within 3.1 miles"
         website = _safe_http_url(item.get("website"))
+        if website and any(d in website.lower() for d in DEAD_PLACE_SITES):
+            website = None
         lines.append('            <li class="place-row">')
         lines.append(f'              <span class="place-name">{_esc(name)}</span>')
         lines.append(f'              <span class="place-dist-chip">{_esc(dist)}</span>')

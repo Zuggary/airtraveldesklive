@@ -503,12 +503,7 @@
     },
     {
      "label": "Terminal maps",
-     "url": "https://www.massport.com/logan-airport/at-the-airport/airport-map",
-     "verified": true
-    },
-    {
-     "label": "Wi-Fi",
-     "url": "https://www.massport.com/logan-airport/at-the-airport/wifi",
+     "url": "https://maps.massport.com/",
      "verified": true
     },
     {
@@ -548,7 +543,7 @@
     },
     {
      "label": "Lost and found",
-     "url": "https://www.broward.org/airport/Business/lostandfound",
+     "url": "https://www.broward.org/airport/Passengers/lostandfound",
      "verified": false
     },
     {
@@ -908,17 +903,17 @@
     },
     {
      "label": "Wi-Fi",
-     "url": "https://flynashville.com/wifi",
+     "url": "https://flynashville.com/inside-bna/wifi",
      "verified": true
     },
     {
      "label": "Lost and found",
-     "url": "https://flynashville.com/lost-and-found",
+     "url": "https://flynashville.com/nashville-airport-authority/contact-us/lost-and-found",
      "verified": true
     },
     {
      "label": "Food and shops",
-     "url": "https://flynashville.com/dining",
+     "url": "https://flynashville.com/dining-at-bna",
      "verified": true
     },
     {

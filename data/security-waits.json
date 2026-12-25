@@ -90,7 +90,7 @@
   "verified": true
  },
  "BOS": {
-  "url": "https://www.massport.com/logan-airport/getting-to-logan/security-wait-times",
+  "url": "https://www.massport.com/logan-airport/at-the-airport/security-wait-times",
   "live_number": false,
   "note": "Official page of the airport operator (Massport).",
   "verified": true
@@ -162,7 +162,7 @@
   "verified": false
  },
  "BNA": {
-  "url": "https://flynashville.com/security",
+  "url": "https://flynashville.com/security-screening",
   "live_number": false,
   "note": "Official page of the airport operator (Metropolitan Nashville Airport Authority).",
   "verified": true

@@ -192,7 +192,7 @@ class TestHeroGlanceAndFreshness(unittest.TestCase):
 class TestFlightBox(unittest.TestCase):
     def test_airline_table_covers_the_ten_airlines(self):
         ids = {a["id"] for a in json.loads((ROOT / "data" / "dot-commitments.json").read_text(encoding="utf-8"))["airlines"]}
-        self.assertEqual(set(bap.FLIGHT_STATUS), ids)
+        self.assertEqual(set(bap.FLIGHT_STATUS), ids - {"spirit"})   # Spirit stopped flying 2 May 2026
         for _name, codes, url in bap.FLIGHT_STATUS.values():
             self.assertTrue(url.startswith("https://"))
             self.assertEqual(len(codes), 2)
@@ -200,8 +200,8 @@ class TestFlightBox(unittest.TestCase):
     def test_box_is_honest_and_carries_no_tracking(self):
         html = "\n".join(bap._flight_check("ATL"))
         self.assertIn("Opens the airline\\'s own status page or home page. We do not track individual flights.".replace("\\'", "'"), html)
-        self.assertEqual(html.count("<li><a"), 10)
-        self.assertEqual(html.count("(airline's own site)"), 4)
+        self.assertEqual(html.count("<li><a"), 9)
+        self.assertEqual(html.count("(airline's own site)"), 3)
         self.assertNotIn("fetch(", html)
         self.assertNotIn("localStorage", html)
         self.assertNotIn("XMLHttpRequest", html)
