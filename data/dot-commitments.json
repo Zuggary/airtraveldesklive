@@ -163,6 +163,8 @@
   },
   {
    "id": "spirit",
+   "stopped": "Spirit Airlines stopped flying on May 2, 2026.",
+   "stopped_source": "https://www.npr.org/2026/05/04/nx-s1-5808972/spirit-airlines-shutters-after-federal-bailout-falls-through",
    "name": "Spirit Airlines",
    "plan_link": "https://content.spirit.com/Shared/en-us/Documents/Contract_of_Carriage.pdf",
    "commitments": null,

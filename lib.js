@@ -411,7 +411,7 @@
       dotUrl: DOT_URL
     };
     if (!airline.commitments) {
-      view.notListed = airline.name + " is not listed on the DOT dashboard.";
+      view.notListed = (airline.stopped ? airline.stopped + " " : "") + airline.name + " is not listed on the DOT dashboard.";
       return view;
     }
     view.intro = "Your airline has committed to the items marked Committed, when it causes the delay or cancellation.";

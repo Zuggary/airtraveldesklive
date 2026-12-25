@@ -298,6 +298,7 @@ class TestTables(_Base):
         text = visible_text(html_text)
         self.assertIn("is not listed on the DOT dashboard", text)
         self.assertIn("we cannot say what Spirit Airlines has committed to", text)
+        self.assertIn("Spirit Airlines stopped flying on May 2, 2026.", text)
         self.assertNotIn("Yes", re.findall(r"badge--(?:yes|no)\">(\w+)", html_text))
 
 

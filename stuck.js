@@ -212,7 +212,7 @@
         heading: heading,
         kind: "unlisted",
         causeNote: causeNote,
-        message: airline.name + " is not listed on the DOT dashboard.",
+        message: (airline.stopped ? airline.stopped + " " : "") + airline.name + " is not listed on the DOT dashboard.",
         note: airline.note || "",
         pageUrl: "/airlines/" + airline.id,
         pageLabel: "See what " + airline.name + " has committed to",

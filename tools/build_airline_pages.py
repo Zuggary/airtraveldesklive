@@ -153,6 +153,7 @@ def render_airline_page(
     aid = str(airline["id"])
     name = str(airline["name"])
     listed = _listed(airline)
+    stopped = str(airline.get("stopped") or "")   # an airline that no longer flies: said first, and nothing sends the reader to it
     n_yes, n_all = _counts(airline)
     title = f"{name}: what you may be owed for a delay or cancellation"
     if listed:
@@ -239,6 +240,15 @@ def render_airline_page(
             f"          <li>{bap._esc(_plan_label(airline))}: the address on the dashboard did not open{when}, "
             "so it is not linked here. Use the dashboard link above.</li>"
         )
+
+    if stopped:
+        commit_section = [
+            '      <section class="airport-section" aria-labelledby="stopped-heading">',
+            f'        <h2 id="stopped-heading">{bap._esc(name)} no longer flies</h2>',
+            f"        <p>{bap._esc(stopped)}</p>",
+            f'        <p class="small"><a class="tap" href="{bap._esc(str(airline.get("stopped_source") or ""))}" target="_blank" rel="noopener noreferrer">NPR report, May 4, 2026</a></p>',
+            "      </section>",
+        ] + commit_section
 
     others = [a for a in airlines if str(a["id"]) != aid]
     other_links = " &middot; ".join(
@@ -335,6 +345,8 @@ def render_index_page(
             line = f"Has committed to {yes} of {total} items on the DOT dashboard."
         else:
             line = "Not listed on the DOT dashboard."
+        if a.get("stopped"):
+            line += " Stopped flying on May 2, 2026."
         cards.append('          <li class="airport-index-card">')
         cards.append(f'            <a class="tap airport-index-link" href="/airlines/{bap._esc(aid)}">{bap._esc(name)}</a>')
         cards.append(f'            <p class="airport-index-meta">{bap._esc(line)}</p>')
