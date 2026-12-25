@@ -275,8 +275,13 @@ def closure_listing(ev: dict[str, Any], now: datetime) -> str:
     end = pt.listed_utc(ev.get("reopen") or (ev.get("fields") or {}).get("reopen"), now)
     if not end:
         return ""
+    year = str((ev.get("fields") or {}).get("reopen_year") or "")
+    if year.isdigit() and not (end.month == 2 and end.day == 29):
+        end = end.replace(year=int(year))
     local = end.astimezone(pt.ZoneInfo(HOME_TZ))
     day = f"{MONTHS[local.month - 1]} {local.day}"
+    if local.year != now.astimezone(pt.ZoneInfo(HOME_TZ)).year:
+        day += f", {local.year}"
     if (end - now).total_seconds() > 86400:
         return f"FAA listing runs to {day}. Long listings often cover nightly closures."
     passed = " (time passed)" if end <= now else ""

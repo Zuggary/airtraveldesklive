@@ -91,6 +91,26 @@ def is_ga_only_closure(raw_reason: str) -> bool:
     return bool(_GA_ONLY_CLOSURE.search(text)) and not _ALL_TRAFFIC.search(text)
 
 
+# 25 Dec 2026 (HNL shown as closed; its two notices shut it to V-22 and F-35 VTOL only): "CLSD TO <somebody>" is not an airport closure unless
+# <somebody> is everybody or the airlines. "CLSD EXC ...", "CLSD DLY ..." and a bare "CLSD" stay closures.
+_CLOSED_TO = re.compile(r"\bCLSD\s+TO\s+(.*?)(?=\s+EXC\b|\s+\d{10}\b|$)", re.IGNORECASE)
+_EVERYBODY = re.compile(
+    r"^ALL(?:\s+(?:ACFT|AIRCRAFT|TRAFFIC|OPS|OPERATIONS|FLIGHTS)\b|$)"
+    r"|^(?:ACFT|AIRCRAFT)\b(?!\s+(?:WINGSPAN|WT|WEIGHT|MORE|LESS|OVER|UNDER|WITH|GREATER|ABOVE|BELOW))"
+    r"|\b(?:AIR CARRIERS?|SKED|SCHEDULED|PASSENGER|PAX|COMMERCIAL|TURBOJETS?|JETS?|TKOF AND LDG)\b", re.IGNORECASE)
+
+
+def is_partial_closure(raw_reason: str) -> bool:
+    """True when the FAA text shuts the airport only to some users, so the airport is not closed."""
+    if is_ga_only_closure(raw_reason):
+        return True
+    found = _CLOSED_TO.search(raw_reason or "")
+    if not found:
+        return False
+    who = re.sub(r"\bNON[ -]?(?:SKED|SCHEDULED)\b", "", found.group(1).strip(), flags=re.IGNORECASE).strip()
+    return not _EVERYBODY.search(who)
+
+
 def parse_faa(xml_text: str) -> list[dict[str, Any]]:
     """Parse FAA NAS status XML into normalized event dicts."""
     if not xml_text or not xml_text.strip():
@@ -145,16 +165,18 @@ def parse_faa(xml_text: str) -> list[dict[str, Any]]:
         if not arpt:
             continue
         raw_reason = _text(ap, "Reason")
-        if is_ga_only_closure(raw_reason):      # AN311: only the GA / transient / non-sked restriction is skipped; every other closure stays
+        if is_partial_closure(raw_reason):      # AN311 (GA only) and 25 Dec 2026 (named aircraft types): not an airport closure
             continue
         # AN35: a closure the FAA lists as daily ('AD AP CLSD DLY 0730-1415', times in UTC) is a scheduled
         # closure: keep the start, the reopen and the daily window so the pages can say "closed overnight".
+        span = re.search(r"\b\d{10}-(\d{2})\d{8}\b", raw_reason)   # the FAA's Reopen text has no year; the notice's own end has it
         events.append(
             _build_faa_event(
                 "closure",
                 arpt,
                 "closed",
-                {"reopen": _text(ap, "Reopen"), "start": _text(ap, "Start"), "daily": daily_window(raw_reason)},
+                {"reopen": _text(ap, "Reopen"), "start": _text(ap, "Start"), "daily": daily_window(raw_reason),
+                 "reopen_year": "20" + span.group(1) if span and not daily_window(raw_reason) else ""},
             )
         )
 

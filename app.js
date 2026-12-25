@@ -303,8 +303,12 @@
   function closureListing(ev, now) {
     var end = A.listedUtc(ev.reopen || (ev.fields || {}).reopen, now);
     if (end == null) { return ""; }
-    if (end - now > 864e5) { return "FAA listing runs to " + fmtLocalDay(new Date(end).toISOString()) + ". Long listings often cover nightly closures."; }
-    return "Listed reopening " + fmtLocalDay(new Date(end).toISOString()) + ", " + fmtTime(new Date(end))
+    var listedYear = +((ev.fields || {}).reopen_year || 0);
+    if (listedYear) { var d = new Date(end); d.setUTCFullYear(listedYear); end = d.getTime(); }
+    var yearOf = function (ms) { return new Date(ms).toLocaleDateString("en-US", { timeZone: "America/New_York", year: "numeric" }); };
+    var day = fmtLocalDay(new Date(end).toISOString()) + (yearOf(end) !== yearOf(now) ? ", " + yearOf(end) : "");
+    if (end - now > 864e5) { return "FAA listing runs to " + day + ". Long listings often cover nightly closures."; }
+    return "Listed reopening " + day + ", " + fmtTime(new Date(end))
       + (end <= now ? " (time passed)" : "");
   }
 
