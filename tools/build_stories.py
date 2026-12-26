@@ -834,8 +834,10 @@ def _merge_faa_rows(hist: dict[str, Any], state: dict[str, Any]) -> dict[str, An
         "stops_op_count": sum(1 for r in op_rows if r["s"] > 0),
         "peak_hr": peak_hr,
         "rows_total": int(hist.get("rows") or sum(len(s.replace("-", "")) for s in merged.values())),
-        "first_reading_utc": str(hist.get("first_reading_utc") or (hours[0] if hours else "")),
-        "last_reading_utc": str(hist.get("last_reading_utc") or (hours[-1] if hours else "")),
+        # The window's own ends. An edge hour with no reading is a "-" like any other gap, so the
+        # archive's first_reading_utc / last_reading_utc may sit inside the window.
+        "first_reading_utc": str(hours[0] if hours else ""),
+        "last_reading_utc": str(hours[-1] if hours else ""),
         "generated_utc": str(hist.get("generated_utc") or ""),
     }
 
@@ -1154,10 +1156,11 @@ def verify_story_date_windows(
     last_dt = _parse_utc(hours[-1])
     if first_dt is None or last_dt is None:
         raise ValueError("Invalid FAA hours boundary timestamp")
-    if faa_hist.get("first_reading_utc") and _parse_utc(faa_hist["first_reading_utc"]) != first_dt:
-        raise ValueError("FAA first_reading_utc does not match hours[0]")
-    if faa_hist.get("last_reading_utc") and _parse_utc(faa_hist["last_reading_utc"]) != last_dt:
-        raise ValueError("FAA last_reading_utc does not match hours[-1]")
+    for field in ("first_reading_utc", "last_reading_utc"):
+        if faa_hist.get(field):
+            read_dt = _parse_utc(faa_hist[field])
+            if read_dt is None or not first_dt <= read_dt <= last_dt:
+                raise ValueError(f"FAA {field} is outside the hours window")
 
     faa_start_et = _fmt_et_short(hours[0])
     faa_end_et = _fmt_et_short(hours[-1])
@@ -1988,8 +1991,8 @@ def build_thanksgiving_story(
     m_svg.append('</svg>')
 
     # Build Section 2 SVGs (FAA Hourly Timeline + Ranked Bars; both desktop and mobile carry hourly strips)
-    faa_first_et = ledger.faa_timestamp("first_reading_utc", faa["first_reading_utc"], "et_short")
-    faa_last_et = ledger.faa_timestamp("last_reading_utc", faa["last_reading_utc"], "et_short")
+    faa_first_et = ledger.faa_timestamp("hours.0", faa["first_reading_utc"], "et_short")
+    faa_last_et = ledger.faa_timestamp("hours.-1", faa["last_reading_utc"], "et_short")
     et_midnight_indices = [
         i for i, h in enumerate(faa["hours"])
         if (dt := _parse_utc(h["utc"])) is not None and dt.astimezone(ET_ZONE).hour == 0

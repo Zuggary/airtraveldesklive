@@ -1102,6 +1102,30 @@ print(json.dumps(results))
         self.assertGreaterEqual(d_def["scrubContrast"], 7.0, d_def["scrubContrast"])
         self.assertGreaterEqual(results["d_1440_light"]["scrubContrast"], 7.0, results["d_1440_light"]["scrubContrast"])
 
+    def test_missing_edge_hour_does_not_stop_the_build(self) -> None:
+        """The oldest or newest hour of the window can have no reading (one missed archive run)."""
+        hist = json.loads((FIX / "history-summary-story.json").read_text(encoding="utf-8"))
+        hist["airports"] = {c: "-" + row[1:-1] + "-" for c, row in hist["airports"].items()}
+        hist["first_reading_utc"] = hist["hours"][1]
+        hist["last_reading_utc"] = hist["hours"][-2]
+        faa = bs._merge_faa_rows(hist, {})
+        self.assertEqual(faa["first_reading_utc"], hist["hours"][0])
+        self.assertEqual(faa["last_reading_utc"], hist["hours"][-1])
+        with tempfile.TemporaryDirectory() as tmp:
+            readings = Path(tmp) / "readings"
+            readings.mkdir()
+            (readings / "history-summary.json").write_text(json.dumps(hist), encoding="utf-8")
+            shutil.copy2(ROOT / "data" / "state.json", readings / "state.json")
+            data = Path(tmp) / "data"  # the builder can rewrite tsa-history.json
+            data.mkdir()
+            shutil.copy2(ROOT / "data" / "tsa-history.json", data / "tsa-history.json")
+            res = subprocess.run(
+                [sys.executable, str(ROOT / "tools" / "build_stories.py"), "--data", str(data),
+                 "--readings", str(readings), "--out", str(Path(tmp) / "out"), "--sitemap", str(Path(tmp) / "sm.xml")],
+                capture_output=True, text=True, timeout=120,
+            )
+        self.assertEqual(res.returncode, 0, res.stderr[-2000:])
+
     def test_round4_number_check_and_repetition_cap(self) -> None:
         story_html = ROOT / "stories" / "thanksgiving" / "index.html"
         html_doc = story_html.read_text(encoding="utf-8")
