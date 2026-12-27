@@ -8,7 +8,7 @@ import re
 from urllib.parse import unquote, urlsplit
 
 
-OPTIONAL_DATA = {"/data/live.json", "/data/link-report.json", "/data/security-waits.json"}
+OPTIONAL_DATA = {"/data/live.json", "/data/link-report.json", "/data/security-waits.json", "/data/plan.json"}
 JS_TOKEN = re.compile(
     r"""//[^\r\n]*|/\*[\s\S]*?\*/|"(?P<double>[^"\\]*(?:\\.[^"\\]*)*)"|'(?P<single>[^'\\]*(?:\\.[^'\\]*)*)'|`[^`\\]*(?:\\.[^`\\]*)*`"""
 )
