@@ -10,7 +10,7 @@
   var LEVEL_WORD = { clear: "No FAA program listed", delay: "Delay", stop: "Ground stop" };
   var FALLBACK_LEVEL = { green: "clear", amber: "delay", red: "stop" };
 
-  var D = { hist: null, history: null, state: null, cards: null, places: null, guide: null, security: null, commit: null, bts: null, tsa: null, radarMeta: null, radarImg: null, geo: null };
+  var D = { hist: null, history: null, state: null, cards: null, places: null, guide: null, security: null, commit: null, bts: null, tsa: null, radarMeta: null, radarImg: null, geo: null, rare: null };
   var airports = [];       // [{code, name, short, city, level, ...}] the board airports (the first 30), in board order
   var allAirports = [];    // all 100 busiest airports, for the search box
   var byCode = {};
@@ -1285,6 +1285,34 @@
     return mins != null ? shortDur(mins) : "Delays";
   }
 
+  // Rare (gold) planes from the public rare plane log: where each was LAST SEEN, never a live position.
+  var goldMarkers = [];
+  function goldHit(x, y) {
+    var best = null, bd = 16;
+    goldMarkers.forEach(function (m) { var d = Math.hypot(m.x - x, m.y - y); if (d <= bd) { bd = d; best = m; } });
+    return best;
+  }
+  function drawGold(ctx, fit, scale, col) {
+    goldMarkers = [];
+    var list = A.goldPlanes(D.rare, atMs());
+    var key = $("legend-gold");
+    if (key) { key.hidden = !list.length; }
+    list.slice().reverse().forEach(function (g) {
+      var p = project(fit, g.lon, g.lat), r = 9 * scale;
+      goldMarkers.push({ x: p[0], y: p[1], g: g });
+      ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(g.heading * Math.PI / 180);
+      ctx.beginPath();
+      [[0, -1.3], [0.22, -0.35], [1.15, 0.2], [1.15, 0.45], [0.2, 0.2], [0.16, 0.75], [0.5, 1.05], [0.5, 1.2], [0, 1.05],
+       [-0.5, 1.2], [-0.5, 1.05], [-0.16, 0.75], [-0.2, 0.2], [-1.15, 0.45], [-1.15, 0.2], [-0.22, -0.35]].forEach(function (q, i) {
+        if (i) { ctx.lineTo(q[0] * r, q[1] * r); } else { ctx.moveTo(q[0] * r, q[1] * r); }
+      });
+      ctx.closePath();
+      ctx.lineWidth = 3; ctx.strokeStyle = col.ground; ctx.stroke(); ctx.fillStyle = col.gold; ctx.fill();
+      ctx.restore();
+    });
+    $("map").setAttribute("data-gold", goldMarkers.map(function (m) { return m.g.id + ":" + Math.round(m.x) + ":" + Math.round(m.y); }).join(","));
+  }
+
   function renderMap() {
     var canvas = $("map");
     if (!canvas || !D.geo || !bounds) { return; }
@@ -1298,7 +1326,8 @@
     var col = {
       land: cssVar("--map-land", "#131b25"), edge: cssVar("--map-edge", "#2a3644"), ground: cssVar("--navy", "#080b0f"),
       text: cssVar("--board-text", "#f6f1e3"), muted: cssVar("--text-muted", "#a3afbd"),
-      clear: cssVar("--green", "#3ccf91"), delay: cssVar("--amber", "#f5b301"), stop: cssVar("--red", "#ff5a47")
+      clear: cssVar("--green", "#3ccf91"), delay: cssVar("--amber", "#f5b301"), stop: cssVar("--red", "#ff5a47"),
+      gold: cssVar("--gold-plane", "#ffd45c")
     };
     var ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1347,6 +1376,7 @@
       }
       ctx.beginPath(); ctx.arc(m.x, m.y, r, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill();
     });
+    drawGold(ctx, fit, scale, col);
     // labels for airports with a program (and the open one): code in display type, status after it; they avoid each other
     var fs = Math.round(22 * scale), fs2 = Math.round(15 * scale);
     var placed = [];
@@ -1380,6 +1410,8 @@
     var canvas = $("map");
     canvas.addEventListener("click", function (e) {
       var rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+      var gold = goldHit(x, y);
+      if (gold) { window.location.href = "/spotters-log/rare/?q=" + encodeURIComponent(gold.g.id); return; }
       var best = null, bd = 24;
       mapMarkers.forEach(function (m) { var d = Math.hypot(m.x - x, m.y - y); if (d <= bd) { bd = d; best = m; } });
       if (best && !allByCode[best.code]) {
@@ -1390,12 +1422,17 @@
     });
     canvas.addEventListener("pointermove", function (e) {
       var rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
-      canvas.style.cursor = mapMarkers.some(function (m) { return Math.hypot(m.x - x, m.y - y) <= 24; }) ? "pointer" : "default";
+      var gold = goldHit(x, y);
+      canvas.title = gold ? gold.g.label : "";
+      canvas.style.cursor = gold || mapMarkers.some(function (m) { return Math.hypot(m.x - x, m.y - y) <= 24; }) ? "pointer" : "default";
     });
     if (window.ResizeObserver) { new ResizeObserver(function () { renderMap(); }).observe(canvas); }
     else { window.addEventListener("resize", renderMap); }
     try { window.addEventListener("atd-theme", function () { renderMap(); }); } catch (e) { /* old browser */ }
     try { window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", function () { renderMap(); }); } catch (e) { /* old browser: keep the first colours */ }
+    getJson("/spotters-log/rare/rare-log.json", true).then(function (log) {
+      if (log && log.sightings) { D.rare = log; renderMap(); }
+    });
     getJson("us-states.geojson").then(function (g) {
       if (g && g.features) { D.geo = g; bounds = computeBounds(g.features); renderMap(); }
     });

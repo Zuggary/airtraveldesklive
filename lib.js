@@ -551,10 +551,42 @@
     return { text: checked.replace("T", " ").replace("Z", " UTC"), age: age, minutes: m };
   }
 
+  // Rare plane log -> what the home map may show: last-seen places from the past 3 hours, lower 48, no private types.
+  var GOLD_MAX_AGE_MIN = 180, GOLD_MAX = 12;
+  function goldPlanes(log, nowMs) {
+    if (!log || !Array.isArray(log.sightings) || !Array.isArray(log.types)) { return []; }
+    var types = {};
+    log.types.forEach(function (t) { types[t.type] = t; });
+    var out = [];
+    log.sightings.forEach(function (s) {
+      var t = s && types[s.type];
+      if (!t || t.private || !Array.isArray(s.track) || !s.track.length) { return; }
+      var ms = Date.parse(String(s.last_seen_utc || "").replace(" ", "T").replace(/([+-]\d\d)$/, "$1:00"));
+      var age = Math.floor((nowMs - ms) / 60000);
+      if (!isFinite(age) || age < -10 || age > GOLD_MAX_AGE_MIN) { return; }
+      var q = s.track[s.track.length - 1], lat = q && q[0], lon = q && q[1];
+      if (typeof lat !== "number" || typeof lon !== "number" || lat < 24 || lat > 50 || lon < -125.5 || lon > -66) { return; }
+      var heading = 0;
+      for (var i = s.track.length - 2; i >= 0; i--) {
+        var p = s.track[i];
+        if (p && typeof p[0] === "number" && typeof p[1] === "number" && (p[0] !== lat || p[1] !== lon)) {
+          heading = Math.round((Math.atan2((lon - p[1]) * Math.cos(lat * Math.PI / 180), lat - p[0]) * 180 / Math.PI + 360) % 360);
+          break;
+        }
+      }
+      var id = String(s.tail || s.callsign || s.hex || "");
+      if (!id) { return; }
+      out.push({ id: id, lat: lat, lon: lon, heading: heading, age: Math.max(0, age), tier: t.tier,
+                 label: id + " (" + s.type + "), last seen " + agoText(Math.max(0, age)) });
+    });
+    out.sort(function (a, b) { return (a.tier === "legendary" ? 0 : 1) - (b.tier === "legendary" ? 0 : 1) || a.age - b.age; });
+    return out.slice(0, GOLD_MAX);
+  }
+
   function pct(n, digits) { return (n == null || !isFinite(n)) ? "" : Number(n).toFixed(digits == null ? 1 : digits) + "%"; }
 
   return {
-    AIRPORT_PAGES: AIRPORT_PAGES,
+    AIRPORT_PAGES: AIRPORT_PAGES, goldPlanes: goldPlanes,
     norm: norm, searchAirports: searchAirports, minutesOf: minutesOf, fmtMinutes: fmtMinutes,
     fmtFaaDuration: fmtFaaDuration, countdown: countdown, nationalSummary: nationalSummary, homePrograms: homePrograms, outsideLead: outsideLead, troubleLine: troubleLine, reasonWords: reasonWords, reasonText: reasonText, dateline: dateline,
     listedUtc: listedUtc, closureSchedule: closureSchedule, isScheduledOnly: isScheduledOnly, faaAgePlain: faaAgePlain, kindLabel: kindLabel, impactText: impactText, safeUrl: safeUrl, airportFromSearch: airportFromSearch, canonicalAirportCode: canonicalAirportCode,

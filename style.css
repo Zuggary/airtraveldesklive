@@ -1360,3 +1360,7 @@ details.airline-links[open] > summary { margin-bottom: 12px; }
 .later-today { margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid currentColor; font-size: var(--fs-sm, 0.95rem); }
 .later-today p { margin: 0; }
 .later-today ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* rare planes on the home map */
+.legend .swatch--gold { background: #ffd45c; }
+.legend li[hidden] { display: none; }
