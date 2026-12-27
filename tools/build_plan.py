@@ -114,7 +114,8 @@ def build(plan: dict, now: datetime) -> dict:
     for item in plan.get("terminalPlanned") or []:
         event = EVENT.match(str(item.get("event", "")).strip().upper())
         span = window(day, now, str(item.get("time", "")))
-        if not event or not span or now >= span[2]:
+        # A plan covers its own US day. A clock time that lands beyond it was an old line read late: leave it out.
+        if not event or not span or now >= span[2] or span[1] > day + timedelta(hours=32):
             continue
         kind, start, end = span
         for code in event.group("codes").split("/"):

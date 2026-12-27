@@ -47,6 +47,11 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(out["airports"]["SFO"]["lines"][0]["start"][:16], "2026-12-28T02:00")
         self.assertEqual(out["airports"]["ORD"]["lines"][0]["start"][:16], "2026-12-28T11:00")
 
+    def test_todays_plan_read_in_the_evening_does_not_become_tomorrow(self):
+        evening = datetime(2026, 12, 28, 2, 30, tzinfo=timezone.utc)
+        out = build_plan.build(plan(("AFTER 1600", "-SFO GROUND STOP POSSIBLE")), evening)
+        self.assertEqual(out["airports"], {})
+
     def test_unknown_forms_are_left_out(self):
         out = build_plan.build(plan(
             ("AFTER 1600", "-GULF ROUTE CLOSURES POSSIBLE"),
