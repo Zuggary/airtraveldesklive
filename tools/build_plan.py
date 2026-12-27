@@ -54,28 +54,37 @@ def advisory_day(link: str) -> datetime | None:
         return None
 
 
-def zulu(day: datetime, hhmm: str) -> datetime | None:
+def first_from(anchor: datetime, hhmm: str) -> datetime | None:
+    """The first time at or after `anchor` whose UTC clock reads hhmm."""
     hours, minutes = int(hhmm[:2]), int(hhmm[2:])
     if hours > 23 or minutes > 59:
         return None
-    # 00:00 to 07:59 UTC is still the evening of the same day in the United States.
-    return day + timedelta(days=1 if hours < 8 else 0, hours=hours, minutes=minutes)
+    moment = anchor.replace(hour=hours, minute=minutes, second=0, microsecond=0)
+    return moment if moment >= anchor else moment + timedelta(days=1)
 
 
-def window(day: datetime, text: str):
-    """-> (kind, start, end) for 'AFTER 1600', 'UNTIL 1800' or '1600-1900'; None for any other form."""
+def window(day: datetime, now: datetime, text: str):
+    """-> (kind, start, end) for 'AFTER 1600', 'UNTIL 1800' or '1600-1900'; None for any other form.
+
+    The feed gives no issue time, only the UTC date of the advisory. A plan looks forward, so a clock time is
+    the first one on or after that date, but not more than 10 hours in the past.
+    """
     text = (text or "").strip().upper()
-    close = day + timedelta(days=1, hours=8)
+    anchor = max(day, now.astimezone(timezone.utc) - timedelta(hours=10))
     found = re.fullmatch(r"(AFTER|UNTIL)\s+(\d{4})", text)
     if found:
-        moment = zulu(day, found.group(2))
+        moment = first_from(anchor, found.group(2))
         if moment is None:
             return None
-        return ("after", moment, close) if found.group(1) == "AFTER" else ("until", moment, moment)
+        if found.group(1) == "UNTIL":
+            return ("until", moment, moment)
+        # "after" has no end: keep it to the close of that US day, the next 08:00 UTC.
+        return ("after", moment, first_from(moment + timedelta(minutes=1), "0800"))
     found = re.fullmatch(r"(\d{4})\s*-\s*(\d{4})", text)
     if found:
-        start, end = zulu(day, found.group(1)), zulu(day, found.group(2))
-        if start is None or end is None or end <= start:
+        start = first_from(anchor, found.group(1))
+        end = first_from(start + timedelta(minutes=1), found.group(2)) if start else None
+        if start is None or end is None:
             return None
         return ("between", start, end)
     return None
@@ -89,9 +98,10 @@ def clock(moment: datetime, zone: str) -> str:
 
 
 def when_words(kind: str, start: datetime, end: datetime, zone: str) -> str:
+    """The clock part only; later.js puts 'after', 'from', 'until' or 'between' in front, by the reader's time."""
     if kind == "between":
-        return f"between {clock(start, zone)} and {clock(end, zone)} {ZONE_WORDS[zone]}"
-    return f"{kind} {clock(start, zone)} {ZONE_WORDS[zone]}"
+        return f"{clock(start, zone)} and {clock(end, zone)} {ZONE_WORDS[zone]}"
+    return f"{clock(start, zone)} {ZONE_WORDS[zone]}"
 
 
 def build(plan: dict, now: datetime) -> dict:
@@ -103,7 +113,7 @@ def build(plan: dict, now: datetime) -> dict:
     out["advisory"] = plan.get("link", "")
     for item in plan.get("terminalPlanned") or []:
         event = EVENT.match(str(item.get("event", "")).strip().upper())
-        span = window(day, str(item.get("time", "")))
+        span = window(day, now, str(item.get("time", "")))
         if not event or not span or now >= span[2]:
             continue
         kind, start, end = span
@@ -112,13 +122,13 @@ def build(plan: dict, now: datetime) -> dict:
             if not known or known[3] not in ZONE_WORDS:
                 continue
             words = when_words(kind, start, end, known[3])
-            entry = out["airports"].setdefault(code, {"name": known[0], "lines": []})
+            entry = out["airports"].setdefault(code, {"name": known[0], "tz": known[3], "lines": []})
             entry["lines"].append({
                 "what": WHAT[event.group("what")],
                 "odds": event.group("odds").lower(),
-                "when": words,
-                "text": f"Later today: the FAA says {WHAT[event.group('what')]} is {event.group('odds').lower()} "
-                        f"{words}. It may not happen.",
+                "kind": kind,
+                "at": words,
+                "start": start.isoformat(timespec="seconds"),
                 "until": end.isoformat(timespec="seconds"),
             })
     return out
