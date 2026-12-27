@@ -1357,7 +1357,7 @@ details.airline-links[open] > summary { margin-bottom: 12px; }
 .foot-sunny a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 /* later.js: what the FAA day plan expects */
-.later-today { margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid currentColor; font-size: var(--fs-sm, 0.95rem); }
+.later-today { flex: 0 0 100%; box-sizing: border-box; grid-column: 1 / -1; margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid currentColor; font-size: var(--fs-sm, 0.95rem); }
 .later-today p { margin: 0; }
 .later-today ul { margin: 6px 0 0; padding-left: 18px; }
 
