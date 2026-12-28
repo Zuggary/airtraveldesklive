@@ -100,6 +100,6 @@ for (const claim of audit.forbidden_stale) assert(!homeText.includes(claim), hom
 ctx.D.state = {};
 assert.strictEqual(ctx.shortCheckText(''), 'time unknown');
 assert(/\.page-home \.verdict \{ font-size: var\(--fs-display\)/.test(css));
-assert(/\.tile-level, \.tile-ok \{ white-space: nowrap/.test(css));
+assert(/\.tile-level, \.tile-ok \{ white-space: normal/.test(css));  // the status wraps so it is never cut
 
 console.log('freshness: all checks passed');

@@ -1341,7 +1341,8 @@ details.airline-links[open] > summary { margin-bottom: 12px; }
 .tile-level { min-width: 0; max-width: 100%; overflow: hidden; }
 .tile-ok { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
-.tile-level, .tile-ok { white-space: nowrap; }
+.tile-level, .tile-ok { white-space: normal; text-align: right; line-height: 1.25; }   /* lane20 28 Dec: "No FAA program listed now" wraps, never cut */
+.tile-level .badge { white-space: nowrap; }
 
 /* Immediate help precedes the wizard in both columns and on phones. */
 .do-first { margin-top: var(--space-6); max-width: 760px; }
