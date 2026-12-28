@@ -5,3 +5,6 @@
   Cache-Control: no-cache
 /play/assets/flags/*
   Cache-Control: no-cache
+# The rare plane tracker is published by the hour: a browser that asks for a new ?v address in the second of the change would keep the old file for 4 hours (28 Dec 2026).
+/spotters-log/rare/*
+  Cache-Control: no-cache
