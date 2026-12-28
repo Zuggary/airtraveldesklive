@@ -197,6 +197,9 @@
           if (distinct('type').includes(query.get('type'))) $('type').value = query.get('type');
         }
 
+        // a link can open the table with a search, for example database.html?q=B52
+        q.value = (query.get('q') || '').trim().slice(0, 60);
+
         const matches = (id, ...fields) => !$(id).value || fields.includes($(id).value);
         filter = row => {
           const fields = [row.type, tierName(row), row.last_seen];
