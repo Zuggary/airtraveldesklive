@@ -1411,7 +1411,7 @@
     canvas.addEventListener("click", function (e) {
       var rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
       var gold = goldHit(x, y);
-      if (gold) { window.location.href = "/spotters-log/rare/?q=" + encodeURIComponent(gold.g.id); return; }
+      if (gold) { window.location.href = "/spotters-log/rare/database.html?q=" + encodeURIComponent(gold.g.id); return; }
       var best = null, bd = 24;
       mapMarkers.forEach(function (m) { var d = Math.hypot(m.x - x, m.y - y); if (d <= bd) { bd = d; best = m; } });
       if (best && !allByCode[best.code]) {
