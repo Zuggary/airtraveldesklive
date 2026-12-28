@@ -190,10 +190,8 @@ jobs:
           cp flights/flags/*.png _site/flights/flags/
           mkdir -p _site/play
           cp -R play/. _site/play/
-          mkdir -p _site/spotters-log/rare/type
-          cp spotters-log/index.html _site/spotters-log/
-          cp spotters-log/rare/index.html spotters-log/rare/rare.js spotters-log/rare/rare.css spotters-log/rare/rare-log.json _site/spotters-log/rare/
-          cp spotters-log/rare/type/*.html _site/spotters-log/rare/type/
+          mkdir -p _site/spotters-log
+          cp -R spotters-log/. _site/spotters-log/
           mkdir -p _site/brand/sunny
           cp brand/sunny/sunny-*.webp brand/sunny/sunny-*.jpg _site/brand/sunny/
 
@@ -243,6 +241,9 @@ jobs:
               missing=1
             fi
           done
+          while IFS= read -r f; do
+            [ -f "_site/$f" ] || { echo "::error::$f is in the repo but not in _site; the rare plane pages need every file"; missing=1; }
+          done < <(find spotters-log -type f)
           exit $missing
 
       - name: Check published internal references (blocks only code pushes)
