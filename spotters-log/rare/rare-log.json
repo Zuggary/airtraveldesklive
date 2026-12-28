@@ -8,7 +8,7 @@
   "epic": "Unicorn",
   "legendary": "Holy Grail"
  },
- "generated": "2026-12-28 10:24 AM PT",
+ "generated": "2026-12-28 11:24 AM PT",
  "data_since": "2026-11-22 8:30 PM PT",
  "source": "Air Travel Desk stream database (ADS-B positions from adsb.lol, ODbL)",
  "types": [
@@ -252,7 +252,7 @@
    "times_seen": 31,
    "planes": 31,
    "private": false,
-   "last_seen": "2026-12-28 10:06 AM PT",
+   "last_seen": "2026-12-28 11:17 AM PT",
    "provisional": false
   },
   {
@@ -450,7 +450,7 @@
    "times_seen": 26,
    "planes": 26,
    "private": false,
-   "last_seen": "2026-12-28 9:21 AM PT",
+   "last_seen": "2026-12-28 11:17 AM PT",
    "provisional": false
   },
   {
@@ -573,6 +573,34 @@
  ],
  "sightings": [
   {
+   "type": "SF34",
+   "hex": "0a80be",
+   "tail": null,
+   "callsign": "TAF801",
+   "operator": null,
+   "airport": "FLL",
+   "city": "Fort Lauderdale, FL",
+   "first_seen": "2026-11-23 5:01 AM PT",
+   "last_seen": "2026-12-28 11:17 AM PT",
+   "last_seen_utc": "2026-12-28 11:17:42.1-08",
+   "pings": 70,
+   "track": [[26.0651,-80.0329,1750,0.0],[26.0676,-80.1538,null,4.5],[26.0068,-80.3869,2825,165.0],[26.0021,-80.0214,4900,171.0]]
+  },
+  {
+   "type": "DH8A",
+   "hex": "c03938",
+   "tail": null,
+   "callsign": "GLR304",
+   "operator": null,
+   "airport": null,
+   "city": null,
+   "first_seen": "2026-11-30 5:26 AM PT",
+   "last_seen": "2026-12-28 11:17 AM PT",
+   "last_seen_utc": "2026-12-28 11:17:41.7-08",
+   "pings": 167,
+   "track": [[47.5626,-70.0266,9425,0.0]]
+  },
+  {
    "type": "DH8A",
    "hex": "c00636",
    "tail": null,
@@ -641,20 +669,6 @@
    "last_seen_utc": "2026-12-28 08:37:39.2-08",
    "pings": 38,
    "track": [[38.6929,-121.5967,null,0.0],[38.6938,-121.5987,null,5.0],[38.6861,-121.6017,725,10.0],[38.8332,-121.7842,9450,15.0]]
-  },
-  {
-   "type": "SF34",
-   "hex": "0a80be",
-   "tail": null,
-   "callsign": "TAF800",
-   "operator": null,
-   "airport": "FLL",
-   "city": "Fort Lauderdale, FL",
-   "first_seen": "2026-11-23 5:01 AM PT",
-   "last_seen": "2026-12-28 8:31 AM PT",
-   "last_seen_utc": "2026-12-28 08:31:10.8-08",
-   "pings": 68,
-   "track": [[26.0651,-80.0329,1750,0.0],[26.0676,-80.1538,null,4.5]]
   },
   {
    "type": "SF34",
@@ -1019,20 +1033,6 @@
    "last_seen_utc": "2026-12-27 09:37:55.9-08",
    "pings": 450,
    "track": [[39.8305,-104.6799,null,0.0],[39.8329,-104.6627,null,3.0]]
-  },
-  {
-   "type": "DH8A",
-   "hex": "c03938",
-   "tail": null,
-   "callsign": "GLR316",
-   "operator": null,
-   "airport": null,
-   "city": null,
-   "first_seen": "2026-11-30 5:26 AM PT",
-   "last_seen": "2026-12-27 8:00 AM PT",
-   "last_seen_utc": "2026-12-27 08:00:54.2-08",
-   "pings": 166,
-   "track": [[45.5364,-73.7615,3850,0.0],[45.7721,-73.6108,9200,5.0],[46.0063,-73.3926,13950,10.0],[46.2629,-73.0,14725,15.0],[46.4659,-72.48,14700,20.1],[46.6568,-71.9323,13175,25.1],[46.8598,-71.4154,5700,30.1],[46.8063,-71.3718,100,34.9],[46.93,-71.2838,5550,140.1],[47.1449,-71.0081,10400,145.0],[47.3787,-70.6731,14700,150.0],[47.6371,-70.3021,18325,155.0]]
   },
   {
    "type": "C408",
