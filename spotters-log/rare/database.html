@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1521">
+  <meta name="description" content="Filter and sort recorded sightings by aircraft type, operator, airport, city and date, or browse the full aircraft type index.">
+  <title>Rare plane database | Air Travel Desk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="rare.css">
+  <script src="rare.js" defer></script>
+</head>
+<body data-page="database" data-base="">
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span data-icon="brand" aria-hidden="true"></span>Air Travel Desk</a>
+      <nav aria-label="Spotter's Log">
+        <a href="index.html"><span data-icon="house" aria-hidden="true"></span>Overview</a>
+        <a href="database.html" aria-current="page"><span data-icon="database" aria-hidden="true"></span>Database</a>
+        <a href="map.html"><span data-icon="map" aria-hidden="true"></span>Map</a>
+        <a href="about.html"><span data-icon="info" aria-hidden="true"></span>About</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript>Enable JavaScript to read the log and browse its records.</noscript>
+    <p class="notice" id="error" role="alert" hidden></p>
+    <p class="eyebrow">Spotter&rsquo;s log</p>
+    <h1>Aircraft database</h1>
+    <nav class="tabs" aria-label="Browse database">
+      <a id="by-sighting" href="database.html">Sightings</a>
+      <a id="by-type" href="database.html?view=types">Aircraft types</a>
+    </nav>
+    <p class="hint" id="scope"></p>
+    <section class="filters panel" aria-label="Filter records">
+      <label class="search">Search
+        <span><span data-icon="search" aria-hidden="true"></span><input id="query" type="search" placeholder="Type, registration, call sign&hellip;" autocomplete="off"></span>
+      </label>
+      <label class="sighting-filter">Type<select id="type"><option value="">All types</option></select></label>
+      <label class="sighting-filter">Operator<select id="operator"><option value="">All operators</option></select></label>
+      <label class="sighting-filter">Airport or city<select id="place"><option value="">All locations</option></select></label>
+      <label class="sighting-filter">Last seen from<input type="date" id="start"></label>
+      <label class="sighting-filter">Through<input type="date" id="end"></label>
+      <label class="type-filter" hidden>Rarity<select id="tier"><option value="">All rarities</option></select></label>
+      <label class="type-filter" hidden>Records<select id="availability"><option value="">All types</option></select></label>
+      <button class="clear" type="button" id="clear"><span data-icon="reset" aria-hidden="true"></span> Reset</button>
+    </section>
+    <div class="panel records" id="records">
+      <div class="result-line">
+        <p id="count" role="status"></p>
+        <div class="mobile-sort">
+          <label for="sort">Sort by</label>
+          <select id="sort"></select>
+          <button type="button" id="direction"></button>
+        </div>
+      </div>
+      <table class="log">
+        <caption class="sr" id="caption">Sightings in Pacific time</caption>
+        <thead id="columns"></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="empty" id="empty" hidden></p>
+      <div class="pager" id="paging" hidden>
+        <button type="button" id="back" class="button"><span data-icon="left" aria-hidden="true"></span> Previous</button>
+        <span id="page-number"></span>
+        <button type="button" id="forward" class="button">Next <span data-icon="right" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap">
+    <p>Planes whose owners asked the FAA for privacy are left out, also from the counts. For small private aircraft we show only the type and how many we have seen.</p>
+    <p>Positions: <a href="https://www.adsb.lol/" target="_blank" rel="noopener noreferrer">adsb.lol</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL</a>), received by the Air Travel Desk stream.</p>
+    <div class="footline">
+      <span>Air Travel Desk &nbsp;&middot;&nbsp; Spotter&rsquo;s Log</span>
+      <span id="refresh"></span>
+      <a href="about.html">About the data <span data-icon="arrow" aria-hidden="true"></span></a>
+    </div>
+  </footer>
+</body>
+</html>

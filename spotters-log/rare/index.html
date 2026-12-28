@@ -1,42 +1,77 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rare plane log | Air Travel Desk</title><meta name="description" content="Epic and legendary planes the Air Travel Desk stream has tracked: type, tail number, last seen."><link rel="canonical" href="https://www.airtraveldesklive.com/spotters-log/rare/"><meta name="theme-color" content="#0d1722"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png"><script>(function(){try{var t=localStorage.getItem("atd-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})()</script><script src="/theme.js" defer></script><script src="/watch.js" defer></script><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="rare.css"><script src="rare.js" defer></script></head><body class="page-rare"><a class="skip-link" href="#main-content">Skip to main content</a><header class="site-header">
-    <div class="header-in">
-      <a class="brand" href="/">
-        <img class="brand-logo" src="/brand/logo.svg" width="36" height="36" alt="Air Travel Desk logo">
-        <span class="brand-title">Air Travel Desk</span>
-      </a>
-      <nav class="header-nav" aria-label="Site navigation">
-        <a class="chip" href="/airports/">Airports</a>
-        <a class="chip nav-wide" href="/airlines/">Airlines</a>
-        <a class="chip" href="/stuck">Stuck?</a>
-        <a class="chip" href="/shows">Shows</a>
-        <a class="chip nav-wide" href="/spotters-log/" aria-current="page">Spotters</a>
-        <a class="chip" href="/help/">Help</a>
-        <a class="chip nav-wide" href="/about">About</a>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1521">
+  <meta name="description" content="Explore rare planes seen by the Air Travel Desk live stream. Browse the latest sightings, frequently seen types and recorded tracks.">
+  <title>Rare plane tracker | Air Travel Desk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="rare.css">
+  <script src="sky.js" defer></script>
+  <script src="rare.js" defer></script>
+</head>
+<body data-page="home" data-base="">
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span data-icon="brand" aria-hidden="true"></span>Air Travel Desk</a>
+      <nav aria-label="Spotter's Log">
+        <a href="index.html" aria-current="page"><span data-icon="house" aria-hidden="true"></span>Overview</a>
+        <a href="database.html"><span data-icon="database" aria-hidden="true"></span>Database</a>
+        <a href="map.html"><span data-icon="map" aria-hidden="true"></span>Map</a>
+        <a href="about.html"><span data-icon="info" aria-hidden="true"></span>About</a>
       </nav>
-      <button class="theme-toggle" type="button" data-theme-toggle data-mode="system" aria-label="Theme: System. Press to change."><svg viewBox="0 0 24 24" aria-hidden="true"><g class="ti ti-system"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></g><g class="ti ti-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><g class="ti ti-dark"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></g></svg></button>
     </div>
-  </header><div class="container"><main class="rl" id="main-content"><article class="prose-card prose-card--wide"><nav class="crumb"><a href="/">Air Travel Desk</a> / <a href="/spotters-log/">Spotter's Log</a> / Rare planes</nav>
-<h1>Rare plane log</h1>
-<p class="lede">The newest Unicorn and Holy Grail planes our stream has tracked, up to 10 of each type. Holy Grail first. Times are Pacific.</p>
-<p class="fresh">From our own flight database. The stream logs every plane once a minute. This copy of the log was built 2026-12-28 3:24 AM PT. Last new sighting: 2026-12-28 3:21 AM PT.</p>
-<div class="stats" id="stats" aria-live="polite"></div>
-<div class="progress" aria-hidden="true"><i id="prog"></i></div><p class="plabel">Progress: active Holy Grail types spotted</p>
-<details class="tiers"><summary>How rarity works</summary><p><b class="k legendary">★ Holy Grail</b> planes are on our watchlist: Dreamlifters, Belugas, bombers, spy planes and hurricane hunters. <b class="k epic">◆ Unicorn</b> types are each fewer than 1 in 2,000 of the different planes we have seen. A type we have seen on fewer than 20 planes is listed only if it is on the watchlist. Planes whose owners asked the FAA for privacy are left out, also from the counts. For small private aircraft we show only the type and how many we have seen. Gold solid outline = Holy Grail. Purple dashed outline = Unicorn. A plane counts once we see its type on the stream map. The An-225 (destroyed 2022) and SR-71 (retired) stay on the list as history; they do not count toward your progress. We track planes on the live ADS-B map of the stream area (US airspace near our airports). Registration means the tail number painted on the plane.</p></details>
-<div class="ctl">
- <input id="q" type="search" placeholder="Search tail number, like N780BA" aria-label="Search by tail number or type">
- <div class="chips" role="group" aria-label="Tier"><button class="chip" data-tier="all" aria-pressed="true">All</button><button class="chip" data-tier="legendary" aria-pressed="false">★ Holy Grail</button><button class="chip" data-tier="epic" aria-pressed="false">◆ Unicorn</button></div>
- <select id="ty" aria-label="Type"><option value="">All types</option></select>
- <label class="chip" style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" id="onlyseen" style="min-height:0;flex:none"> Hide watchlist</label>
-</div>
-<h2 class="rl-h2">Planes we saw</h2><div class="grid" id="seen"></div>
-<h2 class="rl-h2 rl-h2--gap">Small private types: count only</h2><div class="grid" id="priv"></div>
-<h2 class="rl-h2 rl-h2--gap">Still searching (watchlist)</h2><div class="grid" id="unseen"></div>
-<noscript><p class="empty">This log needs JavaScript. The data is in <a href="rare-log.json">rare-log.json</a>.</p></noscript>
-<p class="credit" id="gen"></p>
-<p class="credit">Positions: adsb.lol (ODbL), received by the Air Travel Desk stream. Registrations are decoded from the aircraft's public ICAO code. Tier follows how seldom a type shows on our map. No viewer data is collected for this page and it has no ads. Not an official FAA or airline source.</p></article></main></div><footer class="site-footer">
-    <p class="container small"><a href="https://www.youtube.com/@AirTravelDeskLive/live">Watch on YouTube</a></p>
-    <div class="container">
-      <p>Updated automatically from public data. Not affiliated with any airline or government agency.</p>
-      <p><a class="tap" href="/">Home</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/airports/">Airports</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/about">About</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/help/">Help</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/sources">Data and sources</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/privacy">Privacy</a><span class="dot" aria-hidden="true"> &middot; </span>Contact: <a class="tap" href="mailto:hello@airtraveldesklive.com">hello@airtraveldesklive.com</a><span class="dot" aria-hidden="true"> &middot; </span><a class="tap" href="/contact">What to include</a></p>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript>Enable JavaScript to read the log and browse its records.</noscript>
+    <p class="notice" id="error" role="alert" hidden></p>
+    <div class="hero">
+      <p class="sky-note">Illustration</p>
+      <div id="sky" aria-hidden="true"></div>
+      <div class="intro">
+        <p class="eyebrow">Spotter&rsquo;s log</p>
+        <h1>Rare plane tracker</h1>
+        <p class="lede">Rare aircraft spotted by our live stream.</p>
+        <div class="actions">
+          <a class="button primary" href="database.html">Browse database <span data-icon="arrow" aria-hidden="true"></span></a>
+          <a class="button" href="map.html"><span data-icon="map" aria-hidden="true"></span> View map</a>
+        </div>
+      </div>
     </div>
-  </footer></body></html>
+    <dl id="stats" class="panel stats" aria-label="Log totals" aria-busy="true"></dl>
+    <p class="hint stat-note" id="stat-note">Planes counted is every plane of the listed types that our stream has seen, including small private aircraft that we show only as a count. Planes listed are the ones with their own record in the database: only the most recently seen planes of each type.</p>
+    <div class="overview">
+      <section class="panel">
+        <div class="panel-head">
+          <h2><span data-icon="pulse" aria-hidden="true"></span>Newest sightings</h2>
+          <a class="jump" href="database.html">View all <span data-icon="arrow" aria-hidden="true"></span></a>
+        </div>
+        <table class="recent">
+          <caption class="sr">Newest sightings by last seen time, Pacific time</caption>
+          <thead><tr><th scope="col">Type</th><th scope="col">Reg. / Hex</th><th scope="col">Operator</th><th scope="col">Rarity</th><th scope="col">Last seen (PT)</th><th scope="col"><span class="sr">View on map</span></th></tr></thead>
+          <tbody id="newest"></tbody>
+        </table>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2><span data-icon="bars" aria-hidden="true"></span>Most seen types</h2>
+          <a class="jump" href="database.html?view=types">All types <span data-icon="arrow" aria-hidden="true"></span></a>
+        </div>
+        <div class="rank-head micro"><span>Type</span><span>Planes seen</span></div>
+        <ol id="ranking" class="bars"></ol>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">
+    <p>Planes whose owners asked the FAA for privacy are left out, also from the counts. For small private aircraft we show only the type and how many we have seen.</p>
+    <p>Positions: <a href="https://www.adsb.lol/" target="_blank" rel="noopener noreferrer">adsb.lol</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL</a>), received by the Air Travel Desk stream.</p>
+    <div class="footline">
+      <span>Air Travel Desk &nbsp;&middot;&nbsp; Spotter&rsquo;s Log</span>
+      <span id="refresh"></span>
+      <a href="about.html">About the data <span data-icon="arrow" aria-hidden="true"></span></a>
+    </div>
+  </footer>
+</body>
+</html>
